@@ -173,7 +173,7 @@
     #stageSection {
       flex: 1 1 0% !important;
       min-height: 0 !important;
-      display: flex !important;
+      display: flex;
       flex-direction: column !important;
       overflow-y: auto;
     }
@@ -195,7 +195,7 @@
     }
     #dynamicControlsPanel {
       flex-shrink: 0;
-      max-height: 160px;
+      max-height: 230px;
       overflow-y: auto;
       background: rgba(15, 23, 42, 0.90);
       border-top: 1px solid rgba(51, 65, 85, 0.7);
@@ -446,7 +446,7 @@
         <option value="desktop">Desktop view</option>
         <option value="mobile">Mobile view</option>
       </select>
-      <button id="btnOpenEmbed" class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 rounded-lg border border-slate-700/60 transition">
+      <button id="btnOpenEmbed" aria-label="Open embed code dialog" class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 rounded-lg border border-slate-700/60 transition">
         <i data-lucide="code-2" class="w-3.5 h-3.5 text-cyan-400"></i>
         <span class="hidden sm:inline">Embed / Export</span>
       </button>
@@ -724,7 +724,7 @@
       <div id="simControlBar" class="p-3 bg-space-900/40 border-b border-slate-800/70 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex items-center gap-2">
           <button id="btnToggleSidebar" class="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-cyan-300 hover:text-white rounded-lg border border-slate-700 text-xs font-medium transition shadow-sm" title="Toggle Sidebar (Expand Simulation to Full Screen Width)">
-            <i data-lucide="layout-sidebar" class="w-3.5 h-3.5 text-cyan-400"></i>
+            <i data-lucide="panel-left" class="w-3.5 h-3.5 text-cyan-400"></i>
             <span class="hidden sm:inline" id="textToggleSidebar">Sims List</span>
           </button>
           <button id="btnPlayPause" class="flex items-center gap-1.5 px-3 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg font-medium transition shadow">
@@ -774,15 +774,15 @@
         <!-- Live Vector / Grid Toggles -->
         <div class="flex items-center gap-3 text-[11px] text-slate-300 font-medium">
           <label class="flex items-center gap-1.5 cursor-pointer">
-            <input type="checkbox" id="toggleVectors" checked class="rounded border-slate-700 bg-slate-800 text-cyan-500 focus:ring-0">
+            <input type="checkbox" aria-label="Show vectors" id="toggleVectors" checked class="rounded border-slate-700 bg-slate-800 text-cyan-500 focus:ring-0">
             <span>Vectors</span>
           </label>
           <label class="flex items-center gap-1.5 cursor-pointer">
-            <input type="checkbox" id="toggleGrid" checked class="rounded border-slate-700 bg-slate-800 text-cyan-500 focus:ring-0">
+            <input type="checkbox" aria-label="Show grid" id="toggleGrid" checked class="rounded border-slate-700 bg-slate-800 text-cyan-500 focus:ring-0">
             <span>Grid</span>
           </label>
           <label class="flex items-center gap-1.5 cursor-pointer">
-            <input type="checkbox" id="toggleTrails" checked class="rounded border-slate-700 bg-slate-800 text-cyan-500 focus:ring-0">
+            <input type="checkbox" aria-label="Show trails" id="toggleTrails" checked class="rounded border-slate-700 bg-slate-800 text-cyan-500 focus:ring-0">
             <span>Trails</span>
           </label>
         </div>
@@ -874,7 +874,7 @@
           <i data-lucide="code" class="w-5 h-5 text-cyan-400"></i>
           <h3 class="font-semibold text-sm text-white">Embed Simulation Hub to Your Website</h3>
         </div>
-        <button id="btnCloseEmbed" class="text-slate-400 hover:text-white p-1 rounded-lg">
+        <button id="btnCloseEmbed" aria-label="Close embed code dialog" class="text-slate-400 hover:text-white p-1 rounded-lg">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -946,7 +946,7 @@
   </div>
 
   <!-- Message Toast Notification Container -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toastContainer" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
     /* ==========================================================
@@ -1304,9 +1304,12 @@
         this.reset();
       },
 
+      defaultTh1: Math.PI / 2,
+      defaultTh2: Math.PI / 2,
+
       reset() {
-        this.th1 = Math.PI / 2;
-        this.th2 = Math.PI / 2;
+        this.th1 = this.defaultTh1;
+        this.th2 = this.defaultTh2;
         this.w1 = 0;
         this.w2 = 0;
         this.trail = [];
@@ -1450,30 +1453,32 @@
 
       getMetrics() {
         // Energy calculations (Kinetic + Potential)
-        const v1 = this.l1 * this.w1;
+        // 1 px rod length = 1 cm documented scale for energy bookkeeping
+        const SC = 0.01; // metres per pixel
+        const v1 = this.l1 * this.w1 * SC;
         const v2 = Math.hypot(
           this.l1 * this.w1 * Math.cos(this.th1) + this.l2 * this.w2 * Math.cos(this.th2),
           this.l1 * this.w1 * Math.sin(this.th1) + this.l2 * this.w2 * Math.sin(this.th2)
-        );
+        ) * SC;
         const ke = 0.5 * this.m1 * v1 * v1 + 0.5 * this.m2 * v2 * v2;
-        const pe = -(this.m1 + this.m2) * this.g * this.l1 * Math.cos(this.th1) - this.m2 * this.g * this.l2 * Math.cos(this.th2);
+        const pe = -(this.m1 + this.m2) * this.g * (this.l1 * SC) * Math.cos(this.th1) - this.m2 * this.g * (this.l2 * SC) * Math.cos(this.th2);
         const totalE = ke + pe;
 
         return [
           { label: "Angle θ1", val: `${((this.th1 * 180) / Math.PI % 360).toFixed(1)}°` },
           { label: "Angle θ2", val: `${((this.th2 * 180) / Math.PI % 360).toFixed(1)}°` },
-          { label: "Kinetic E", val: `${(ke / 100).toFixed(2)} J` },
-          { label: "Potential E", val: `${(pe / 100).toFixed(2)} J` },
-          { label: "Total Energy", val: `${(totalE / 100).toFixed(2)} J` },
+          { label: "Kinetic E", val: `${ke.toFixed(2)} J` },
+          { label: "Potential E", val: `${pe.toFixed(2)} J` },
+          { label: "Total Energy", val: `${totalE.toFixed(2)} J` },
           { label: "Lyapunov State", val: "Chaotic Sensitive" }
         ];
       },
 
       presets: {
-        "High Chaos Flip": { th1: Math.PI * 0.95, th2: Math.PI * 0.9, l1: 130, l2: 120 },
-        "Right Angle Launch": { th1: Math.PI / 2, th2: Math.PI / 2, l1: 120, l2: 120 },
-        "Harmonic Near-Linear": { th1: 0.15, th2: 0.15, l1: 130, l2: 110 },
-        "Heavy Second Bob": { th1: Math.PI / 2, th2: Math.PI / 4, m1: 8, m2: 25 }
+        "High Chaos Flip": { setup(sim) { sim.defaultTh1 = Math.PI * 0.95; sim.defaultTh2 = Math.PI * 0.9; sim.th1 = Math.PI * 0.95; sim.th2 = Math.PI * 0.9; sim.l1 = 130; sim.l2 = 120; } },
+        "Right Angle Launch": { setup(sim) { sim.defaultTh1 = Math.PI / 2; sim.defaultTh2 = Math.PI / 2; sim.th1 = Math.PI / 2; sim.th2 = Math.PI / 2; sim.l1 = 120; sim.l2 = 120; } },
+        "Harmonic Near-Linear": { setup(sim) { sim.defaultTh1 = 0.15; sim.defaultTh2 = 0.15; sim.th1 = 0.15; sim.th2 = 0.15; sim.l1 = 130; sim.l2 = 110; } },
+        "Heavy Second Bob": { setup(sim) { sim.defaultTh1 = Math.PI / 2; sim.defaultTh2 = Math.PI / 4; sim.th1 = Math.PI / 2; sim.th2 = Math.PI / 4; sim.m1 = 8; sim.m2 = 25; } }
       },
 
       buildControls() {
@@ -3472,7 +3477,7 @@
         return { v, m: v / u, inf };
       },
       finite(v) { return isFinite(v) && Math.abs(v) < 1500; },
-      isReal(r) { return this.finite(r.v) && r.v > 0 && !r.inf; },
+      isReal(r) { return this.finite(r.v) && r.v > 0; },
       cases() {
         const fa = Math.max(50, Math.abs(this.f));
         const R = (m) => Math.max(60, Math.round(m * fa / 10) * 10);
@@ -3744,9 +3749,9 @@
       },
       getMetrics() {
         const r = this.img();
-        const nat = !this.finite(r.v) ? 'at ∞' : (!r.inf && r.v > 0 ? `Real ${r.m < 0 ? 'inverted' : 'erect'}` : 'Virtual erect');
-        const s = this.autoScreen ? (this.finite(r.v) && r.v > 0 && !r.inf ? r.v : NaN) : this.screenDist;
-        const focus = (this.finite(r.v) && r.v > 0 && !r.inf) ? Math.max(0, 1 - Math.abs(s - r.v) / 300) : 0;
+        const nat = !this.finite(r.v) ? 'at ∞' : (r.v > 0 ? `Real ${r.m < 0 ? 'inverted' : 'erect'}` : 'Virtual erect');
+        const s = this.autoScreen ? (this.finite(r.v) && r.v > 0 ? r.v : NaN) : this.screenDist;
+        const focus = (this.finite(r.v) && r.v > 0) ? Math.max(0, 1 - Math.abs(s - r.v) / 300) : 0;
         const toCm = (px) => (px / 20).toFixed(1) + 'cm';
         return [
           { label: "Device", val: this.deviceLabel() },
@@ -3842,10 +3847,12 @@
         this.t += dt;
       },
       beta() {
-        return (this.lambdaNm * 1e-9 * this.D) / Math.max(50, this.dUm * 1e-6) * 1000; // in mm
+        const d = Math.max(50e-6, this.dUm * 1e-6); // slit separation d in metres
+        return (this.lambdaNm * 1e-9 * this.D) / d * 1000; // mm
       },
       thetaMrad() {
-        return (this.lambdaNm * 1e-9) / Math.max(50, this.dUm * 1e-6) * 1000; // in mrad
+        const d = Math.max(50e-6, this.dUm * 1e-6);
+        return (this.lambdaNm * 1e-9) / d * 1000; // mrad
       },
       onMouseDown(x, y) {
         const h = canvas.height / dpr;
@@ -4974,6 +4981,13 @@ function photoLambdaColor(nm) {
 function photoStep(dt) {
   photoSim.t += dt;
   const kMax = photoKmaxEV();
+  if (kMax <= 0) {
+    // Below threshold: stop emission and clear leftover electrons from earlier trials
+    photoSim.emitAcc = 0;
+    photoSim.electrons = [];
+    if (photoSim.flashes) photoSim.flashes = [];
+    return;
+  }
   if (photoSim.intensity > 0 && kMax > 0) {
     photoSim.emitAcc += photoEmitRate() * dt;
     while (photoSim.emitAcc >= 1) {
@@ -7132,7 +7146,7 @@ const ohmsSim = {
           ctx.strokeStyle = '#000'; ctx.stroke();
 
           if (this.showFBD) {
-            const sc = 0.08;
+            const sc = 0.008;
             const wLen = this.m * this.g * sc;
             const nLen = p.N * sc;
             const fLen = p.f * sc;
@@ -7218,7 +7232,7 @@ const ohmsSim = {
           ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(cmX, cmY, 5, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#000'; ctx.stroke();
 
           if (this.showFBD) {
-            const sc = 0.007;
+            const sc = 0.008;
             this.drawArrow(cmX, cmY, cmX, cmY + this.m * this.g * sc, '#f59e0b', 'W=mg');
             const nLen = p.N * sc;
             const nX = -nLen * Math.sin(theta);
@@ -7420,26 +7434,26 @@ const ohmsSim = {
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
               <div>
                 <div class="flex justify-between mb-1 text-slate-300"><span>Speed v</span><span id="valCircV" class="font-mono text-cyan-400">${this.v.toFixed(1)} m/s (${(this.v*3.6).toFixed(0)} km/h)</span></div>
-                <input type="range" id="ctrlCircV" min="0" max="40" step="0.5" value="${this.v}" class="w-full">
+                <input type="range" aria-label="Speed v in metres per second" id="ctrlCircV" min="0" max="40" step="0.5" value="${this.v}" class="w-full">
               </div>
               <div>
                 <div class="flex justify-between mb-1 text-slate-300"><span>Radius r (m)</span><span id="valCircR" class="font-mono text-cyan-400">${this.r} m</span></div>
-                <input type="range" id="ctrlCircR" min="10" max="150" step="1" value="${this.r}" class="w-full">
+                <input type="range" aria-label="Turn radius in metres" id="ctrlCircR" min="10" max="150" step="1" value="${this.r}" class="w-full">
               </div>
               <div>
                 <div class="flex justify-between mb-1 text-slate-300"><span>Friction μₛ</span><span id="valCircMu" class="font-mono text-cyan-400">${this.mu.toFixed(2)}</span></div>
-                <input type="range" id="ctrlCircMu" min="0.00" max="1.10" step="0.02" value="${this.mu}" class="w-full">
+                <input type="range" aria-label="Static friction coefficient" id="ctrlCircMu" min="0.00" max="1.10" step="0.02" value="${this.mu}" class="w-full">
               </div>
               <div id="colCircBank" style="display: ${this.subMode === 'banked' ? 'block' : 'none'};">
                 <div class="flex justify-between mb-1 text-slate-300"><span>Bank Angle θ</span><span id="valCircBank" class="font-mono text-cyan-400">${this.thetaBankDeg.toFixed(1)}°</span></div>
-                <input type="range" id="ctrlCircBank" min="2" max="45" step="0.5" value="${this.thetaBankDeg}" class="w-full">
+                <input type="range" aria-label="Bank angle in degrees" id="ctrlCircBank" min="2" max="45" step="0.5" value="${this.thetaBankDeg}" class="w-full">
               </div>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-400 pt-1">
               <div class="flex items-center gap-3">
-                <label class="flex items-center gap-1.5 cursor-pointer text-slate-300"><input type="checkbox" id="chkCircFBD" ${this.showFBD ? 'checked' : ''} class="rounded border-slate-700 bg-slate-800 text-cyan-500 focus:ring-0"><span>FBD Vectors</span></label>
-                <label class="flex items-center gap-1.5 cursor-pointer text-slate-300"><input type="checkbox" id="chkCircComp" ${this.showComponents ? 'checked' : ''} class="rounded border-slate-700 bg-slate-800 text-cyan-500 focus:ring-0"><span>Components</span></label>
+                <label class="flex items-center gap-1.5 cursor-pointer text-slate-300"><input type="checkbox" aria-label="Show free-body diagram vectors" id="chkCircFBD" ${this.showFBD ? 'checked' : ''} class="rounded border-slate-700 bg-slate-800 text-cyan-500 focus:ring-0"><span>FBD Vectors</span></label>
+                <label class="flex items-center gap-1.5 cursor-pointer text-slate-300"><input type="checkbox" aria-label="Show force components" id="chkCircComp" ${this.showComponents ? 'checked' : ''} class="rounded border-slate-700 bg-slate-800 text-cyan-500 focus:ring-0"><span>Components</span></label>
                 <button id="btnClearCircTraces" class="text-cyan-400 hover:text-cyan-300 underline font-mono">Clear Skid Marks</button>
               </div>
               <span class="font-mono text-[10px] text-slate-400 hidden sm:inline">tan θ = v²/rg · vₘₐₓ = √(μrg) · v₀ = √(rg tan θ)</span>
@@ -7449,9 +7463,7 @@ const ohmsSim = {
       },
 
       bindControls() {
-        // Auto-resume audio on first control interaction
-        this.initAudio();
-
+        // Audio is created lazily on the first user interaction with a control
         const bindBtn = (id, mode, mass) => {
           document.getElementById(id)?.addEventListener('click', () => {
             this.initAudio();
@@ -7549,6 +7561,7 @@ const galvSim = {
   N: 150,               // Number of turns (50 to 500)
   A: 0.0012,            // Coil area in m^2 (4 cm x 3 cm)
   C: 1.5e-5,            // Restoring couple per unit twist (N*m/rad)
+  fullScale: Math.PI / 3, // ±60° mechanical full scale (≈±30 div) on the coil
   RG: 50.0,             // Galvanometer coil resistance (Ohms)
   J: 8.0e-7,            // Moment of inertia of coil assembly (kg*m^2)
   deadBeat: true,       // Eddy current damping: true = Dead-beat (critical), false = Underdamped
@@ -7618,7 +7631,8 @@ const galvSim = {
     const iAmps = this.I * 1e-3;
     const tauD = this.N * iAmps * this.A * this.B;
     // In equilibrium: tau_d = C * theta_eq => theta_eq = tau_d / C
-    this.targetTheta = tauD / this.C;
+    // Clamp to mechanical full scale (±60°) so large torques stay on the scale.
+    this.targetTheta = Math.max(-this.fullScale, Math.min(this.fullScale, tauD / this.C));
   },
   
   update(dt) {
@@ -7646,11 +7660,15 @@ const galvSim = {
       this.omega += curAlpha * subDt;
       this.theta += this.omega * subDt;
     }
-    
+
+    // Clamp deflection to mechanical full scale; hold at stop when rail reached
+    this.theta = Math.max(-this.fullScale, Math.min(this.fullScale, this.theta));
+    if (Math.abs(this.theta) >= this.fullScale) this.omega = 0;
+
     // Audio tick on scale division crossing
     const curDiv = Math.round((this.theta * 180 / Math.PI) * 1.5);
     if (curDiv !== this.lastTickDiv) {
-      this.playTick(600 + Math.abs(curDiv) * 15, 0.03);
+      this.playTick(Math.min(3600, Math.max(200, 600 + Math.abs(curDiv) * 15)), 0.03);
       this.lastTickDiv = curDiv;
     }
     
@@ -8298,7 +8316,7 @@ const galvSim = {
   },
   
   bindControls() {
-    this.initAudio();
+    // AudioContext is created lazily on the first user gesture (Sound button / slider)
     
     document.getElementById('ctrlGalvI')?.addEventListener('input', (e) => {
       this.initAudio();
@@ -8991,7 +9009,7 @@ const acgenSim = {
   },
   
   bindControls() {
-    this.initAudio();
+    // AudioContext is created lazily on the first user gesture (Sound button / slider)
     
     document.getElementById('ctrlGenRpm')?.addEventListener('input', (e) => {
       this.initAudio();
@@ -9633,7 +9651,7 @@ const lcrSim = {
   },
   
   bindControls() {
-    this.initAudio();
+    // AudioContext is created lazily on the first user gesture (Sound button / slider)
     
     document.getElementById('ctrlLcrOmega')?.addEventListener('input', (e) => {
       this.initAudio();
@@ -10270,7 +10288,7 @@ const huygensSim = {
   },
   
   bindControls() {
-    this.initAudio();
+    // AudioContext is created lazily on the first user gesture (Sound button / slider)
     
     document.getElementById('ctrlHuyI')?.addEventListener('input', (e) => {
       this.iDeg = parseFloat(e.target.value);
@@ -11010,7 +11028,7 @@ const rutherfordSim = {
   },
   
   bindControls() {
-    this.initAudio();
+    // AudioContext is created lazily on the first user gesture (Sound button / slider)
     
     document.getElementById('ctrlRuthB')?.addEventListener('input', (e) => {
       this.b_fm = parseFloat(e.target.value);
@@ -11467,7 +11485,7 @@ const rutherfordSim = {
         bMetrics.innerHTML = metrics.map(m => `
           <div class="bg-slate-950/70 p-2 rounded-lg border border-slate-800/80 flex flex-col justify-between shadow-sm">
             <span class="text-slate-400 text-[10px] leading-tight mb-1 truncate">${m.label}</span>
-            <span class="text-cyan-300 font-bold text-xs truncate">${m.val}</span>
+            <span class="text-cyan-300 font-bold text-xs">${m.val}</span>
           </div>
         `).join('');
       }
@@ -11511,7 +11529,10 @@ const rutherfordSim = {
           sim.update(dt * (state.speed || 1));
         }
         sim.render();
-        renderHUD(sim.getMetrics());
+        if (time - (state.lastHudTime || 0) >= 100) {
+          renderHUD(sim.getMetrics());
+          state.lastHudTime = time;
+        }
       }
 
       requestAnimationFrame(gameLoop);
@@ -11531,14 +11552,21 @@ const rutherfordSim = {
       embedModal.classList.remove('hidden');
     });
 
-    btnCloseEmbed.addEventListener('click', () => {
-      embedModal.classList.add('hidden');
+    const closeEmbed = () => embedModal.classList.add('hidden');
+    btnCloseEmbed.addEventListener('click', closeEmbed);
+    embedModal.addEventListener('click', (e) => { if (e.target === embedModal) closeEmbed(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !embedModal.classList.contains('hidden')) closeEmbed();
     });
 
-    btnCopyEmbed.addEventListener('click', () => {
-      embedIframeText.select();
-      document.execCommand('copy');
-      showToast("Embed code copied to clipboard!", "success");
+    btnCopyEmbed.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(embedIframeText.value);
+        showToast("Embed code copied to clipboard!", "success");
+      } catch (err) {
+        embedIframeText.select();
+        showToast("Select the text above and press Ctrl+C to copy.", "info");
+      }
     });
 
     /* ==========================================================
@@ -11580,9 +11608,6 @@ const rutherfordSim = {
       switchSimulation(simulations[initialSim] ? initialSim : 'circular');
       state._booted = true;
       lucide.createIcons();
-      if ((window.matchMedia && window.matchMedia('(max-width:1023px)').matches) || document.body.classList.contains('view-mobile')) {
-        showToast('22 simulations here — tap Sims below or the SIM box above to switch', 'info');
-      }
       requestAnimationFrame(gameLoop);
     };
   </script>
