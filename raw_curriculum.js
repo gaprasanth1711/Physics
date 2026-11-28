@@ -5,7 +5,7 @@ var CURRICULUM = {
     {
       "id": "12-01",
       "title": "01. Electric Charges and Fields",
-      "weightage": "6ΓÇô7 Marks",
+      "weightage": "6–7 Marks",
       "parts": [
         {
           "name": "Part 1: Electric Charge & Conservation",
@@ -86,14 +86,14 @@ var CURRICULUM = {
         "Gauss's Theorem: \\Phi = \\oint \\vec{E} \\cdot d\\vec{A} = \\frac{q_{enclosed}}{\\varepsilon_0}"
       ],
       "tips": [
-        "ΓÜí Guaranteed 3/5 mark question: Derivation of electric field on equatorial or axial line of a dipole.",
-        "≡ƒôÉ Always show vector directions for electric field components in Gauss's theorem drawings."
+        "Tip: Guaranteed 3/5 mark question: Derivation of electric field on equatorial or axial line of a dipole.",
+        "Tip: Always show vector directions for electric field components in Gauss's theorem drawings."
       ]
     },
     {
       "id": "12-02",
       "title": "02. Electrostatic Potential & Capacitance",
-      "weightage": "6ΓÇô8 Marks",
+      "weightage": "6–8 Marks",
       "parts": [
         {
           "name": "Part 1: Introduction & Fundamentals",
@@ -168,14 +168,14 @@ var CURRICULUM = {
         "Energy Stored: U = \\frac{1}{2} C V^2 = \\frac{Q^2}{2C}"
       ],
       "tips": [
-        "Γ¡É Work done moving a charge on an equipotential surface is always zero.",
-        "≡ƒöï Battery connected: V constant, Q changes; Battery disconnected: Q constant, V changes."
+        "Tip: Work done moving a charge on an equipotential surface is always zero.",
+        "Tip: Battery connected: V constant, Q changes; Battery disconnected: Q constant, V changes."
       ]
     },
     {
       "id": "12-03",
       "title": "03. Current Electricity",
-      "weightage": "7ΓÇô8 Marks",
+      "weightage": "7–8 Marks",
       "parts": [
         {
           "name": "Part 1: Introduction & Fundamentals",
@@ -280,13 +280,13 @@ var CURRICULUM = {
         "Internal Resistance: r = R \\left( \\frac{E}{V} - 1 \\right)"
       ],
       "tips": [
-        "ΓÜí Kirchhoff's 1st Law is conservation of charge; 2nd Law is conservation of energy."
+        "Tip: Kirchhoff's 1st Law is conservation of charge; 2nd Law is conservation of energy."
       ]
     },
     {
       "id": "12-04",
       "title": "04. Moving Charges and Magnetism",
-      "weightage": "6ΓÇô7 Marks",
+      "weightage": "6–7 Marks",
       "parts": [
         {
           "name": "Part 1: Introduction & Fundamentals",
@@ -361,13 +361,13 @@ var CURRICULUM = {
         "Axial Field of Circular Loop: B = \\frac{\\mu_0 I R^2}{2(R^2 + x^2)^{3/2}}"
       ],
       "tips": [
-        "≡ƒÄ» Definition of 1 Ampere force between two parallel current-carrying conductors is repeated often."
+        "Tip: Definition of 1 Ampere force between two parallel current-carrying conductors is repeated often."
       ]
     },
     {
       "id": "12-05",
       "title": "05. Magnetism and Matter",
-      "weightage": "3ΓÇô4 Marks",
+      "weightage": "3–4 Marks",
       "parts": [
         {
           "name": "Part 1: Introduction & Fundamentals",
@@ -448,13 +448,13 @@ var CURRICULUM = {
         "Magnetic Susceptibility: \\chi_m = \\frac{M}{H}"
       ],
       "tips": [
-        "≡ƒº▓ Isolated magnetic monopoles do not exist; Gauss's law for magnetism is always zero."
+        "Tip: Isolated magnetic monopoles do not exist; Gauss's law for magnetism is always zero."
       ]
     },
     {
       "id": "12-06",
       "title": "06. Electromagnetic Induction",
-      "weightage": "4ΓÇô5 Marks",
+      "weightage": "4–5 Marks",
       "parts": [
         {
           "name": "Part 1: Introduction to Electromagnetic Induction",
@@ -547,13 +547,13 @@ var CURRICULUM = {
         "Self-Induced EMF: \\mathcal{E} = -L \\frac{dI}{dt}"
       ],
       "tips": [
-        "ΓÜí Lenz's law is a direct consequence of the principle of conservation of energy."
+        "Tip: Lenz's law is a direct consequence of the principle of conservation of energy."
       ]
     },
     {
       "id": "12-07",
       "title": "07. Alternating Current",
-      "weightage": "5ΓÇô6 Marks",
+      "weightage": "5–6 Marks",
       "parts": [
         {
           "name": "Part 1: Introduction to Alternating Current & Peak/RMS Values",
@@ -622,7 +622,7 @@ var CURRICULUM = {
         "Resonant Frequency: \\omega_0 = \\frac{1}{\\sqrt{LC}}"
       ],
       "tips": [
-        "≡ƒöî At resonance: Z = R (minimum), current is maximum, power factor cos ╧å = 1."
+        "Tip: At resonance: Z = R (minimum), current is maximum, power factor cos φ = 1."
       ]
     },
     {
@@ -684,13 +684,13 @@ var CURRICULUM = {
         "Speed of Light: c = \\frac{1}{\\sqrt{\\mu_0 \\varepsilon_0}} = \\frac{E_0}{B_0}"
       ],
       "tips": [
-        "≡ƒôí Remember order of wavelength: Radio > Micro > IR > Visible > UV > X-rays > Gamma."
+        "Tip: Remember order of wavelength: Radio > Micro > IR > Visible > UV > X-rays > Gamma."
       ]
     },
     {
       "id": "12-09",
       "title": "09. Ray Optics & Optical Instruments",
-      "weightage": "8ΓÇô9 Marks",
+      "weightage": "8–9 Marks",
       "parts": [
         {
           "name": "Part 1: Spherical Mirrors & Reflection of Light",
@@ -765,13 +765,13 @@ var CURRICULUM = {
         "Compound Microscope: m = -\\frac{L}{f_o} \\left( 1 + \\frac{D}{f_e} \\right)"
       ],
       "tips": [
-        "≡ƒöì Always draw direction arrows on rays! Missing arrows cost 0.5 to 1 mark in CBSE exams."
+        "Tip: Always draw direction arrows on rays! Missing arrows cost 0.5 to 1 mark in CBSE exams."
       ]
     },
     {
       "id": "12-10",
       "title": "10. Wave Optics",
-      "weightage": "5ΓÇô6 Marks",
+      "weightage": "5–6 Marks",
       "parts": [
         {
           "name": "Part 1: Huygens' Principle & Wavefronts",
@@ -864,7 +864,7 @@ var CURRICULUM = {
         "Diffraction Central Maxima Width: \\beta_0 = \\frac{2\\lambda D}{a}"
       ],
       "tips": [
-        "≡ƒîè Interference fringes have equal width and equal brightness; diffraction fringes decrease rapidly in intensity."
+        "Tip: Interference fringes have equal width and equal brightness; diffraction fringes decrease rapidly in intensity."
       ]
     },
     {
@@ -962,13 +962,13 @@ var CURRICULUM = {
         "de Broglie Wavelength: \\lambda = \\frac{h}{p} = \\frac{h}{\\sqrt{2m q V}}"
       ],
       "tips": [
-        "≡ƒÆí Kinetic energy depends ONLY on frequency of incident radiation, NOT on intensity."
+        "Tip: Kinetic energy depends ONLY on frequency of incident radiation, NOT on intensity."
       ]
     },
     {
       "id": "12-12",
       "title": "12. Atoms",
-      "weightage": "3ΓÇô4 Marks",
+      "weightage": "3–4 Marks",
       "parts": [
         {
           "name": "Part 1: Thomson & Rutherford Alpha Scattering Models",
@@ -1049,7 +1049,7 @@ var CURRICULUM = {
         "Rydberg Formula: \\frac{1}{\\lambda} = R \\left( \\frac{1}{n_1^2} - \\frac{1}{n_2^2} \\right)"
       ],
       "tips": [
-        "≡ƒö¼ Lyman series lies in Ultraviolet; Balmer in Visible; Paschen, Brackett, Pfund in Infrared."
+        "Tip: Lyman series lies in Ultraviolet; Balmer in Visible; Paschen, Brackett, Pfund in Infrared."
       ]
     },
     {
@@ -1135,7 +1135,7 @@ var CURRICULUM = {
         "Mass Energy Equivalence: E = \\Delta m \\cdot c^2 = \\Delta m \\times 931.5 \\text{ MeV}"
       ],
       "tips": [
-        "ΓÜ¢∩╕Å Nuclear density is independent of mass number A (~2.3 ├ù 10^17 kg/m^3 for all nuclei)."
+        "✅ Nuclear density is independent of mass number A (~2.3 × 10^17 kg/m^3 for all nuclei)."
       ]
     },
     {
@@ -1238,7 +1238,7 @@ var CURRICULUM = {
         "Carrier Concentration: n_e \\cdot n_h = n_i^2"
       ],
       "tips": [
-        "≡ƒöï Half-wave rectifier frequency is f; full-wave rectifier ripple frequency is 2f."
+        "Tip: Half-wave rectifier frequency is f; full-wave rectifier ripple frequency is 2f."
       ]
     },
     {
@@ -1348,7 +1348,7 @@ var CURRICULUM = {
         "Line-of-Sight Range: d = \\sqrt{2 R h_T} + \\sqrt{2 R h_R}"
       ],
       "tips": [
-        "≡ƒôí Modulation index must be Γëñ 1 to prevent distortion of modulated signal."
+        "Tip: Modulation index must be ≤ 1 to prevent distortion of modulated signal."
       ]
     }
   ],
@@ -1381,7 +1381,7 @@ var CURRICULUM = {
         "Relative Strength: F_g : F_w : F_{em} : F_s = 10^{-39} : 10^{-13} : 10^{-2} : 1"
       ],
       "tips": [
-        "≡ƒîî Strong nuclear force is the strongest force in nature; Gravitational force is the weakest."
+        "Tip: Strong nuclear force is the strongest force in nature; Gravitational force is the weakest."
       ]
     },
     {
@@ -1454,7 +1454,7 @@ var CURRICULUM = {
         "Relative Error: \\frac{\\Delta Z}{Z} = a \\frac{\\Delta A}{A} + b \\frac{\\Delta B}{B}"
       ],
       "tips": [
-        "≡ƒôÅ In powers: percentage error is multiplied by the exponent."
+        "Tip: In powers: percentage error is multiplied by the exponent."
       ]
     },
     {
@@ -1511,7 +1511,7 @@ var CURRICULUM = {
         "v^2 = u^2 + 2as"
       ],
       "tips": [
-        "≡ƒôê Velocity-time graph area gives displacement; slope gives acceleration."
+        "Tip: Velocity-time graph area gives displacement; slope gives acceleration."
       ]
     },
     {
@@ -1556,7 +1556,7 @@ var CURRICULUM = {
         "R = \\frac{u^2 \\sin 2\\theta}{g}"
       ],
       "tips": [
-        "≡ƒÄ» Range is identical for complementary angles ╬╕ and (90┬░ - ╬╕)."
+        "Tip: Range is identical for complementary angles θ and (90° - θ)."
       ]
     },
     {
@@ -1679,7 +1679,7 @@ var CURRICULUM = {
         "v_{max} = \\sqrt{R g \\left( \\frac{\\mu + \\tan\\theta}{1 - \\mu \\tan\\theta} \\right)}"
       ],
       "tips": [
-        "≡ƒÜù Friction acts up the incline when moving below minimum banking speed."
+        "Tip: Friction acts up the incline when moving below minimum banking speed."
       ]
     },
     {
@@ -1712,7 +1712,7 @@ var CURRICULUM = {
         "P = \\vec{F} \\cdot \\vec{v}"
       ],
       "tips": [
-        "≡ƒÆÑ In elastic collision, both kinetic energy and momentum are conserved."
+        "Tip: In elastic collision, both kinetic energy and momentum are conserved."
       ]
     },
     {
@@ -1751,7 +1751,7 @@ var CURRICULUM = {
         "K_{rolling} = \\frac{1}{2} M v^2 \\left( 1 + \\frac{k^2}{R^2} \\right)"
       ],
       "tips": [
-        "≡ƒîÇ Conservation of angular momentum explains why a figure skater spins faster with folded arms."
+        "Tip: Conservation of angular momentum explains why a figure skater spins faster with folded arms."
       ]
     },
     {
@@ -1808,7 +1808,7 @@ var CURRICULUM = {
         "T^2 = \\frac{4\\pi^2}{G M} r^3"
       ],
       "tips": [
-        "≡ƒ¬É Escape velocity is independent of the mass of the projectile."
+        "Tip: Escape velocity is independent of the mass of the projectile."
       ]
     },
     {
@@ -1864,7 +1864,7 @@ var CURRICULUM = {
         "u = \\frac{1}{2} \\times \\text{Stress} \\times \\text{Strain}"
       ],
       "tips": [
-        "≡ƒôê Area under stress-strain curve represents energy stored per unit volume."
+        "Tip: Area under stress-strain curve represents energy stored per unit volume."
       ]
     },
     {
@@ -1945,7 +1945,7 @@ var CURRICULUM = {
         "Excess Pressure in Bubble: \\Delta P = \\frac{4T}{R}"
       ],
       "tips": [
-        "≡ƒÆº Soap bubble has 2 free surfaces: ╬öP = 4T/R; liquid drop has 1 free surface: ╬öP = 2T/R."
+        "Tip: Soap bubble has 2 free surfaces: ΔP = 4T/R; liquid drop has 1 free surface: ΔP = 2T/R."
       ]
     },
     {
@@ -2074,7 +2074,7 @@ var CURRICULUM = {
         "E = \\sigma T^4"
       ],
       "tips": [
-        "≡ƒöÑ Water expands abnormally between 0┬░C and 4┬░C (maximum density at 4┬░C)."
+        "Tip: Water expands abnormally between 0°C and 4°C (maximum density at 4°C)."
       ]
     },
     {
@@ -2167,7 +2167,7 @@ var CURRICULUM = {
         "Carnot Efficiency: \\eta = 1 - \\frac{T_2}{T_1}"
       ],
       "tips": [
-        "ΓÜÖ∩╕Å For isothermal process: ╬öT = 0, so ╬öU = 0 and Q = W."
+        "✅ For isothermal process: ΔT = 0, so ΔU = 0 and Q = W."
       ]
     },
     {
@@ -2242,7 +2242,7 @@ var CURRICULUM = {
         "Molar Heat Ratio: \\gamma = 1 + \\frac{2}{f}"
       ],
       "tips": [
-        "≡ƒÆ¿ Average translational kinetic energy of any gas molecule is 3/2 k_B T, regardless of mass."
+        "Tip: Average translational kinetic energy of any gas molecule is 3/2 k_B T, regardless of mass."
       ]
     },
     {
@@ -2341,7 +2341,7 @@ var CURRICULUM = {
         "Total Energy: E = \\frac{1}{2} m \\omega^2 A^2"
       ],
       "tips": [
-        "ΓÅ▒∩╕Å Simple pendulum time period is independent of the mass and material of the bob."
+        "✅ Simple pendulum time period is independent of the mass and material of the bob."
       ]
     },
     {
@@ -2434,7 +2434,7 @@ var CURRICULUM = {
         "Closed Organ Pipe: f_n = (2n - 1) \\frac{v}{4L} \\quad (\\text{odd harmonics only})"
       ],
       "tips": [
-        "≡ƒÄ╡ Closed organ pipe produces only odd harmonics; Open organ pipe produces all harmonics."
+        "Tip: Closed organ pipe produces only odd harmonics; Open organ pipe produces all harmonics."
       ]
     }
   ]
