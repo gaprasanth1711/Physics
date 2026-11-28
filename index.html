@@ -223,7 +223,7 @@
         <div id="simHubLabel" class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2 px-2 hidden lg:block">Simulations Hub</div>
         <div class="px-1 mb-2">
           <label for="simSearch" class="visually-hidden">Search simulations by name, topic, class or concept</label>
-          <input id="simSearch" type="text" placeholder="Search 16 simulations..." aria-label="Search simulations by name, topic, class or concept" class="w-full bg-slate-800 text-slate-200 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-cyan-400 placeholder:text-slate-400">
+          <input id="simSearch" type="text" placeholder="Search 17 simulations..." aria-label="Search simulations by name, topic, class or concept" class="w-full bg-slate-800 text-slate-200 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-cyan-400 placeholder:text-slate-400">
         </div>
         <nav aria-label="Simulations" class="flex lg:flex-col gap-1.5 min-w-max lg:min-w-0" id="simNavList">
           <button data-sim="projectile" class="sim-nav-btn active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-medium transition text-left bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
@@ -351,6 +351,14 @@
             <div>
               <div class="font-semibold leading-snug">Ohm's Law</div>
               <div class="text-[10px] text-slate-400 hidden lg:block">V = IR simple · XII</div>
+            </div>
+          </button>
+
+          <button data-sim="hydra" class="sim-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-medium transition text-left text-slate-300 hover:bg-slate-800/60 hover:text-white border border-transparent">
+            <i data-lucide="droplets" class="w-4 h-4 shrink-0 text-blue-300"></i>
+            <div>
+              <div class="font-semibold leading-snug">Hydraulic Lift &amp; Brake</div>
+              <div class="text-[10px] text-slate-400 hidden lg:block">Pascal's law · XI</div>
             </div>
           </button>
         </nav>
@@ -4596,6 +4604,431 @@ const ohmsSim = {
   }
 };
 
+const hydraSim = {
+  name: "Hydraulic Lift & Brake · XI",
+  mode: 'lift', // 'lift' | 'brake'
+  // lift params (areas in cm², forces in N, load in kg)
+  F1: 500, A1: 20, A2: 250, load: 500,
+  // brake params
+  Fp: 150, R: 4, Am: 5, Aw: 30,
+  press: 0, target: 0, omega: 12, angle: 0, flow: 0,
+  showCalc: false,
+  init() { this.reset(); },
+  reset() {
+    this.press = 0; this.target = 0;
+    this.omega = 12; this.angle = 0; this.flow = 0;
+    if (this.updateCharts) this.updateCharts();
+  },
+  lift() {
+    const a1 = Math.max(1e-12, this.A1 / 10000), a2 = Math.max(1e-12, this.A2 / 10000);
+    const P = this.F1 / a1;
+    const F2 = P * a2, MA = this.A2 / Math.max(1e-9, this.A1);
+    const need = this.load * 9.81;
+    const d1 = 0.20, d2 = d1 * (this.A1 / Math.max(1e-9, this.A2)), W = this.F1 * d1;
+    return { P, F2, MA, need, margin: F2 - need, ok: F2 >= need, d1, d2, W };
+  },
+  brake() {
+    const am = Math.max(1e-12, this.Am / 10000), aw = Math.max(1e-12, this.Aw / 10000);
+    const Fm = this.Fp * this.R;
+    const P = Fm / am, Fw = P * aw;
+    return { Fm, P, Fw, Ftot: 2 * Fw, mult: this.R * (this.Aw / Math.max(1e-9, this.Am)) };
+  },
+  update(dt) {
+    if (this.target > this.press) this.press = Math.min(this.target, this.press + dt * 0.9);
+    else if (this.target < this.press) this.press = Math.max(this.target, this.press - dt * 1.6);
+    if (this.mode === 'brake') {
+      if (this.press > 0.02 && this.omega > 0) {
+        const B = this.brake();
+        // illustrative wheel constants (labelled in footer + Explore panel)
+        this.omega = Math.max(0, this.omega - ((B.Ftot * this.press * 0.4 * 0.14) / 30) * dt);
+      }
+      this.angle = (this.angle + this.omega * dt) % (Math.PI * 2);
+      this.flow = (this.flow + dt * 0.45) % 1;
+    }
+  },
+  arrow(x1, y1, x2, y2, color, width) {
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width || 3;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    const a = Math.atan2(y2 - y1, x2 - x1), s = 9;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - s * Math.cos(a - 0.42), y2 - s * Math.sin(a - 0.42));
+    ctx.lineTo(x2 - s * Math.cos(a + 0.42), y2 - s * Math.sin(a + 0.42));
+    ctx.closePath(); ctx.fill();
+  },
+  render() {
+    const w = canvas.width / dpr, h = canvas.height / dpr;
+    if (this.mode === 'brake') { this.renderBrake(w, h); return; }
+    const L = this.lift(), press = this.press;
+    const cx = w / 2;
+    const x1 = cx - Math.min(210, w * 0.26), x2 = cx + Math.min(180, w * 0.22);
+    const baseY = h - 56, wallTop = baseY - 140;
+    const w1 = Math.min(80, Math.max(18, 30 * Math.sqrt(this.A1 / 20)));
+    const w2 = Math.min(170, Math.max(30, 50 * Math.sqrt(this.A2 / 250)));
+    // fluid
+    ctx.fillStyle = 'rgba(56,189,248,0.20)';
+    ctx.fillRect(x1 - w1 / 2 - 8, baseY - 28, (x2 + w2 / 2 + 8) - (x1 - w1 / 2 - 8), 28);
+    ctx.fillRect(x1 - w1 / 2, wallTop, w1, baseY - wallTop);
+    ctx.fillRect(x2 - w2 / 2, wallTop + 10, w2, baseY - (wallTop + 10));
+    // walls
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3;
+    [[x1, w1, wallTop], [x2, w2, wallTop + 10]].forEach(([x, ww, yt]) => {
+      ctx.beginPath(); ctx.moveTo(x - ww / 2, yt); ctx.lineTo(x - ww / 2, baseY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + ww / 2, yt); ctx.lineTo(x + ww / 2, baseY); ctx.stroke();
+    });
+    // pistons obey volume conservation in px (same visual scale both sides)
+    const y1 = wallTop + 40 + press * 80;
+    const outPx = Math.min(110, Math.max(0.5, 80 * (this.A1 / Math.max(1e-9, this.A2))));
+    const y2 = wallTop + 50 - press * outPx;
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(x1 - (w1 - 8) / 2, y1, w1 - 8, 14);
+    ctx.fillRect(x2 - (w2 - 8) / 2, y2, w2 - 8, 14);
+    // platform + load crate ride the output piston
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(x2 - (w2 + 32) / 2, y2 - 10, w2 + 32, 10);
+    const cw = 100, cx0 = x2 - cw / 2, cy1 = y2 - 10 - 58;
+    ctx.fillStyle = L.ok ? '#f59e0b' : '#f59e0b';
+    ctx.globalAlpha = L.ok ? 1 : 0.55;
+    ctx.fillRect(cx0, cy1, cw, 58);
+    ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
+    ctx.strokeRect(cx0, cy1, cw, 58);
+    ctx.beginPath(); ctx.moveTo(cx0, cy1); ctx.lineTo(cx0 + cw, cy1 + 58); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx0 + cw, cy1); ctx.lineTo(cx0, cy1 + 58); ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#451a03'; ctx.font = 'bold 12px Inter'; ctx.textAlign = 'center';
+    ctx.fillText(`${this.load} kg`, x2, cy1 + 34);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#94a3b8'; ctx.font = '10px JetBrains Mono';
+    ctx.fillText(`A1 ${this.A1}cm²`, x1 - 30, baseY + 16);
+    ctx.fillText(`A2 ${this.A2}cm²`, x2 - 30, baseY + 16);
+    // force arrows (vector overlay toggle)
+    if (state.showVectors) {
+      const f1len = 26 + 54 * (this.F1 / 1000);
+      this.arrow(x1, y1 - 12 - f1len, x1, y1 - 12, '#f59e0b', 4);
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 11px JetBrains Mono';
+      ctx.fillText(`F1 ${this.F1}N`, x1 + 10, y1 - 12 - f1len);
+      const outLen = 26 + 44 * Math.min(2.5, Math.cbrt(L.MA));
+      this.arrow(x2 + w2 / 2 + 30, y2 - 20, x2 + w2 / 2 + 30, y2 - 20 - outLen, '#34d399', 5);
+      ctx.fillStyle = '#6ee7b7'; ctx.font = 'bold 11px JetBrains Mono';
+      const f2t = `F2 ${(L.F2 / 1000).toFixed(2)}kN`;
+      ctx.fillText(f2t, Math.min(x2 + w2 / 2 + 40, w - 110), y2 - 30 - outLen);
+    }
+    // pressure pulses in fluid while pressed
+    if (press > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, press + 0.25);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      [0.3, 0.5, 0.7].forEach(f => {
+        const px = (x1 - w1 / 2 - 8) + f * ((x2 + w2 / 2 + 8) - (x1 - w1 / 2 - 8));
+        ctx.beginPath(); ctx.moveTo(px - 12, baseY - 14); ctx.lineTo(px + 12, baseY - 14); ctx.stroke();
+      });
+      ctx.restore();
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 11px JetBrains Mono';
+      const pt = `P = ${(L.P * press / 1000).toFixed(0)} kPa — same everywhere`;
+      ctx.fillText(pt, Math.max(10, cx - ctx.measureText(pt).width / 2), baseY - 36);
+    }
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px JetBrains Mono';
+    ctx.fillText(`d1 ${(L.d1 * 100).toFixed(1)}cm ↓   d2 ${(L.d2 * 100 * press).toFixed(2)}cm ↑ so far`, x1 - w1 / 2 - 8, wallTop - 8);
+    if (!L.ok) {
+      ctx.fillStyle = '#f87171'; ctx.font = 'bold 11px JetBrains Mono';
+      const msg = `Won't lift: ${fmtN2(L.F2)} < needed ${fmtN2(L.need)} — raise F1 or A2/A1, or lighten load`;
+      ctx.fillText(msg, Math.max(8, cx - ctx.measureText(msg).width / 2), 22);
+    }
+    ctx.fillStyle = '#64748b'; ctx.font = '10px JetBrains Mono';
+    const fTxt = `F2=F1·A2/A1 · W=F·d=${L.W.toFixed(0)}J both sides · ~${Math.ceil(1 / Math.max(1e-9, L.d2))} presses/metre (diagram not to scale)`;
+    ctx.fillText(fTxt, Math.max(8, cx - ctx.measureText(fTxt).width / 2), h - 10);
+  },
+  renderBrake(w, h) {
+    const B = this.brake(), press = this.press;
+    const cx = w / 2, my = h * 0.42;
+    const mx0 = cx - Math.min(300, w * 0.36), mx1 = cx - Math.min(120, w * 0.14);
+    const mpx = 196 + press * 70;
+    // pedal lever
+    ctx.save();
+    ctx.translate(70, 200); ctx.rotate(-press * 0.35);
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -104); ctx.stroke();
+    ctx.fillStyle = '#0b6bcb';
+    ctx.fillRect(-28, -120, 56, 16);
+    ctx.restore();
+    ctx.fillStyle = '#64748b';
+    ctx.beginPath(); ctx.arc(70, 200, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px JetBrains Mono';
+    ctx.fillText(`pedal ×${this.R}`, 34, 52);
+    // pushrod + master cylinder + reservoir
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(70, 170); ctx.lineTo(mx0 + 6 + press * 60, 170); ctx.stroke();
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+    ctx.strokeRect(mx0, 154, mx1 - mx0, 32);
+    ctx.fillStyle = 'rgba(56,189,248,0.25)';
+    ctx.fillRect(mx0 + 2, 156, mx1 - mx0 - 4, 28);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(mx0 + 6 + press * 60, 158, 24, 24);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '10px JetBrains Mono';
+    ctx.fillText(`master Am ${this.Am}cm²`, mx0, 202);
+    ctx.strokeStyle = '#64748b';
+    ctx.strokeRect(mx0 + 30, 108, 74, 34);
+    ctx.fillStyle = 'rgba(56,189,248,0.5)';
+    ctx.fillRect(mx0 + 32, 124, 70, 16);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText('reservoir', mx0 + 26, 100);
+    // fluid lines to both wheels
+    const wx = cx + Math.min(180, w * 0.22), wy = h * 0.52, Rr = 52;
+    const ex = wx - Rr - 8;
+    ctx.strokeStyle = 'rgba(56,189,248,0.5)'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(mx1, 170); ctx.lineTo(ex, 170); ctx.lineTo(ex, wy); ctx.stroke();
+    const wx2 = wx + Math.min(150, w * 0.18), wy2 = wy + 78, Rr2 = 34;
+    ctx.beginPath(); ctx.moveTo(mx1, 170); ctx.lineTo(ex + 40, 170); ctx.lineTo(ex + 40, wy2); ctx.stroke();
+    // flow dots while pressed
+    if (state.showTrails && press > 0.02) {
+      ctx.fillStyle = '#22d3ee';
+      const seg1 = ex - mx1, seg2 = wy - 170, tot = seg1 + seg2;
+      for (let i = 0; i < 6; i++) {
+        const d = ((this.flow + i / 6) % 1) * tot;
+        let x, y;
+        if (d < seg1) { x = mx1 + d; y = 170; } else { x = ex; y = 170 + (d - seg1); }
+        ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    // wheels: disc + spokes spin with live ω
+    [[wx, wy, Rr, 5, 4], [wx2, wy2, Rr2, 4, 3]].forEach(([dx, dy, rr, spokes, lw], wi) => {
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.arc(dx, dy, rr + 16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#475569';
+      ctx.beginPath(); ctx.arc(dx, dy, rr, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = lw;
+      for (let s = 0; s < spokes; s++) {
+        const a = this.angle + s * Math.PI * 2 / spokes;
+        ctx.beginPath(); ctx.moveTo(dx, dy);
+        ctx.lineTo(dx + (rr - 6) * Math.cos(a), dy + (rr - 6) * Math.sin(a)); ctx.stroke();
+      }
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(dx, dy, 8, 0, Math.PI * 2); ctx.fill();
+      // pads close with press
+      const t = press * (rr > 40 ? 10 : 8);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(dx - rr - 12 + t, dy - 22, 10, 44);
+      ctx.fillRect(dx + rr + 2 - t, dy - 22, 10, 44);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10px JetBrains Mono';
+      ctx.fillText(wi === 0 ? 'front disc' : 'rear disc', dx - 30, dy - rr - 22);
+    });
+    // clamp arrows
+    if (state.showVectors && press > 0.05) {
+      const cl = 16 + 34 * Math.min(1, B.Fslave / 2500);
+      this.arrow(wx - Rr - 26, wy, wx - Rr - 26 + cl, wy, '#ef4444', 3);
+      this.arrow(wx + Rr + 26, wy, wx + Rr + 26 - cl, wy, '#ef4444', 3);
+    }
+    // intensity bar
+    const frac = Math.min(1, (B.Ftot * press) / 20000);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(40, h - 46, 220, 12);
+    ctx.fillStyle = frac < 0.4 ? '#34d399' : frac < 0.75 ? '#f59e0b' : '#ef4444';
+    ctx.fillRect(40, h - 46, 220 * frac, 12);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px JetBrains Mono';
+    ctx.fillText(press < 0.02 ? 'released' : (frac < 0.4 ? 'Low' : frac < 0.75 ? 'Moderate' : 'High') + ` — ${fmtN2(B.Ftot * press)} clamp`,
+      40, h - 52);
+    const rpm = this.omega * 60 / (Math.PI * 2);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px Inter';
+    ctx.fillText(rpm < 0.5 ? 'STOPPED' : `${rpm.toFixed(0)} rpm`, wx - 34, wy + 4);
+    ctx.fillStyle = '#64748b'; ctx.font = '10px JetBrains Mono';
+    const fTxt = `P=Fm/Am · Fw=P·Aw per wheel · 2 wheels share pressure · wheel slowdown illustrative`;
+    ctx.fillText(fTxt, Math.max(8, cx - ctx.measureText(fTxt).width / 2), h - 10);
+  },
+  getMetrics() {
+    if (this.mode === 'brake') {
+      const B = this.brake();
+      const rpm = this.omega * 60 / (Math.PI * 2);
+      return [
+        { label: "Pedal Fp × R", val: `${this.Fp}N × ${this.R}` },
+        { label: "Master Fm", val: fmtN2(B.Fm) },
+        { label: "Pressure P", val: `${(B.P / 1000).toFixed(0)} kPa` },
+        { label: "Clamp / wheel", val: fmtN2(B.Fw) },
+        { label: "Clamp total ×2", val: fmtN2(B.Ftot) },
+        { label: "Wheel speed", val: rpm < 0.5 ? "stopped" : `${rpm.toFixed(0)} rpm` },
+        { label: "CBSE", val: "Ch-10 Pascal's law" }
+      ];
+    }
+    const L = this.lift();
+    return [
+      { label: "Effort F1", val: `${this.F1} N` },
+      { label: "Area ratio A2/A1", val: `×${L.MA >= 100 ? Math.round(L.MA) : L.MA.toFixed(1)}` },
+      { label: "Output F2", val: fmtN2(L.F2) },
+      { label: "Pressure P", val: `${(L.P / 1000).toFixed(0)} kPa` },
+      { label: "Stroke d1 → d2", val: `${(L.d1 * 100).toFixed(1)} → ${(L.d2 * 100).toFixed(2)} cm` },
+      { label: "Load: need / margin", val: `${fmtN2(L.need)} / ${(L.margin >= 0 ? '+' : '−') + fmtN2(Math.abs(L.margin)).replace('−', '')}` },
+      { label: "CBSE", val: "Ch-10 Pascal's law" }
+    ];
+  },
+  presets: {
+    "Lift: Car 25×": { mode: 'lift', F1: 500, A1: 20, A2: 500, load: 500 },
+    "Lift: Truck 62×": { mode: 'lift', F1: 800, A1: 8, A2: 500, load: 1500 },
+    "Lift: Overload (fails)": { mode: 'lift', F1: 200, A1: 50, A2: 10, load: 2000 },
+    "Lift: Equal areas": { mode: 'lift', F1: 400, A1: 50, A2: 50, load: 30 },
+    "Brake: City Stop": { mode: 'brake', Fp: 200, R: 4, Am: 5, Aw: 30 },
+    "Brake: Panic Stop": { mode: 'brake', Fp: 400, R: 5, Am: 3, Aw: 45 }
+  },
+  refresh() { controlsPanel.innerHTML = this.buildControls(); this.bindControls(); },
+  buildControls() {
+    const modeBtn = (k, label) => `<button data-hydmode="${k}" class="hydModeBtn px-2.5 py-1.5 rounded-lg border text-xs font-medium transition ${this.mode === k ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40' : 'bg-slate-800 text-slate-300 border-slate-700'}">${label}</button>`;
+    const sld = (id, valId, label, valTxt, min, max, step, val) => `
+      <div><div class="flex justify-between mb-1 text-slate-300"><span>${label}</span><span id="${valId}" class="font-mono text-cyan-400">${valTxt}</span></div>
+      <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" class="w-full"></div>`;
+    const liftCtrls =
+      sld('ctrlHydF1', 'valHydF1', 'Effort F1 (N)', `${this.F1}N`, 10, 1000, 10, this.F1) +
+      sld('ctrlHydA1', 'valHydA1', 'Small area A1 (cm²)', `${this.A1}`, 1, 50, 1, this.A1) +
+      sld('ctrlHydA2', 'valHydA2', 'Large area A2 (cm²)', `${this.A2}`, 10, 500, 5, this.A2) +
+      sld('ctrlHydLoad', 'valHydLoad', 'Load mass (kg)', `${this.load}`, 10, 2000, 10, this.load);
+    const brakeCtrls =
+      sld('ctrlHydFp', 'valHydFp', 'Pedal force (N)', `${this.Fp}N`, 20, 400, 5, this.Fp) +
+      sld('ctrlHydR', 'valHydR', 'Pedal ratio R', `${this.R}:1`, 2, 6, 0.5, this.R) +
+      sld('ctrlHydAm', 'valHydAm', 'Master Am (cm²)', `${this.Am}`, 2, 10, 0.5, this.Am) +
+      sld('ctrlHydAw', 'valHydAw', 'Wheel Aw (cm²)', `${this.Aw}`, 10, 60, 1, this.Aw);
+    return `
+      <div class="flex flex-wrap gap-1.5 mb-2.5">
+        ${modeBtn('lift', 'Hydraulic Lift')}
+        ${modeBtn('brake', 'Hydraulic Brake')}
+      </div>
+      <div class="flex flex-wrap gap-1.5 mb-2.5">
+        <button id="hydApply" class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition bg-cyan-600 hover:bg-cyan-500 text-white border-cyan-500">Apply</button>
+        <button id="hydRelease" class="px-2.5 py-1.5 rounded-lg border text-xs font-medium transition bg-slate-800 text-slate-300 border-slate-700">Release</button>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+        ${this.mode === 'lift' ? liftCtrls : brakeCtrls}
+      </div>
+      <label class="flex items-center gap-2 mt-2 text-xs text-slate-300 cursor-pointer">
+        <input type="checkbox" id="hydCalc" ${this.showCalc ? 'checked' : ''} class="rounded border-slate-700 bg-slate-800 text-cyan-500 focus:ring-0">
+        <span>Show calculations</span>
+      </label>
+      <div id="hydCalcOut" class="mt-1 text-[11px] font-mono text-slate-400 whitespace-pre-wrap"></div>
+      <div class="mt-2 text-[11px] font-mono text-slate-400">Force chart + observation</div>
+      <svg id="hydChart" viewBox="0 0 340 190" class="w-full mt-1" style="max-height:190px" role="img" aria-label="Input versus output force chart"></svg>
+      <div id="hydObs" class="mt-1 text-[11px] text-slate-300 leading-relaxed"></div>
+      <details class="mt-2 text-xs text-slate-300">
+        <summary class="cursor-pointer text-cyan-300 font-semibold py-1">Explore the physics</summary>
+        <div class="mt-1 leading-relaxed" id="hydExplore"></div>
+      </details>`;
+  },
+  bindControls() {
+    document.querySelectorAll('.hydModeBtn').forEach(b => b.addEventListener('click', () => {
+      this.mode = b.dataset.hydmode;
+      this.reset();
+      this.refresh();
+      showToast(this.mode === 'lift' ? 'Hydraulic lift: small force, big load' : 'Hydraulic brake: pedal pressure clamps discs', 'info');
+    }));
+    const num = (id, fn) => document.getElementById(id)?.addEventListener('input', (e) => {
+      fn(parseFloat(e.target.value)); this.updateCharts();
+    });
+    num('ctrlHydF1', v => { this.F1 = v; document.getElementById('valHydF1').textContent = `${v}N`; });
+    num('ctrlHydA1', v => { this.A1 = v; document.getElementById('valHydA1').textContent = `${v}`; });
+    num('ctrlHydA2', v => { this.A2 = v; document.getElementById('valHydA2').textContent = `${v}`; });
+    num('ctrlHydLoad', v => { this.load = v; document.getElementById('valHydLoad').textContent = `${v}`; });
+    num('ctrlHydFp', v => { this.Fp = v; document.getElementById('valHydFp').textContent = `${v}N`; });
+    num('ctrlHydR', v => { this.R = v; document.getElementById('valHydR').textContent = `${v}:1`; });
+    num('ctrlHydAm', v => { this.Am = v; document.getElementById('valHydAm').textContent = `${v}`; });
+    num('ctrlHydAw', v => { this.Aw = v; document.getElementById('valHydAw').textContent = `${v}`; });
+    document.getElementById('hydApply')?.addEventListener('click', () => {
+      if (this.mode === 'lift') {
+        const L = this.lift();
+        if (!L.ok) {
+          this.target = 0;
+          showToast(`Won't lift: need ${fmtN2(L.need)}, have ${fmtN2(L.F2)}`, 'info');
+          return;
+        }
+      }
+      this.target = 1;
+    });
+    document.getElementById('hydRelease')?.addEventListener('click', () => { this.target = 0; });
+    document.getElementById('hydCalc')?.addEventListener('change', (e) => {
+      this.showCalc = e.target.checked; this.updateCharts();
+    });
+    this.updateCharts();
+  },
+  updateCharts() {
+    const chart = document.getElementById('hydChart');
+    const obs = document.getElementById('hydObs');
+    const calc = document.getElementById('hydCalcOut');
+    const exp = document.getElementById('hydExplore');
+    if (!chart || !obs) return;
+    const NS = 'http://www.w3.org/2000/svg';
+    const mk = (t, a, p) => {
+      const el = document.createElementNS(NS, t);
+      for (const k in a) el.setAttribute(k, a[k]);
+      (p || chart).appendChild(el);
+      return el;
+    };
+    const frame = (xmax, ymax, xU, yU) => {
+      chart.innerHTML = '';
+      const L = 46, T = 12, W = 340 - L - 10, H = 190 - T - 34;
+      const X = v => L + (v / xmax) * W, Y = v => T + H - (v / ymax) * H;
+      mk('line', { x1: L, y1: T, x2: L, y2: T + H, stroke: '#64748b', 'stroke-width': 1.5 });
+      mk('line', { x1: L, y1: T + H, x2: L + W, y2: T + H, stroke: '#64748b', 'stroke-width': 1.5 });
+      for (let i = 0; i <= 4; i++) {
+        const xv = xmax * i / 4, yv = ymax * i / 4;
+        mk('line', { x1: X(xv), y1: T + H, x2: X(xv), y2: T + H + 4, stroke: '#64748b' });
+        const tx = mk('text', { x: X(xv), y: T + H + 15, 'text-anchor': 'middle', 'font-size': 9, fill: '#94a3b8' });
+        tx.textContent = (xv >= 1000 ? (xv / 1000) + 'k' : Math.round(xv * 100) / 100) + xU;
+        mk('line', { x1: L - 4, y1: Y(yv), x2: L, y2: Y(yv), stroke: '#64748b' });
+        const ty = mk('text', { x: L - 6, y: Y(yv) + 3, 'text-anchor': 'end', 'font-size': 9, fill: '#94a3b8' });
+        ty.textContent = (yv >= 1000 ? (yv / 1000) + 'k' : Math.round(yv * 100) / 100) + yU;
+      }
+      return { X, Y };
+    };
+    if (this.mode === 'lift') {
+      const V = this.lift();
+      const ymax = niceCeil2(V.MA * 1000);
+      const c = frame(1000, ymax, 'N', 'N');
+      mk('line', { x1: c.X(0), y1: c.Y(0), x2: c.X(1000), y2: c.Y(V.MA * 1000), stroke: '#38bdf8', 'stroke-width': 2.5 });
+      mk('circle', { cx: c.X(this.F1), cy: c.Y(V.MA * this.F1), r: 5, fill: '#f59e0b', stroke: '#fff', 'stroke-width': 1.5 });
+      const cap = mk('text', { x: 46, y: 184, 'font-size': 10, fill: '#94a3b8' });
+      cap.textContent = `F2 vs F1 — slope A2/A1 ×${V.MA.toFixed(1)} · d1 ${(V.d1 * 100).toFixed(0)}cm → d2 ${(V.d2 * 100).toFixed(2)}cm`;
+      obs.textContent = `A2/A1 = ×${V.MA.toFixed(1)}: ${this.F1} N supports ${fmtN2(V.F2)}. ` +
+        (V.ok ? `Lifts the ${this.load} kg load (+${fmtN2(V.margin)} margin).`
+              : `Cannot lift ${this.load} kg (needs ${fmtN2(V.need)}).`) +
+        ` Each 20 cm press raises it ${(V.d2 * 100).toFixed(2)} cm — force ×${V.MA.toFixed(1)}, distance ÷${V.MA.toFixed(1)}, work conserved.`;
+      if (calc) {
+        calc.textContent = this.showCalc
+          ? `A1=${this.A1}cm²=${(this.A1 / 10000).toFixed(6)}m²  A2=${this.A2}cm²=${(this.A2 / 10000).toFixed(6)}m²\n` +
+            `P=${this.F1}/${(this.A1 / 10000).toFixed(6)}=${Math.round(V.P).toLocaleString('en-US')}Pa\n` +
+            `F2=P×A2=${fmtN2(V.F2)}  need=m·g=${fmtN2(V.need)}  d2=0.20×${(this.A1 / this.A2).toFixed(4)}=${V.d2.toFixed(4)}m`
+          : '';
+      }
+      if (exp) {
+        exp.innerHTML = `<b>Pascal:</b> F1/A1 = F2/A2, A1·d1 = A2·d2. <b>Try:</b> set A1 = A2 = 50 (MA = 1) — what happens to force and travel? ` +
+          `<b>Q:</b> A2/A1 = 25 — how far must the small piston travel to raise the load 25 cm? <b>A:</b> 25 × 25 cm = 6.25 m (≈32 presses of 20 cm).`;
+      }
+    } else {
+      const V = this.brake();
+      const ymax = niceCeil2(V.mult * 400);
+      const c = frame(400, ymax, 'N', 'N');
+      mk('line', { x1: c.X(0), y1: c.Y(0), x2: c.X(400), y2: c.Y(V.mult * 400), stroke: '#f87171', 'stroke-width': 2.5 });
+      mk('circle', { cx: c.X(this.Fp), cy: c.Y(V.mult * this.Fp), r: 5, fill: '#f87171', stroke: '#fff', 'stroke-width': 1.5 });
+      const cap = mk('text', { x: 46, y: 184, 'font-size': 10, fill: '#94a3b8' });
+      cap.textContent = `Fw vs Fp — slope R·Aw/Am ×${V.mult.toFixed(1)}`;
+      obs.textContent = `${this.Fp} N × pedal ${this.R} → ${fmtN2(V.Fm)} on ${this.Am} cm² = ${(V.P / 1000).toFixed(0)} kPa everywhere. ` +
+        `Each ${this.Aw} cm² wheel piston clamps ${fmtN2(V.Fw)} (${fmtN2(V.Ftot)} both). Smaller master or bigger wheel pistons raise force — at the cost of longer pedal travel.`;
+      if (calc) {
+        calc.textContent = this.showCalc
+          ? `Fm=Fp×R=${this.Fp}×${this.R}=${fmtN2(V.Fm)}\nP=Fm/Am=${Math.round(V.P).toLocaleString('en-US')}Pa\nFw=P×Aw=${fmtN2(V.Fw)}/wheel → ${fmtN2(V.Ftot)} total`
+          : '';
+      }
+      if (exp) {
+        exp.innerHTML = `<b>Chain:</b> Fm = Fp×R, P = Fm/Am, Fw = P×Aw. Hydraulics makes <b>clamp force</b>; pad–disc friction makes torque — wheel slowdown here is illustrative. ` +
+          `<b>Q:</b> 150 N foot, 4:1 pedal, 5 cm² master, 30 cm² pistons — clamp per wheel? <b>A:</b> 600 N → 1.2 MPa → 3.6 kN.`;
+      }
+    }
+  }
+};
+function fmtN2(v) {
+  return Math.abs(v) >= 1000 ? (v / 1000).toFixed(2) + ' kN' : Math.round(v) + ' N';
+}
+function niceCeil2(v) {
+  if (!(v > 0) || !isFinite(v)) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  const n = v / p;
+  const m = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
+  return m * p;
+}
+
     // Registry of simulations
     const simulations = {
       projectile: projectileSim,
@@ -4613,7 +5046,8 @@ const ohmsSim = {
       fric: fricSim,
       col: colSim,
       wave: waveSim,
-      ohms: ohmsSim
+      ohms: ohmsSim,
+      hydra: hydraSim
     };
 
     /* ==========================================================
@@ -4687,6 +5121,8 @@ const ohmsSim = {
         hudHintText.textContent = "Change tension or mode; nodes stay fixed while antinodes swing.";
       } else if (simKey === 'ohms') {
         hudHintText.textContent = "Slide voltage and resistance — bulb brightness follows power P = VI.";
+      } else if (simKey === 'hydra') {
+        hudHintText.textContent = "Set areas and force, hit Apply — F2 = F1·A2/A1 only lifts if it beats m·g. Switch to Brake to clamp the discs.";
       } else {
         hudHintText.textContent = "Use real-time sliders below or ask PRASANTH PHYSICS SIMULATIONS TUTOR to explain the behavior.";
       }
@@ -5122,7 +5558,8 @@ Rules:
       fric: "**Incline:** $N = mg\\cos\\theta$. Stays put while $mg\\sin\\theta \\le \\mu_s N$; slides with $f_k = \\mu_k N$ opposing motion once it slips.",
       col: "**Collisions:** total momentum $p$ is always conserved. Restitution $e$ sets bounce: $e=1$ elastic (KE kept), $e=0$ sticky (max KE lost).",
       wave: "**Standing waves:** $v = \\sqrt{T/\\mu}$, mode frequencies $f_n = nv/2L$. Nodes never move; antinodes swing widest. Two travelling waves superpose: $y = y_1+y_2$.",
-      ohms: "**Ohm's law:** $V = IR$, power $P = VI$. Double voltage at fixed R and current doubles; double R at fixed V and current halves."
+      ohms: "**Ohm's law:** $V = IR$, power $P = VI$. Double voltage at fixed R and current doubles; double R at fixed V and current halves.",
+      hydra: "**Pascal's law:** pressure transmits undiminished, so $F_2 = F_1 A_2/A_1$. Small-piston travel $d_1$ becomes tiny $d_2 = d_1 A_1/A_2$ — force grows, distance shrinks, work $F·d$ is conserved. Brakes use the same law: pedal pressure clamps the disc."
     };
     function buildLocalAnswer(sim, query) {
       const law = TUTOR_KNOWLEDGE[state.activeSim] || "Adjust the sliders and watch the live readings change.";
@@ -5214,7 +5651,7 @@ Rules:
       switchSimulation('projectile');
       lucide.createIcons();
       if ((window.matchMedia && window.matchMedia('(max-width:1023px)').matches) || document.body.classList.contains('view-mobile')) {
-        showToast('16 simulations here — tap Sims below or the SIM box above to switch', 'info');
+        showToast('17 simulations here — tap Sims below or the SIM box above to switch', 'info');
       }
       requestAnimationFrame(gameLoop);
     };

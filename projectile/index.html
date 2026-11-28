@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projectile Motion — Simulation</title>
+<link rel="stylesheet" href="../sim-theme/simulation.css">
+</head>
+<body>
+<div class="hs-app">
+  <header class="hs-header">
+    <div>
+      <h1>Projectile Motion</h1>
+      <p>Ballistics with air drag &middot; CBSE Class 11 / NEET&ndash;JEE foundation &middot; standalone module</p>
+    </div>
+    <div class="hs-transport">
+      <button class="hs-btn secondary" id="hs-play" type="button" aria-pressed="true">Pause</button>
+      <label for="hs-speed">Speed
+        <select id="hs-speed">
+          <option value="0.25">0.25&times;</option>
+          <option value="0.5">0.5&times;</option>
+          <option value="1" selected>1&times;</option>
+          <option value="2">2&times;</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main>
+    <div class="hs-grid">
+      <div class="hs-stage">
+        <svg class="diagram" id="hs-proj-svg" viewBox="0 0 660 430" role="img" aria-label="Projectile diagram: cannon, predicted trajectory, target flag at 75 metres">
+          <line x1="20" y1="360" x2="640" y2="360" stroke="#64748b" stroke-width="3"></line>
+          <g id="hs-ticks" font-size="10" fill="#5b6b7d"></g>
+          <polyline id="hs-ghost" points="" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5" opacity="0.8"></polyline>
+          <polyline id="hs-trail" points="" fill="none" stroke="#0b6bcb" stroke-width="3"></polyline>
+          <g id="hs-target">
+            <line id="hs-flag-pole" x1="0" y1="360" x2="0" y2="312" stroke="#334155" stroke-width="3"></line>
+            <polygon id="hs-flag" points="0,312 26,318 0,324" fill="#ef4444"></polygon>
+            <circle id="hs-bull" cx="0" cy="348" r="10" fill="none" stroke="#ef4444" stroke-width="2"></circle>
+            <text id="hs-target-label" x="0" y="382" text-anchor="middle" font-size="11" fill="#334155">target 75 m</text>
+          </g>
+          <g id="hs-cannon">
+            <path id="hs-base" d="" fill="#475569"></path>
+            <rect id="hs-barrel" x="0" y="0" width="48" height="12" rx="3" fill="#0b6bcb" stroke="#095aab" stroke-width="1.5"></rect>
+            <circle id="hs-pivot" cx="0" cy="0" r="7" fill="#1c2b3a"></circle>
+          </g>
+          <circle id="hs-ball" cx="0" cy="0" r="7" fill="#0b6bcb" stroke="#095aab" stroke-width="2"></circle>
+          <text id="hs-wind-label" x="620" y="30" text-anchor="end" font-size="11" fill="#334155"></text>
+        </svg>
+        <div class="hs-status idle" id="hs-proj-status" role="status">Set parameters, then press Launch.</div>
+      </div>
+      <div class="hs-panel">
+        <h2>Controls</h2>
+        <div class="hs-ctrl">
+          <label for="hs-in-v0">Launch speed v0 <output id="hs-out-v0" for="hs-in-v0">32 m/s</output></label>
+          <input type="range" id="hs-in-v0" min="10" max="60" step="1" value="32">
+        </div>
+        <div class="hs-ctrl">
+          <label for="hs-in-ang">Launch angle <output id="hs-out-ang" for="hs-in-ang">45°</output></label>
+          <input type="range" id="hs-in-ang" min="5" max="85" step="1" value="45">
+        </div>
+        <div class="hs-ctrl">
+          <label for="hs-in-g">Gravity g <output id="hs-out-g" for="hs-in-g">9.81 m/s²</output></label>
+          <input type="range" id="hs-in-g" min="1" max="25" step="0.1" value="9.81">
+        </div>
+        <div class="hs-ctrl">
+          <label for="hs-in-drag">Air drag k <output id="hs-out-drag" for="hs-in-drag">0.005</output></label>
+          <input type="range" id="hs-in-drag" min="0" max="0.04" step="0.002" value="0.005">
+          <span class="hs-hint">Quadratic drag F = ½·k·v², mass 1 kg. k = 0 is vacuum.</span>
+        </div>
+        <div class="hs-btnrow">
+          <button class="hs-btn" id="hs-proj-launch" type="button">Launch</button>
+          <button class="hs-btn secondary" id="hs-proj-reset" type="button">Reset</button>
+        </div>
+        <dl class="hs-read" aria-live="polite">
+          <div><dt>Time</dt><dd id="hs-r-t">—</dd></div>
+          <div><dt>Downrange x</dt><dd id="hs-r-x">—</dd></div>
+          <div><dt>Height y</dt><dd id="hs-r-y">—</dd></div>
+          <div><dt>Speed |v|</dt><dd id="hs-r-v">—</dd></div>
+          <div><dt>Range R</dt><dd id="hs-r-r">—</dd></div>
+          <div><dt>Max height H</dt><dd id="hs-r-h">—</dd></div>
+          <div><dt>Flight time T</dt><dd id="hs-r-tt">—</dd></div>
+          <div><dt>Target 75 m</dt><dd id="hs-r-hit">—</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="hs-grid2">
+      <div class="hs-card">
+        <h2>Range vs launch angle (current v0, g, drag)</h2>
+        <svg class="chart" id="hs-chart-range" viewBox="0 0 340 190" role="img" aria-label="Chart of range versus launch angle"></svg>
+      </div>
+      <div class="hs-card hs-obs">
+        <strong>Observe</strong>
+        <div id="hs-obs-proj">Move a slider to recompute the trajectory.</div>
+      </div>
+    </div>
+    <details class="hs-explore">
+      <summary>Explore the Physics — projectile motion</summary>
+      <h3>Principle</h3>
+      <p>Horizontal and vertical motions are independent: constant velocity sideways (ignoring drag), constant acceleration g downward. Air drag opposes motion with ½·k·v² and shortens and skews the trajectory.</p>
+      <h3>Equations (vacuum, k = 0)</h3>
+      <p><span class="hs-eq">R = v0²·sin2θ / g</span><span class="hs-eq">H = v0²·sin²θ / 2g</span><span class="hs-eq">T = 2·v0·sinθ / g</span></p>
+      <table>
+        <tr><th>Symbol</th><th>Meaning</th><th>Unit</th></tr>
+        <tr><td>v0, θ</td><td>launch speed / angle</td><td>m/s, °</td></tr>
+        <tr><td>R, H, T</td><td>range / max height / flight time</td><td>m, m, s</td></tr>
+        <tr><td>k</td><td>quadratic drag coefficient (m = 1 kg)</td><td>—</td></tr>
+      </table>
+      <h3>Real world</h3>
+      <p>Ballistics, sports throws, fireworks — and why artillery tables always correct below the vacuum 45° optimum.</p>
+      <h3>Question</h3>
+      <p>Vacuum range is maximal at 45°. Turn the drag up — where does the peak of the chart move, and why?</p>
+      <button class="hs-smallbtn" id="hs-q-proj-btn" type="button" aria-expanded="false">Show answer</button>
+      <div class="hs-answer" id="hs-q-proj" hidden>Drag steals energy over the whole flight, so long airtime is penalised — the optimum drops below 45° (flatter, faster, shorter flight wins).</div>
+      <h3>Experiments (resettable)</h3>
+      <div class="hs-btnrow">
+        <button class="hs-smallbtn" type="button" data-exp="earth">Earth standard</button>
+        <button class="hs-smallbtn" type="button" data-exp="moon">Moon, no air</button>
+        <button class="hs-smallbtn" type="button" data-exp="windy">Windy Mars</button>
+      </div>
+      <label class="hs-check"><input type="checkbox" id="hs-show-calc-proj"> Show calculations for current settings</label>
+      <div class="hs-calc" id="hs-calc-proj" hidden></div>
+    </details>
+  </main>
+
+  <footer class="hs-footer">
+    <ul>
+      <li>Integrator: Euler–Cromer, dt = 0.004 s, quadratic drag, point mass 1 kg. Vacuum formulas shown for comparison only.</li>
+      <li>Target at 75 m, bullseye within ±3.5 m. Works fully offline — no network calls.</li>
+    </ul>
+  </footer>
+</div>
+<script src="projectile-simulation.js"></script>
+</body>
+</html>
