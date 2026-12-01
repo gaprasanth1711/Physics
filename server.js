@@ -27,6 +27,11 @@ const MIME = {
 
 const server = http.createServer((req, res) => {
   let reqPath = req.url.split('?')[0];
+  if (reqPath.startsWith('/_vercel/')) {
+    res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+    res.end('/* Vercel Analytics & Speed Insights run automatically when deployed to Vercel. */\n');
+    return;
+  }
   if (reqPath === '/' || reqPath === '') reqPath = '/index.html';
   const candidate = path.join(DIR, reqPath);
   if (fs.existsSync(candidate) && fs.statSync(candidate).isDirectory() && fs.existsSync(path.join(candidate, 'index.html'))) {

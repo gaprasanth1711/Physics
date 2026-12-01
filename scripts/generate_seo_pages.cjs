@@ -520,6 +520,16 @@ function adsenseHead() {
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>`;
 }
 
+function vercelAnalyticsHead() {
+  return `<!-- Vercel Web Analytics & Speed Insights -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>`;
+}
+
 function adUnit1000() {
   return `<div class="glass-card rounded-2xl p-3 border-slate-800/80 text-center">
   <div class="text-[9px] font-mono uppercase tracking-widest text-slate-500 mb-1">Advertisement</div>
@@ -575,6 +585,7 @@ function sharedHeadShell({ title, description, keywords, canonical, ogImage, jso
     .glass-card { background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.16); backdrop-filter: blur(10px); }
     .katex-display { margin: 0.4rem 0 !important; overflow-x: auto; overflow-y: hidden; }
   </style>
+  ${vercelAnalyticsHead()}
 </head>`;
 }
 
