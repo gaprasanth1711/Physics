@@ -412,6 +412,7 @@
       object-position: center 20%;
     }
   </style>
+  <link rel="stylesheet" href="/assets/arch-light.css">
   <!-- Vercel Web Analytics & Speed Insights -->
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -420,7 +421,7 @@
   <script defer src="/_vercel/insights/script.js"></script>
   <script defer src="/_vercel/speed-insights/script.js"></script>
 </head>
-<body class="bg-space-950 text-slate-100 h-screen flex flex-col font-sans overflow-hidden selection:bg-cyan-500 selection:text-black">
+<body class="arch-light bg-space-950 text-slate-100 h-screen flex flex-col font-sans overflow-hidden selection:bg-sky-200 selection:text-slate-900">
   <a href="#stageSection" class="skip-link">Skip to simulation</a>
 
   <header class="border-b border-slate-800/80 bg-space-900/90 backdrop-blur-md shrink-0 z-40 px-4 py-2 flex flex-wrap items-center justify-between gap-2">
@@ -797,7 +798,7 @@
         </div>
       </div>
 
-      <div class="relative flex-1 min-h-0 bg-space-950 flex items-center justify-center overflow-hidden" id="canvasContainer">
+      <div class="arch-dark-viewport relative flex-1 min-h-0 bg-space-950 flex items-center justify-center overflow-hidden" id="canvasContainer">
         <canvas id="simCanvas" class="w-full h-full cursor-crosshair" role="img" aria-label="Interactive physics simulation canvas" tabindex="0">Your browser does not support canvas. All simulations remain listed in the Simulations panel.</canvas>
 
         <!-- Hidden legacy HUD container for backward compatibility -->

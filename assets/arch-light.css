@@ -1,0 +1,593 @@
+/* ==========================================================================
+   PRASANTH PHYSICS — "ATELIER LIGHT" ARCHITECTURAL DESIGN SYSTEM
+   Restrained Swiss-editorial surfaces, hairline borders, cobalt/indigo ink.
+   Dark instrument viewports (.arch-dark-viewport) stay high-contrast optical.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+:root {
+  --arch-bg: #f6f8fb;
+  --arch-surface: #ffffff;
+  --arch-surface-2: #f1f5f9;
+  --arch-surface-3: #e8eef6;
+  --arch-ink: #0b1220;
+  --arch-ink-2: #1e293b;
+  --arch-muted: #526071;
+  --arch-border: #e2e8f0;
+  --arch-border-strong: #cbd5e1;
+  --arch-cobalt: #0284c7;
+  --arch-cobalt-ink: #075985;
+  --arch-cobalt-soft: #e0f2fe;
+  --arch-cobalt-bd: #bae6fd;
+  --arch-indigo: #4f46e5;
+  --arch-indigo-ink: #3730a3;
+  --arch-indigo-soft: #eef2ff;
+  --arch-indigo-bd: #c7d2fe;
+  --arch-emerald: #059669;
+  --arch-emerald-ink: #065f46;
+  --arch-emerald-soft: #ecfdf5;
+  --arch-emerald-bd: #a7f3d0;
+  --arch-amber: #92400e;
+  --arch-amber-soft: #fffbeb;
+  --arch-amber-bd: #fde68a;
+  --arch-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --arch-shadow-md: 0 4px 18px -8px rgba(15, 23, 42, 0.10), 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+/* Base Canvas & Architectural Typography */
+html {
+  color-scheme: light;
+}
+
+body.arch-light {
+  background-color: var(--arch-bg) !important;
+  color: var(--arch-ink) !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body.arch-light h1,
+body.arch-light h2,
+body.arch-light h3,
+body.arch-light .font-extrabold {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.022em;
+}
+
+body.arch-light .font-mono {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-variant-numeric: tabular-nums;
+}
+
+@media screen {
+  /* Header Brand & Nav Refinement */
+  body.arch-light header h1,
+  body.arch-light header .font-extrabold {
+    font-size: 1.05rem !important;
+    letter-spacing: -0.018em;
+    color: var(--arch-ink) !important;
+  }
+  body.arch-light header p,
+  body.arch-light header .tracking-wide.uppercase {
+    font-size: 11px !important;
+    letter-spacing: 0.05em !important;
+    color: var(--arch-muted) !important;
+  }
+  body.arch-light header nav a,
+  body.arch-light header nav button {
+    font-size: 12.5px !important;
+    font-weight: 500;
+  }
+
+  /* Sidebar Simulation & Chapter Tree Readability */
+  body.arch-light .sim-nav-btn .font-semibold,
+  body.arch-light .topic-btn span {
+    font-size: 13px !important;
+    line-height: 1.35;
+  }
+  body.arch-light .sim-nav-btn > div > div:last-child {
+    font-size: 11.5px !important;
+    line-height: 1.35;
+    color: var(--arch-muted) !important;
+    margin-top: 1px;
+  }
+
+  /* Lab Controls & Bottom Telemetry Readability */
+  body.arch-light #dynamicControlsPanel {
+    font-size: 12.5px !important;
+    color: var(--arch-ink-2);
+  }
+  body.arch-light #bottomDataMetrics > div > span:first-child {
+    font-size: 11px !important;
+    font-weight: 500;
+    color: var(--arch-muted) !important;
+  }
+  body.arch-light #bottomDataMetrics > div > span:last-child {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: var(--arch-cobalt-ink) !important;
+  }
+
+  /* Study Pages, Cards, Formulas & Guides: Clear Typographic Hierarchy */
+  body.arch-light main h1 {
+    font-size: clamp(1.6rem, 2.6vw, 2.25rem) !important;
+    line-height: 1.2 !important;
+    color: var(--arch-ink) !important;
+  }
+  body.arch-light main h2 {
+    font-size: 1.35rem !important;
+    line-height: 1.3 !important;
+    color: var(--arch-ink) !important;
+  }
+  body.arch-light main h3 {
+    font-size: 1.05rem !important;
+    line-height: 1.38 !important;
+    color: var(--arch-ink) !important;
+  }
+  body.arch-light main p.leading-relaxed,
+  body.arch-light .formula-chapter li,
+  body.arch-light .c10-card li,
+  body.arch-light .lab-card p {
+    font-size: 0.875rem !important;
+    line-height: 1.62 !important;
+    color: var(--arch-ink-2) !important;
+  }
+  body.arch-light .c10-card .text-\[11px\].leading-relaxed,
+  body.arch-light .c10-card details div.text-\[11px\],
+  body.arch-light .formula-chapter .glimpses-box li {
+    font-size: 0.84375rem !important;
+    line-height: 1.58 !important;
+    color: var(--arch-ink-2) !important;
+  }
+  body.arch-light .glimpses-box summary {
+    font-size: 0.8125rem !important;
+    font-weight: 600 !important;
+  }
+}
+
+/* Scrollbars (Light Architectural) */
+body.arch-light ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+body.arch-light ::-webkit-scrollbar-track {
+  background: var(--arch-surface-2) !important;
+}
+body.arch-light ::-webkit-scrollbar-thumb {
+  background: #cbd5e1 !important;
+  border-radius: 9999px;
+}
+body.arch-light ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8 !important;
+}
+
+/* Surface Overrides (Excluding dark optical viewports & solid colored CTAs) */
+body.arch-light .bg-space-950,
+body.arch-light .bg-space-950\/95,
+body.arch-light .bg-space-950\/90,
+body.arch-light .bg-space-950\/70,
+body.arch-light .bg-\[\#05070d\] {
+  background-color: var(--arch-bg) !important;
+}
+
+body.arch-light header,
+body.arch-light footer,
+body.arch-light aside,
+body.arch-light .bg-space-900,
+body.arch-light .bg-space-900\/95,
+body.arch-light .bg-space-900\/90,
+body.arch-light .bg-space-900\/80,
+body.arch-light .bg-space-900\/60,
+body.arch-light .bg-\[\#090d16\],
+body.arch-light .bg-\[\#090d16\]\/95 {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border-color: var(--arch-border) !important;
+}
+
+body.arch-light header {
+  box-shadow: 0 1px 0 var(--arch-border), 0 4px 16px -12px rgba(15, 23, 42, 0.08);
+}
+
+body.arch-light .glass-card,
+body.arch-light .glass-panel,
+body.arch-light .sheet-toolbar {
+  background: var(--arch-surface) !important;
+  border: 1px solid var(--arch-border) !important;
+  box-shadow: var(--arch-shadow-md) !important;
+  backdrop-filter: none !important;
+}
+
+body.arch-light .formula-card {
+  background: var(--arch-bg) !important;
+  border: 1px solid var(--arch-border) !important;
+}
+body.arch-light .formula-card:hover {
+  background: #ffffff !important;
+  border-color: var(--arch-indigo-bd) !important;
+  box-shadow: var(--arch-shadow-sm);
+}
+
+/* Top-level cards on alabaster canvas get pure white ceramic surface */
+body.arch-light :not(.arch-dark-viewport) .bg-slate-900\/60,
+body.arch-light :not(.arch-dark-viewport) .bg-space-900\/60 {
+  background-color: var(--arch-surface) !important;
+  border-color: var(--arch-border) !important;
+  box-shadow: var(--arch-shadow-sm);
+}
+
+/* Recessed Cards, Inputs & Wells nested inside cards */
+body.arch-light :not(.arch-dark-viewport) > .bg-slate-950,
+body.arch-light :not(.arch-dark-viewport) .bg-slate-950\/85,
+body.arch-light :not(.arch-dark-viewport) .bg-slate-950\/80,
+body.arch-light :not(.arch-dark-viewport) .bg-slate-950\/70,
+body.arch-light :not(.arch-dark-viewport) .bg-slate-950\/60,
+body.arch-light :not(.arch-dark-viewport) .bg-slate-950,
+body.arch-light :not(.arch-dark-viewport) .bg-slate-900,
+body.arch-light :not(.arch-dark-viewport) .bg-slate-900\/90,
+body.arch-light :not(.arch-dark-viewport) .bg-slate-900\/85,
+body.arch-light :not(.arch-dark-viewport) .bg-slate-900\/80,
+body.arch-light :not(.arch-dark-viewport) .bg-slate-900\/70,
+body.arch-light :not(.arch-dark-viewport) .bg-space-900\/40 {
+  background-color: #f8fafc !important;
+  border-color: var(--arch-border) !important;
+}
+
+body.arch-light :not(.arch-dark-viewport) .bg-slate-800,
+body.arch-light :not(.arch-dark-viewport) .bg-slate-800\/85,
+body.arch-light :not(.arch-dark-viewport) .bg-slate-800\/80,
+body.arch-light :not(.arch-dark-viewport) .bg-slate-800\/70,
+body.arch-light :not(.arch-dark-viewport) .bg-slate-800\/60,
+body.arch-light :not(.arch-dark-viewport) .bg-slate-800\/50 {
+  background-color: var(--arch-surface) !important;
+  border-color: var(--arch-border-strong) !important;
+  color: var(--arch-ink) !important;
+}
+
+body.arch-light :not(.arch-dark-viewport) .hover\:bg-slate-800:hover,
+body.arch-light :not(.arch-dark-viewport) .hover\:bg-slate-800\/80:hover,
+body.arch-light :not(.arch-dark-viewport) .hover\:bg-slate-800\/60:hover,
+body.arch-light :not(.arch-dark-viewport) .hover\:bg-slate-800\/50:hover,
+body.arch-light :not(.arch-dark-viewport) .hover\:bg-slate-700:hover,
+body.arch-light :not(.arch-dark-viewport) .hover\:bg-slate-700\/85:hover,
+body.arch-light :not(.arch-dark-viewport) .hover\:bg-slate-700\/80:hover {
+  background-color: var(--arch-surface-3) !important;
+  border-color: #94a3b8 !important;
+}
+
+/* Lab Control Strips (#simControlBar, #dynamicControlsPanel, #bottomDataBox) */
+body.arch-light #simControlBar {
+  background: var(--arch-surface) !important;
+  border-bottom: 1px solid var(--arch-border) !important;
+}
+
+body.arch-light #dynamicControlsPanel {
+  background: var(--arch-surface) !important;
+  border-top: 1px solid var(--arch-border) !important;
+}
+
+body.arch-light #bottomDataBox {
+  background: var(--arch-bg) !important;
+  border-top: 1px solid var(--arch-border) !important;
+}
+body.arch-light #bottomDataMetrics > div {
+  background-color: var(--arch-surface) !important;
+  border-color: var(--arch-border) !important;
+  box-shadow: var(--arch-shadow-sm);
+}
+
+body.arch-light #simSidebar {
+  background: var(--arch-surface) !important;
+  border-color: var(--arch-border) !important;
+}
+
+/* Hairline Borders */
+body.arch-light .border-slate-800,
+body.arch-light .border-slate-800\/90,
+body.arch-light .border-slate-800\/80,
+body.arch-light .border-slate-800\/70,
+body.arch-light .border-slate-800\/60,
+body.arch-light .border-slate-700,
+body.arch-light .border-slate-700\/80,
+body.arch-light .border-slate-700\/70,
+body.arch-light .border-slate-700\/60,
+body.arch-light .border-slate-700\/50,
+body.arch-light .border-white\/5 {
+  border-color: var(--arch-border) !important;
+}
+
+/* Form Elements & Range Sliders */
+body.arch-light input[type="text"],
+body.arch-light input[type="search"],
+body.arch-light select,
+body.arch-light textarea {
+  background-color: var(--arch-surface) !important;
+  color: var(--arch-ink) !important;
+  border: 1px solid var(--arch-border-strong) !important;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+body.arch-light input::placeholder,
+body.arch-light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+body.arch-light input[type="range"] {
+  accent-color: var(--arch-cobalt) !important;
+}
+body.arch-light :focus-visible {
+  outline: 2px solid var(--arch-cobalt) !important;
+  outline-offset: 2px;
+}
+
+/* Text Ink Colors (Outside Dark Optical Stage & Solid Primary Buttons) */
+body.arch-light :not(.arch-dark-viewport) .text-white,
+body.arch-light :not(.arch-dark-viewport) .text-slate-100,
+body.arch-light :not(.arch-dark-viewport) .text-slate-200 {
+  color: var(--arch-ink) !important;
+}
+
+body.arch-light :not(.arch-dark-viewport) .text-slate-300 {
+  color: var(--arch-ink-2) !important;
+}
+
+body.arch-light :not(.arch-dark-viewport) .text-slate-400,
+body.arch-light :not(.arch-dark-viewport) .text-slate-500 {
+  color: var(--arch-muted) !important;
+}
+
+/* Preserve Crisp White Ink on Solid Colored CTA Buttons & Active Pills */
+body.arch-light .bg-cyan-600,
+body.arch-light .bg-cyan-600 *,
+body.arch-light .bg-cyan-600\/90,
+body.arch-light .bg-cyan-600\/90 *,
+body.arch-light .bg-cyan-600\/85,
+body.arch-light .bg-cyan-600\/85 *,
+body.arch-light .bg-indigo-600,
+body.arch-light .bg-indigo-600 *,
+body.arch-light .bg-indigo-600\/80,
+body.arch-light .bg-indigo-600\/80 *,
+body.arch-light .bg-emerald-600,
+body.arch-light .bg-emerald-600 *,
+body.arch-light .bg-emerald-700\/80,
+body.arch-light .bg-emerald-700\/80 *,
+body.arch-light .bg-amber-600,
+body.arch-light .bg-amber-600 *,
+body.arch-light .bg-amber-600\/85,
+body.arch-light .bg-amber-600\/85 *,
+body.arch-light .bg-rose-600\/90,
+body.arch-light .bg-rose-600\/90 * {
+  color: #ffffff !important;
+}
+
+body.arch-light .bg-cyan-600,
+body.arch-light .bg-cyan-600\/90,
+body.arch-light .bg-cyan-600\/85 {
+  background-color: var(--arch-cobalt) !important;
+  box-shadow: 0 1px 2px rgba(2, 132, 199, 0.25);
+}
+body.arch-light .bg-indigo-600,
+body.arch-light .bg-indigo-600\/80 {
+  background-color: var(--arch-indigo) !important;
+  box-shadow: 0 1px 2px rgba(79, 70, 229, 0.25);
+}
+body.arch-light .bg-emerald-600,
+body.arch-light .bg-emerald-700\/80 {
+  background-color: var(--arch-emerald) !important;
+  box-shadow: 0 1px 2px rgba(5, 150, 105, 0.25);
+}
+
+/* Ink-Grade Semantic Accent Text & Soft Tinted Badges */
+body.arch-light :not(.arch-dark-viewport) .text-cyan-300,
+body.arch-light :not(.arch-dark-viewport) .text-cyan-400,
+body.arch-light :not(.arch-dark-viewport) .text-cyan-200,
+body.arch-light :not(.arch-dark-viewport) .hover\:text-cyan-300:hover {
+  color: var(--arch-cobalt-ink) !important;
+}
+
+body.arch-light :not(.arch-dark-viewport) .text-indigo-300,
+body.arch-light :not(.arch-dark-viewport) .text-indigo-400,
+body.arch-light :not(.arch-dark-viewport) .text-indigo-200 {
+  color: var(--arch-indigo-ink) !important;
+}
+
+body.arch-light :not(.arch-dark-viewport) .text-emerald-300,
+body.arch-light :not(.arch-dark-viewport) .text-emerald-400,
+body.arch-light :not(.arch-dark-viewport) .text-emerald-200 {
+  color: var(--arch-emerald-ink) !important;
+}
+
+body.arch-light :not(.arch-dark-viewport) .text-amber-300,
+body.arch-light :not(.arch-dark-viewport) .text-amber-400,
+body.arch-light :not(.arch-dark-viewport) .text-amber-200 {
+  color: var(--arch-amber) !important;
+}
+
+body.arch-light :not(.arch-dark-viewport) .text-purple-400 { color: #7e22ce !important; }
+body.arch-light :not(.arch-dark-viewport) .text-rose-400 { color: #be123c !important; }
+body.arch-light :not(.arch-dark-viewport) .text-sky-400 { color: #0369a1 !important; }
+body.arch-light :not(.arch-dark-viewport) .text-teal-300,
+body.arch-light :not(.arch-dark-viewport) .text-teal-400 { color: #0f766e !important; }
+body.arch-light :not(.arch-dark-viewport) .text-yellow-400,
+body.arch-light :not(.arch-dark-viewport) .text-yellow-300 { color: #b45309 !important; }
+body.arch-light :not(.arch-dark-viewport) .text-orange-400 { color: #c2410c !important; }
+body.arch-light :not(.arch-dark-viewport) .text-fuchsia-400 { color: #a21caf !important; }
+body.arch-light :not(.arch-dark-viewport) .text-lime-400,
+body.arch-light :not(.arch-dark-viewport) .text-green-400 { color: #15803d !important; }
+
+/* Soft Editorial Badge Fills */
+body.arch-light .bg-cyan-500\/15,
+body.arch-light .bg-cyan-500\/20,
+body.arch-light .bg-cyan-950\/60 {
+  background-color: var(--arch-cobalt-soft) !important;
+  border-color: var(--arch-cobalt-bd) !important;
+  color: var(--arch-cobalt-ink) !important;
+}
+
+body.arch-light .bg-indigo-500\/15,
+body.arch-light .bg-indigo-500\/20,
+body.arch-light .bg-indigo-500\/10,
+body.arch-light .bg-indigo-950\/40,
+body.arch-light .bg-indigo-950\/30,
+body.arch-light .bg-indigo-950\/20,
+body.arch-light .bg-indigo-900\/50 {
+  background-color: var(--arch-indigo-soft) !important;
+  border-color: var(--arch-indigo-bd) !important;
+}
+
+body.arch-light .bg-emerald-500\/15,
+body.arch-light .bg-emerald-500\/20,
+body.arch-light .bg-emerald-950\/35,
+body.arch-light .bg-emerald-950\/25,
+body.arch-light .bg-emerald-900\/50,
+body.arch-light .bg-emerald-900\/45 {
+  background-color: var(--arch-emerald-soft) !important;
+  border-color: var(--arch-emerald-bd) !important;
+}
+
+body.arch-light .bg-amber-500\/15,
+body.arch-light .bg-amber-950\/30,
+body.arch-light .bg-amber-950\/25 {
+  background-color: var(--arch-amber-soft) !important;
+  border-color: var(--arch-amber-bd) !important;
+}
+
+/* Sidebar Active Item States */
+body.arch-light .sim-nav-btn.active {
+  background-color: var(--arch-cobalt-soft) !important;
+  border-color: var(--arch-cobalt-bd) !important;
+  color: var(--arch-cobalt-ink) !important;
+  box-shadow: inset 3px 0 0 var(--arch-cobalt);
+}
+body.arch-light .topic-btn.active {
+  background: var(--arch-indigo-soft) !important;
+  border-left-color: var(--arch-indigo) !important;
+  color: var(--arch-indigo-ink) !important;
+}
+body.arch-light .topic-btn.active .topic-dot {
+  background-color: var(--arch-indigo) !important;
+}
+
+/* Presentations Banner Mode Hint */
+body.arch-light #modeHintBar {
+  background-color: var(--arch-indigo-soft) !important;
+  border-bottom: 1px solid var(--arch-indigo-bd) !important;
+  color: var(--arch-indigo-ink) !important;
+}
+
+/* Mobile Tab Bar */
+body.arch-light #mobileTabs {
+  background-color: var(--arch-surface) !important;
+  border-top: 1px solid var(--arch-border) !important;
+}
+body.arch-light .mtab-btn {
+  color: var(--arch-muted) !important;
+}
+body.arch-light .mtab-btn.tab-active {
+  color: var(--arch-cobalt-ink) !important;
+  background: var(--arch-cobalt-soft) !important;
+}
+
+/* Math Equations (KaTeX & MathML) on Light Surfaces */
+body.arch-light :not(.arch-dark-viewport) .katex,
+body.arch-light :not(.arch-dark-viewport) math {
+  color: var(--arch-ink) !important;
+}
+
+/* Logo & Educator Framing Refinement for Light Background */
+body.arch-light .logo-aura-pulse {
+  opacity: 0.24 !important;
+}
+body.arch-light .logo-spin-border {
+  background: #ffffff !important;
+  box-shadow: 0 2px 10px -2px rgba(2, 132, 199, 0.28) !important;
+}
+body.arch-light .educator-avatar-ring {
+  box-shadow: 0 2px 10px rgba(2, 132, 199, 0.22) !important;
+}
+body.arch-light .educator-avatar-ring::before {
+  opacity: 0.32 !important;
+}
+
+/* ==========================================================================
+   OPTICAL INSTRUMENT VIEWPORTS (.arch-dark-viewport)
+   Recessed high-contrast canvas stage framed neatly inside light surround.
+   ========================================================================== */
+body.arch-light .arch-dark-viewport {
+  background-color: #090d16 !important;
+  color: #f1f5f9 !important;
+  border-top: 1px solid var(--arch-border-strong);
+  border-bottom: 1px solid var(--arch-border-strong);
+  box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+body.arch-light .arch-dark-viewport #hudHint {
+  background-color: rgba(15, 23, 42, 0.86) !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+  color: #cbd5e1 !important;
+}
+
+body.arch-light .arch-dark-viewport #slideLoader {
+  background-color: #090d16 !important;
+  color: #f1f5f9 !important;
+}
+body.arch-light .arch-dark-viewport #driveHeaderShield {
+  background-color: rgba(9, 13, 22, 0.94) !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22) !important;
+}
+body.arch-light .arch-dark-viewport #fullscreenFloatToolbar {
+  background-color: rgba(15, 23, 42, 0.92) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+}
+body.arch-light .arch-dark-viewport .text-white { color: #ffffff !important; }
+body.arch-light .arch-dark-viewport .text-slate-200 { color: #e2e8f0 !important; }
+body.arch-light .arch-dark-viewport .text-slate-300 { color: #cbd5e1 !important; }
+body.arch-light .arch-dark-viewport .text-slate-400 { color: #94a3b8 !important; }
+body.arch-light .arch-dark-viewport .text-cyan-400 { color: #22d3ee !important; }
+body.arch-light .arch-dark-viewport .text-indigo-300,
+body.arch-light .arch-dark-viewport .text-indigo-400 { color: #a5b4fc !important; }
+body.arch-light .arch-dark-viewport .text-emerald-300,
+body.arch-light .arch-dark-viewport .text-emerald-400 { color: #6ee7b7 !important; }
+body.arch-light .arch-dark-viewport .bg-indigo-950\/80 {
+  background-color: rgba(30, 27, 75, 0.85) !important;
+  border-color: rgba(99, 102, 241, 0.45) !important;
+}
+body.arch-light .arch-dark-viewport .bg-emerald-500\/15 {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+body.arch-light .arch-dark-viewport .bg-slate-800 {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #e2e8f0 !important;
+}
+
+/* Modal Backdrop & Dialog Surfaces */
+body.arch-light #embedModal,
+body.arch-light #educatorModal,
+body.arch-light #helpModal {
+  background-color: rgba(15, 23, 42, 0.45) !important;
+}
+body.arch-light #embedModal > div,
+body.arch-light #educatorModal > div,
+body.arch-light #helpModal > div {
+  background-color: var(--arch-surface) !important;
+  border: 1px solid var(--arch-border-strong) !important;
+  box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.22) !important;
+}
+
+/* Toast Notifications in Light Studio */
+body.arch-light #toastContainer > div {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: var(--arch-cobalt-bd) !important;
+  box-shadow: var(--arch-shadow-md) !important;
+}
+body.arch-light #toastContainer > div i,
+body.arch-light #toastContainer > div svg {
+  color: var(--arch-cobalt) !important;
+}

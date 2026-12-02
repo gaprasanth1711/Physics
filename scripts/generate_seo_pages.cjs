@@ -581,10 +581,11 @@ function sharedHeadShell({ title, description, keywords, canonical, ogImage, jso
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\\\(',right:'\\\\)',display:false}]});"></script>
   <style>
-    body { background: #05070d; color: #f1f5f9; font-family: Inter, system-ui, sans-serif; }
-    .glass-card { background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.16); backdrop-filter: blur(10px); }
+    body { background: #f6f8fb; color: #0f172a; font-family: Inter, system-ui, sans-serif; }
+    .glass-card { background: #ffffff; border: 1px solid #e2e8f0; }
     .katex-display { margin: 0.4rem 0 !important; overflow-x: auto; overflow-y: hidden; }
   </style>
+  <link rel="stylesheet" href="/assets/arch-light.css">
   ${vercelAnalyticsHead()}
 </head>`;
 }
@@ -609,6 +610,8 @@ function siteHeader(activeTab) {
       <a href="/labs" class="${navCls('labs')}">Lab Guides</a>
       <a href="/formulas" class="${navCls('formulas')}">Formulas &amp; Derivations</a>
       <a href="/presentations" class="${navCls('ppts')}">332 Presentations</a>
+      <a href="/class10-science.html" class="px-3 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition" title="Free NCERT Class 10 Science revision sheets">Class 10</a>
+      <a href="/explore" class="px-3 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition" title="Full site map and learning paths">Explore</a>
     </nav>
   </div>
 </header>`;
