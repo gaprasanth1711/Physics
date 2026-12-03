@@ -83,7 +83,7 @@
       <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Moving Charges and Magnetism</span>
     </div>
     <h1 class="text-2xl md:text-4xl font-extrabold text-white tracking-tight">Magnetic Lorentz Force &amp; Cyclotron Simulation</h1>
-    <p class="text-slate-300 text-sm md:text-base leading-relaxed">Observe a charged particle q moving perpendicular to a uniform magnetic field B. Vary charge, velocity, mass, and magnetic field to inspect cyclotron radius and circular orbits.</p>
+    <p class="text-slate-300 text-sm md:text-base leading-relaxed">Explore a charged particle moving in a uniform magnetic field B in 3D across all angle regimes: Undeviated straight line (0° / 180°), Circular orbit (90°), and 3D Helical trajectory. Inspect live Radius, Pitch, Time Period, Frequency, Angular Frequency, Speed, and invariant Kinetic Energy.</p>
     <div class="flex flex-wrap items-center gap-3 pt-2">
       <a href="/?sim=magnet" class="px-5 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm shadow-lg shadow-cyan-900/30 transition">
         Launch Live Interactive Simulation &rarr;
@@ -102,18 +102,19 @@
       <h2 class="text-lg font-bold text-cyan-300">Key Formulas &amp; Equations</h2>
       <div class="space-y-3">
         <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-slate-100">$$\vec{F} = q(\vec{v} \times \vec{B}) = qvB\sin\theta$$</div>
-<div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-slate-100">$$r = \frac{mv}{qB}$$</div>
-<div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-slate-100">$$T = \frac{2\pi m}{qB},\quad f_c = \frac{qB}{2\pi m}$$</div>
+<div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-slate-100">$$r = \frac{mv\sin\theta}{|q|B},\quad p = (v\cos\theta)\,T$$</div>
+<div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-slate-100">$$\omega = \frac{|q|B}{m},\quad f = \frac{|q|B}{2\pi m},\quad T = \frac{2\pi m}{|q|B}$$</div>
+<div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-slate-100">$$K = \frac{1}{2}mv^2 = \text{constant} \;(W_B = 0)$$</div>
       </div>
     </section>
 
     <section class="glass-card rounded-2xl p-6 space-y-4">
       <h2 class="text-lg font-bold text-emerald-300">Interactive Controls in This Lab</h2>
       <ul class="space-y-2 text-sm text-slate-300 list-disc list-inside">
-        <li>Particle speed v</li>
-<li>Magnetic field B</li>
-<li>Charge-to-mass ratio q/m</li>
-<li>Preset: Tight Cyclotron</li>
+        <li>Path presets (Undeviated 0°, Circular 90°, 3D Helical 60°)</li>
+<li>Angle theta between v and B (0°–180°)</li>
+<li>Speed v, Charge q, Mass m, Field B</li>
+<li>3D Orbit Camera (Isometric, End-On Circle, Side Pitch)</li>
       </ul>
       <div class="p-4 rounded-xl bg-amber-950/30 border border-amber-700/40 text-xs text-amber-200 leading-relaxed">
         <strong>CBSE / Exam Focus:</strong> Classic CBSE Class 12 &amp; NEET/JEE problem: prove that cyclotron time period T = 2*pi*m/(qB) is independent of particle speed and radius.

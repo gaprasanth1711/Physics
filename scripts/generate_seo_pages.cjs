@@ -145,24 +145,25 @@ const SIMS = [
   },
   {
     id: 'magnet',
-    title: 'Magnetic Lorentz Force & Cyclotron Simulation',
-    shortName: 'Magnetic Lorentz Force',
+    title: '3D Magnetic Lorentz Force: Undeviated, Circular & Helical Motion Simulation',
+    shortName: 'Magnetic Lorentz Force 3D',
     level: 'Class XII Physics',
     chapter: 'Moving Charges and Magnetism',
     chapterRef: '12-04',
-    summary: 'Observe a charged particle q moving perpendicular to a uniform magnetic field B. Vary charge, velocity, mass, and magnetic field to inspect cyclotron radius and circular orbits.',
+    summary: 'Explore a charged particle moving in a uniform magnetic field B in 3D across all angle regimes: Undeviated straight line (0 or 180 deg), Circular orbit (90 deg), and 3D Helical trajectory. Inspect live Radius, Pitch, Time Period, Frequency, Angular Frequency, Speed, and invariant Kinetic Energy.',
     formulas: [
       '\\vec{F} = q(\\vec{v} \\times \\vec{B}) = qvB\\sin\\theta',
-      'r = \\frac{mv}{qB}',
-      'T = \\frac{2\\pi m}{qB},\\quad f_c = \\frac{qB}{2\\pi m}'
+      'r = \\frac{mv\\sin\\theta}{|q|B},\\quad p = (v\\cos\\theta)\\,T',
+      '\\omega = \\frac{|q|B}{m},\\quad f = \\frac{|q|B}{2\\pi m},\\quad T = \\frac{2\\pi m}{|q|B}',
+      'K = \\frac{1}{2}mv^2 = \\text{constant} \\;(W_B = 0)'
     ],
-    variables: ['Particle speed v', 'Magnetic field B', 'Charge-to-mass ratio q/m', 'Preset: Tight Cyclotron'],
-    examFocus: 'Classic CBSE Class 12 & NEET/JEE problem: prove that cyclotron time period T = 2*pi*m/(qB) is independent of particle speed and radius.',
+    variables: ['Path presets (Undeviated 0°, Circular 90°, 3D Helical 60°)', 'Angle theta between v and B (0°–180°)', 'Speed v, Charge q, Mass m, Field B', '3D Orbit Camera (Isometric, End-On Circle, Side Pitch)'],
+    examFocus: 'Classic CBSE Class 12 & NEET/JEE 3-5 mark derivation: derive cyclotron radius r, time period T, helical pitch p = v cos(theta) T, and prove magnetic force does zero work (constant Kinetic Energy).',
     faqs: [
-      ['Does a magnetic field change the kinetic energy of a moving charge?', 'No. Since magnetic force F = q(v x B) is always perpendicular to velocity v, work done is zero and speed stays constant.'],
-      ['What path does a charge follow if it enters B at an oblique angle?', 'It follows a helical path whose pitch equals v*cos(theta) * T.']
+      ['Does a magnetic field change the speed or kinetic energy of a moving charge?', 'No. Because F = q(v x B) is always perpendicular to velocity v, work done dW = F . dr = 0, so speed and kinetic energy stay strictly constant.'],
+      ['What path does a charge follow for theta = 0°, 90°, and oblique angles?', 'At 0° or 180° it goes straight undeviated (F = 0); at 90° it moves in a circle (p = 0); at oblique angles between 0° and 180° it follows a 3D helix with pitch p = v cos(theta) * T.']
     ],
-    related: ['galv', 'emi', 'acgen']
+    related: ['magforce', 'galv', 'emi']
   },
   {
     id: 'lens',

@@ -556,8 +556,8 @@
           <button data-sim="magnet" class="sim-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-medium transition text-left text-slate-300 hover:bg-slate-800/60 hover:text-white border border-transparent">
             <i data-lucide="magnet" class="w-4 h-4 shrink-0 text-red-400"></i>
             <div>
-              <div class="font-semibold leading-snug">Magnetic Lorentz</div>
-              <div class="text-[10px] text-slate-400 hidden lg:block">q in uniform B-field · XII</div>
+              <div class="font-semibold leading-snug">Magnetic Lorentz 3D</div>
+              <div class="text-[10px] text-slate-400 hidden lg:block">Undeviated, Circle &amp; Helix · XII</div>
             </div>
           </button>
 
@@ -3365,95 +3365,492 @@
     };
 
     /* ==========================================================
-       5d. GRADE-12 CBSE: MAGNETIC LORENTZ FORCE (q in B)
+       5d. GRADE-12 CBSE: 3D MAGNETIC LORENTZ FORCE (q in uniform B)
+       Exact analytical solution: zero numerical radius drift,
+       Undeviated (0°/180°), Circular (90°), & 3D Helical paths.
        ========================================================== */
     const magnetSim = {
-      name: "Magnetism: Charge in Uniform B-Field",
-      v: 160, B: 2.0, qm: 1.0, angleDeg: 90,
-      x: 0, y: 0, vx: 0, vy: 0, trail: [],
+      name: "Magnetic Lorentz Force 3D · XII",
+      v: 5.0,           // Speed in m/s (1.0 to 10.0)
+      B: 1.2,           // Uniform B-field along +X in Tesla (0.2 to 3.0)
+      q: 1.0,           // Signed Charge in mC (-3.0 to +3.0; 1 mC / 1 g = 1 C/kg)
+      m: 1.0,           // Mass in grams (0.5 to 3.0)
+      angleDeg: 60,     // Angle between velocity v and magnetic field B (0 to 180 deg)
+      time: 0.0,
+      xPos: 0.0,        // World X coordinate in chamber units
+      yPos: 0.0,
+      zPos: 0.0,
+      phi: 0.0,
+      trail: [],        // Array of { x, y, z, break }
+      keHist: [],       // Recent samples of { K, r } to confirm invariance
+      camYaw: -0.44,    // 3D camera yaw (rad)
+      camPitch: 0.30,   // 3D camera pitch (rad)
+      dragging: false,
+      dragLastX: 0,
+      dragLastY: 0,
+
+      getPhysics() {
+        const thetaRad = (this.angleDeg * Math.PI) / 180;
+        const rawPar = this.v * Math.cos(thetaRad);
+        const rawPerp = this.v * Math.sin(thetaRad);
+        const vPar = Math.abs(rawPar) < 1e-6 ? 0 : rawPar;
+        const vPerp = Math.abs(rawPerp) < 1e-6 ? 0 : rawPerp;
+        const omegaSigned = (this.q / this.m) * this.B; // 1 mC / 1 g = 1 C/kg -> exact SI rad/s
+        const omega = Math.abs(omegaSigned);
+        const hasTurn = omega > 1e-6 && Math.abs(vPerp) > 1e-4;
+        const r = hasTurn ? (vPerp / omega) : 0;
+        const T = omega > 1e-6 ? ((2 * Math.PI) / omega) : Infinity;
+        const freq = omega > 1e-6 ? (omega / (2 * Math.PI)) : 0;
+        const pitch = hasTurn ? (Math.abs(vPar) * T) : 0;
+        const ke_mJ = 0.5 * this.m * this.v * this.v; // since m in g = 10^-3 kg -> exact mJ!
+        const F_mN = Math.abs(this.q) * vPerp * this.B; // q in mC, v in m/s, B in T -> exact mN!
+        let regime = '3D Helical';
+        if (!hasTurn) regime = 'Undeviated (Straight)';
+        else if (Math.abs(this.angleDeg - 90) < 0.5) regime = 'Circular';
+        return { thetaRad, vPar, vPerp, omegaSigned, omega, hasTurn, r, T, freq, pitch, ke_mJ, F_mN, regime };
+      },
+
       init() { this.reset(); },
+
       reset() {
-        const rad = (this.angleDeg * Math.PI) / 180;
-        this.x = 0; this.y = 0;
-        this.vx = this.v * Math.cos(rad); this.vy = -this.v * Math.sin(rad);
-        this.trail = [];
+        const { vPar, vPerp, omegaSigned, hasTurn } = this.getPhysics();
+        this.time = 0.0;
+        this.phi = 0.0;
+        this.xPos = Math.abs(vPar) > 0.05 ? (vPar >= 0 ? -7.0 : 7.0) : 0.0;
+        this.yPos = hasTurn ? 0.0 : 0.0;
+        this.zPos = hasTurn ? (vPerp / omegaSigned) : 0.0;
+        this.trail = [{ x: this.xPos, y: this.yPos, z: this.zPos, break: true }];
+        this.keHist = [];
       },
+
       update(dt) {
-        // B into page (-z): a = (q/m)(v × B) => ax = qm*vy*B? sign for electron-style viz
-        const ax = this.qm * this.B * this.vy;
-        const ay = -this.qm * this.B * this.vx;
-        this.vx += ax * dt; this.vy += ay * dt;
-        this.x += this.vx * dt; this.y += this.vy * dt;
-        if (state.showTrails) {
-          this.trail.push({ x: this.x, y: this.y });
-          if (this.trail.length > 600) this.trail.shift();
+        const p = this.getPhysics();
+        this.time += dt;
+        const xBound = 8.0; // world meters half-length along B
+        let wrapped = false;
+
+        if (Math.abs(p.vPar) > 1e-4) {
+          this.xPos += p.vPar * dt;
+          if (this.xPos > xBound) {
+            this.xPos = -xBound;
+            wrapped = true;
+          } else if (this.xPos < -xBound) {
+            this.xPos = xBound;
+            wrapped = true;
+          }
+        } else {
+          this.xPos = 0.0;
         }
-        if (Math.hypot(this.x, this.y) > 1200) this.reset();
+
+        if (p.hasTurn) {
+          // Exact analytical cyclotron rotation: r and K stay identically constant forever
+          this.phi = p.omegaSigned * this.time;
+          const rSigned = p.vPerp / p.omegaSigned;
+          this.yPos = rSigned * Math.sin(this.phi);
+          this.zPos = rSigned * Math.cos(this.phi);
+        } else {
+          this.phi = 0.0;
+          this.yPos = 0.0;
+          this.zPos = 0.0;
+        }
+
+        if (state.showTrails) {
+          this.trail.push({ x: this.xPos, y: this.yPos, z: this.zPos, break: wrapped });
+          if (this.trail.length > 360) this.trail.shift();
+        }
+        this.keHist.push({ K: p.ke_mJ, r: p.r });
+        if (this.keHist.length > 120) this.keHist.shift();
       },
+
+      project3D(wx, wy, wz, scalePx, cx, cy) {
+        // Rotate around Y (camYaw) then around X (camPitch)
+        const cosY = Math.cos(this.camYaw), sinY = Math.sin(this.camYaw);
+        const rx = wx * cosY + wz * sinY;
+        const rz0 = -wx * sinY + wz * cosY;
+
+        const cosP = Math.cos(this.camPitch), sinP = Math.sin(this.camPitch);
+        const ry = wy * cosP - rz0 * sinP;
+        const rz = wy * sinP + rz0 * cosP;
+
+        const focal = 680;
+        const persp = focal / Math.max(160, focal + rz * scalePx);
+        return {
+          sx: cx + rx * scalePx * persp,
+          sy: cy - ry * scalePx * persp,
+          depth: rz,
+          persp
+        };
+      },
+
+      drawArrow2D(x1, y1, x2, y2, color, width = 2.2, label = '') {
+        const dx = x2 - x1, dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 3) return;
+        const ang = Math.atan2(dy, dx);
+        const head = Math.min(9, Math.max(5.5, len * 0.25));
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        if (label) {
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
+          ctx.fillText(label, x2 + 6, y2 + 3);
+        }
+        ctx.restore();
+      },
+
       render() {
         const w = canvas.width / dpr, h = canvas.height / dpr;
-        const cx = w / 2, cy = h / 2;
-        // B-field crosses
-        ctx.fillStyle = 'rgba(239,68,68,0.5)'; ctx.font = '10px JetBrains Mono';
-        for (let x = 20; x < w; x += 34) for (let y = 20; y < h; y += 34) {
-          ctx.fillText('×', x, y);
+        const isNarrow = w < 720;
+        const appW = isNarrow ? w : w * 0.58;
+        const appH = isNarrow ? h * 0.56 : h;
+        const cx = appW * 0.50;
+        const cy = appH * 0.50;
+
+        const p = this.getPhysics();
+        const maxStageR = Math.min(appW * 0.34, appH * 0.36);
+        // Fixed scale for normal radii so raising v/m visibly enlarges orbit; soft-fit only if r is huge
+        const scalePx = Math.min(20, maxStageR / Math.max(4.8, p.r * 1.15));
+        const boxX = 8.0;
+        const boxYZ = Math.max(4.5, Math.min(8.0, p.r * 1.25));
+
+        // 1. 3D Uniform Magnetic Field Chamber Wireframe
+        ctx.save();
+        const corners = [
+          [-boxX, -boxYZ, -boxYZ], [boxX, -boxYZ, -boxYZ], [boxX, boxYZ, -boxYZ], [-boxX, boxYZ, -boxYZ],
+          [-boxX, -boxYZ, boxYZ],  [boxX, -boxYZ, boxYZ],  [boxX, boxYZ, boxYZ],  [-boxX, boxYZ, boxYZ]
+        ].map(([x, y, z]) => this.project3D(x, y, z, scalePx, cx, cy));
+        const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (const [a, b] of edges) {
+          ctx.moveTo(corners[a].sx, corners[a].sy);
+          ctx.lineTo(corners[b].sx, corners[b].sy);
         }
-        ctx.fillStyle = '#fca5a5'; ctx.font = '11px JetBrains Mono';
-        ctx.fillText(`B into page = ${this.B.toFixed(1)} T`, 14, 22);
-        // trail mapped to screen
-        if (this.trail.length > 1) {
-          ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(cx + this.trail[0].x, cy + this.trail[0].y);
-          for (let p of this.trail) ctx.lineTo(cx + p.x, cy + p.y);
-          ctx.stroke();
+        ctx.stroke();
+
+        // Uniform B-Field Lines (+X direction) in 3x3 lattice
+        for (const wy of [-boxYZ * 0.72, 0, boxYZ * 0.72]) {
+          for (const wz of [-boxYZ * 0.72, 0, boxYZ * 0.72]) {
+            const isCenter = wy === 0 && wz === 0;
+            const bA = this.project3D(-boxX, wy, wz, scalePx, cx, cy);
+            const bB = this.project3D(boxX, wy, wz, scalePx, cx, cy);
+            ctx.save();
+            ctx.strokeStyle = isCenter ? 'rgba(56, 189, 248, 0.42)' : 'rgba(56, 189, 248, 0.16)';
+            ctx.setLineDash(isCenter ? [5, 4] : [3, 6]);
+            ctx.lineWidth = isCenter ? 1.4 : 1;
+            ctx.beginPath(); ctx.moveTo(bA.sx, bA.sy); ctx.lineTo(bB.sx, bB.sy); ctx.stroke();
+            ctx.setLineDash([]);
+            if (isCenter || (wy > 0 && wz === 0)) {
+              const tipStart = this.project3D(boxX * 0.55, wy, wz, scalePx, cx, cy);
+              this.drawArrow2D(tipStart.sx, tipStart.sy, bB.sx, bB.sy, '#38bdf8', 1.7, isCenter ? `B=${this.B.toFixed(1)}T (+X)` : '');
+            }
+            ctx.restore();
+          }
         }
-        const px = cx + this.x, py = cy + this.y;
-        ctx.fillStyle = '#22d3ee'; ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 12;
-        ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // 2. 3D Helix / Circular / Straight Trajectory Trail
+        if (state.showTrails && this.trail.length > 1) {
+          ctx.save();
+          ctx.lineCap = 'round';
+          for (let i = 1; i < this.trail.length; i++) {
+            const prev = this.trail[i - 1];
+            const curr = this.trail[i];
+            if (curr.break) continue;
+            const P1 = this.project3D(prev.x, prev.y, prev.z, scalePx, cx, cy);
+            const P2 = this.project3D(curr.x, curr.y, curr.z, scalePx, cx, cy);
+            const age = i / this.trail.length;
+            const depthBoost = Math.max(0.35, Math.min(1, 0.8 - P2.depth * 0.04));
+            ctx.strokeStyle = p.regime === 'Circular' ? '#f472b6' : (p.regime === 'Undeviated (Straight)' ? '#34d399' : '#e879f9');
+            ctx.globalAlpha = (0.18 + 0.82 * age) * depthBoost;
+            ctx.lineWidth = 1.6 + 1.5 * depthBoost;
+            ctx.beginPath();
+            ctx.moveTo(P1.sx, P1.sy);
+            ctx.lineTo(P2.sx, P2.sy);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3. Radius Vector & Pitch Bracket inside 3D Chamber
+        const pCenterAxis = this.project3D(this.xPos, 0, 0, scalePx, cx, cy);
+        const pCharge = this.project3D(this.xPos, this.yPos, this.zPos, scalePx, cx, cy);
+
+        if (p.hasTurn) {
+          // Radius line r from axis (xPos,0,0) to particle
+          ctx.save();
+          ctx.strokeStyle = '#fbbf24';
+          ctx.setLineDash([4, 3]);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(pCenterAxis.sx, pCenterAxis.sy); ctx.lineTo(pCharge.sx, pCharge.sy); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillText(`r=${p.r.toFixed(2)}m`, (pCenterAxis.sx + pCharge.sx) / 2 + 5, (pCenterAxis.sy + pCharge.sy) / 2 - 4);
+          ctx.restore();
+
+          // Pitch dimension bracket on top of helix if helical and pitch fits nicely
+          if (p.regime === '3D Helical' && p.pitch > 0.2 && p.pitch <= boxX * 1.9) {
+            const pX0 = -Math.min(boxX * 0.6, p.pitch * 0.5);
+            const pX1 = pX0 + p.pitch;
+            const brY = p.r + 0.85;
+            const b1 = this.project3D(pX0, brY, 0, scalePx, cx, cy);
+            const b2 = this.project3D(pX1, brY, 0, scalePx, cx, cy);
+            const c1 = this.project3D(pX0, p.r, 0, scalePx, cx, cy);
+            const c2 = this.project3D(pX1, p.r, 0, scalePx, cx, cy);
+            ctx.save();
+            ctx.strokeStyle = '#a5b4fc';
+            ctx.lineWidth = 1.3;
+            ctx.setLineDash([2, 2]);
+            ctx.beginPath(); ctx.moveTo(c1.sx, c1.sy); ctx.lineTo(b1.sx, b1.sy); ctx.moveTo(c2.sx, c2.sy); ctx.lineTo(b2.sx, b2.sy); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.beginPath(); ctx.moveTo(b1.sx, b1.sy); ctx.lineTo(b2.sx, b2.sy); ctx.stroke();
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#c7d2fe';
+            ctx.textAlign = 'center';
+            ctx.fillText(`Pitch p = ${p.pitch.toFixed(2)} m`, (b1.sx + b2.sx) / 2, (b1.sy + b2.sy) / 2 - 7);
+            ctx.restore();
+          }
+        }
+
+        // 4. Revolving Charge Particle q
+        ctx.save();
+        const qColor = this.q > 0 ? '#22d3ee' : (this.q < 0 ? '#fb7185' : '#94a3b8');
+        ctx.fillStyle = qColor;
+        ctx.shadowColor = qColor;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(pCharge.sx, pCharge.sy, 7.5 * pCharge.persp, 0, Math.PI * 2);
+        ctx.fill();
         ctx.shadowBlur = 0;
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(this.q > 0 ? '+' : (this.q < 0 ? '−' : '0'), pCharge.sx, pCharge.sy + 0.5);
+        ctx.restore();
+
+        // 5. 3D Velocity (v, v_par, v_perp) & Centripetal Lorentz Force Vector F = q(v × B)
         if (state.showVectors) {
-          ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + this.vx * 0.25, py + this.vy * 0.25); ctx.stroke();
+          const vScale = 0.45;
+          const vxW = p.vPar;
+          const vyW = p.hasTurn ? p.vPerp * Math.cos(this.phi) : 0;
+          const vzW = p.hasTurn ? -p.vPerp * Math.sin(this.phi) : 0;
+          const vTip = this.project3D(this.xPos + vxW * vScale, this.yPos + vyW * vScale, this.zPos + vzW * vScale, scalePx, cx, cy);
+          this.drawArrow2D(pCharge.sx, pCharge.sy, vTip.sx, vTip.sy, '#34d399', 2.4, `v=${this.v.toFixed(1)}`);
+
+          if (p.hasTurn) {
+            // Centripetal Force points strictly radially inward toward axis
+            const fxU = 0;
+            const fyU = -this.yPos / p.r;
+            const fzU = -this.zPos / p.r;
+            const fLen = Math.min(p.r * 0.88, 2.5);
+            const fTip = this.project3D(this.xPos, this.yPos + fyU * fLen, this.zPos + fzU * fLen, scalePx, cx, cy);
+            this.drawArrow2D(pCharge.sx, pCharge.sy, fTip.sx, fTip.sy, '#f43f5e', 2.6, 'F=q(v×B)');
+          }
         }
-        const r = this.v / Math.max(0.1, Math.abs(this.qm * this.B));
-        ctx.fillStyle = '#94a3b8'; ctx.font = '11px JetBrains Mono';
-        ctx.fillText(`r = mv/qB ≈ ${r.toFixed(0)} px · T = 2πm/qB`, 14, h - 14);
+
+        // 6. 3D Orientation Triad & Drag hint inside chamber
+        const triCx = 40, triCy = appH - 36;
+        const o0 = this.project3D(0, 0, 0, 12, triCx, triCy);
+        const oX = this.project3D(1.8, 0, 0, 12, triCx, triCy);
+        const oY = this.project3D(0, 1.8, 0, 12, triCx, triCy);
+        const oZ = this.project3D(0, 0, 1.8, 12, triCx, triCy);
+        this.drawArrow2D(o0.sx, o0.sy, oX.sx, oX.sy, '#38bdf8', 1.6, 'B(+X)');
+        this.drawArrow2D(o0.sx, o0.sy, oY.sx, oY.sy, '#a3e635', 1.5, 'Y');
+        this.drawArrow2D(o0.sx, o0.sy, oZ.sx, oZ.sy, '#f472b6', 1.5, 'Z');
+
+        ctx.save();
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'left';
+        ctx.fillText('Drag 3D Chamber to Orbit Camera', 14, 22);
+        ctx.restore();
+
+        // 7. Right / Bottom Live Telemetry & Kinetic Energy / Radius Invariance Panel
+        const plotX = isNarrow ? 12 : w * 0.59;
+        const plotY = isNarrow ? h * 0.57 : 14;
+        const plotW = isNarrow ? w - 24 : w * 0.39;
+        const plotH = isNarrow ? h * 0.40 : h - 42;
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(plotX, plotY, plotW, plotH);
+        ctx.strokeRect(plotX, plotY, plotW, plotH);
+
+        // Regime header pill
+        const regCol = p.regime === 'Circular' ? '#f472b6' : (p.regime === 'Undeviated (Straight)' ? '#34d399' : '#c084fc');
+        ctx.font = 'bold 11px "Inter", sans-serif';
+        ctx.fillStyle = regCol;
+        ctx.textAlign = 'left';
+        ctx.fillText(`PATH REGIME: ${p.regime.toUpperCase()} (θ = ${this.angleDeg}°)`, plotX + 14, plotY + 21);
+
+        // Flat Invariance Graph for K(t) & r(t) — proves zero drift!
+        const gX = plotX + 38, gY = plotY + 34, gW = Math.max(70, plotW - 54), gH = Math.max(44, plotH * 0.26);
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.7)';
+        ctx.fillRect(gX, gY, gW, gH);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+        ctx.strokeRect(gX, gY, gW, gH);
+        if (this.keHist.length > 1) {
+          // Kinetic Energy flat trace (green)
+          const kNormY = gY + gH * 0.32;
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(gX + 4, kNormY); ctx.lineTo(gX + gW - 4, kNormY); ctx.stroke();
+          // Radius flat trace (amber)
+          const rNormY = p.hasTurn ? (gY + gH * 0.68) : (gY + gH - 4);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(gX + 4, rNormY); ctx.lineTo(gX + gW - 4, rNormY); ctx.stroke();
+        }
+        ctx.font = '9px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#34d399'; ctx.fillText(`KE = ${p.ke_mJ.toFixed(2)} mJ (Constant: W_B = 0)`, gX + 6, gY + 11);
+        ctx.fillStyle = '#fbbf24'; ctx.fillText(`Radius r = ${p.r.toFixed(2)} m (Constant!)`, gX + 6, gY + gH - 6);
+
+        // Comprehensive Parameter Readout Lines (all requested metrics cleanly displayed!)
+        const infoY = gY + gH + 18;
+        const rows = [
+          [`Force |F| = |q|vB sinθ`, `${p.F_mN.toFixed(2)} mN`, '#fda4af'],
+          [`Radius r = mv⊥/(|q|B)`, p.hasTurn ? `${p.r.toFixed(2)} m` : '0.00 m (Straight)', '#fbbf24'],
+          [`Speed v (v∥ , v⊥)`, `${this.v.toFixed(1)} m/s (${p.vPar.toFixed(1)}, ${p.vPerp.toFixed(1)})`, '#34d399'],
+          [`Angular Freq ω = |q|B/m`, `${p.omega.toFixed(2)} rad/s`, '#38bdf8'],
+          [`Cyclotron Freq f = ω/2π`, `${p.freq.toFixed(3)} Hz`, '#67e8f9'],
+          [`Time Period T = 2πm/(|q|B)`, Number.isFinite(p.T) ? `${p.T.toFixed(2)} s` : '∞ (q = 0)', '#c084fc'],
+          [`Helical Pitch p = v∥·T`, p.regime === '3D Helical' ? `${p.pitch.toFixed(2)} m` : (p.regime === 'Circular' ? '0.00 m (θ = 90°)' : '— (No Loop)'), '#fde68a'],
+          [`Kinetic Energy K = ½mv²`, `${p.ke_mJ.toFixed(2)} mJ (Invariant)`, '#6ee7b7']
+        ];
+        const rowStep = Math.max(15, Math.min(22, (plotY + plotH - infoY - 8) / rows.length));
+        rows.forEach(([k, val, col], idx) => {
+          const ry = infoY + idx * rowStep;
+          if (ry > plotY + plotH - 8) return;
+          ctx.font = '10px "Inter", sans-serif';
+          ctx.fillStyle = '#94a3b8';
+          ctx.textAlign = 'left';
+          ctx.fillText(k, plotX + 14, ry);
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = col;
+          ctx.textAlign = 'right';
+          ctx.fillText(val, plotX + plotW - 14, ry);
+        });
+        ctx.restore();
       },
+
       getMetrics() {
-        const r = this.v / Math.max(0.1, Math.abs(this.qm * this.B));
+        const p = this.getPhysics();
         return [
-          { label: "Speed v", val: `${this.v} m/s` },
-          { label: "B field", val: `${this.B.toFixed(1)} T` },
-          { label: "q/m scale", val: `${this.qm.toFixed(1)}` },
-          { label: "Radius r", val: `${r.toFixed(0)} px` },
-          { label: "CBSE", val: "Ch-4 Lorentz F=qvB" }
+          { label: "Path & Angle", val: `${p.regime} (${this.angleDeg}°)` },
+          { label: "Radius r", val: p.hasTurn ? `${p.r.toFixed(2)} m` : `0.00 m (Straight)` },
+          { label: "Pitch p", val: p.regime === '3D Helical' ? `${p.pitch.toFixed(2)} m` : (p.regime === 'Circular' ? `0.00 m` : `—`) },
+          { label: "Period T / Freq f", val: Number.isFinite(p.T) ? `${p.T.toFixed(2)}s | ${p.freq.toFixed(2)}Hz` : `∞ | 0 Hz` },
+          { label: "Angular Freq ω", val: `${p.omega.toFixed(2)} rad/s` },
+          { label: "Speed v & KE", val: `${this.v.toFixed(1)} m/s | ${p.ke_mJ.toFixed(1)} mJ` }
         ];
       },
+
       presets: {
-        "Tight Cyclotron": { v: 160, B: 3.0, qm: 1.2, angleDeg: 90 },
-        "Wide Orbit": { v: 200, B: 1.0, qm: 0.8, angleDeg: 90 },
-        "Helix Angle 60°": { v: 170, B: 2.0, qm: 1.0, angleDeg: 60 }
+        "3D Helical (θ = 60°)": { v: 5.0, B: 1.2, q: 1.0, m: 1.0, angleDeg: 60, camYaw: -0.44, camPitch: 0.30 },
+        "Circular Orbit (θ = 90°)": { v: 5.0, B: 1.2, q: 1.0, m: 1.0, angleDeg: 90, camYaw: -0.44, camPitch: 0.30 },
+        "Undeviated Straight (θ = 0°)": { v: 5.0, B: 1.2, q: 1.0, m: 1.0, angleDeg: 0, camYaw: -0.44, camPitch: 0.30 },
+        "Tight Fast Cyclotron": { v: 7.0, B: 2.5, q: 2.0, m: 1.0, angleDeg: 90, camYaw: -0.44, camPitch: 0.30 },
+        "Negative Charge Helix (−q)": { v: 5.0, B: 1.2, q: -1.5, m: 1.0, angleDeg: 55, camYaw: -0.44, camPitch: 0.30 }
       },
+
       buildControls() {
+        const isUndev = this.q === 0 || this.angleDeg === 0 || this.angleDeg === 180;
+        const isCirc = !isUndev && Math.abs(this.angleDeg - 90) < 0.5;
+        const isHelix = !isUndev && !isCirc;
         return `
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-            <div><div class="flex justify-between mb-1 text-slate-300"><span>Speed v</span><span id="valMV" class="font-mono text-cyan-400">${this.v}</span></div>
-            <input type="range" id="ctrlMV" min="60" max="320" value="${this.v}" class="w-full"></div>
-            <div><div class="flex justify-between mb-1 text-slate-300"><span>B field (T)</span><span id="valMB" class="font-mono text-cyan-400">${this.B}</span></div>
-            <input type="range" id="ctrlMB" min="0.5" max="5" step="0.1" value="${this.B}" class="w-full"></div>
-            <div><div class="flex justify-between mb-1 text-slate-300"><span>q/m scale</span><span id="valMQ" class="font-mono text-cyan-400">${this.qm}</span></div>
-            <input type="range" id="ctrlMQ" min="0.3" max="2" step="0.1" value="${this.qm}" class="w-full"></div>
-            <div><div class="flex justify-between mb-1 text-slate-300"><span>Launch angle</span><span id="valMA" class="font-mono text-cyan-400">${this.angleDeg}°</span></div>
-            <input type="range" id="ctrlMA" min="10" max="90" value="${this.angleDeg}" class="w-full"></div>
+          <div class="space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-slate-800/80">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-slate-400 font-mono text-[10px] uppercase mr-1">Trajectory Option:</span>
+                <button id="btnMagUndev" class="px-2.5 py-1 rounded-lg font-semibold border transition ${isUndev ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'}">Undeviated (0°)</button>
+                <button id="btnMagCirc" class="px-2.5 py-1 rounded-lg font-semibold border transition ${isCirc ? 'bg-cyan-600 text-white border-cyan-500' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'}">Circular (90°)</button>
+                <button id="btnMagHelix" class="px-2.5 py-1 rounded-lg font-semibold border transition ${isHelix ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'}">3D Helical (60°)</button>
+                <button id="btnMagFlipQ" class="px-2.5 py-1 rounded-lg font-medium bg-slate-800 hover:bg-slate-700 text-rose-400 border border-slate-700 transition">Flip ±q</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-slate-400 font-mono text-[10px] uppercase mr-1">3D View:</span>
+                <button id="btnCamIso" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700">3D</button>
+                <button id="btnCamEnd" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">End-On (Circle)</button>
+                <button id="btnCamSide" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700">Side (Pitch)</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Speed v</span><span id="valMV" class="font-mono text-cyan-400">${this.v.toFixed(1)} m/s</span></div>
+              <input type="range" id="ctrlMV" min="1.0" max="10.0" step="0.5" value="${this.v}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Field B</span><span id="valMB" class="font-mono text-cyan-400">${this.B.toFixed(1)} T</span></div>
+              <input type="range" id="ctrlMB" min="0.2" max="3.0" step="0.1" value="${this.B}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Angle θ</span><span id="valMA" class="font-mono text-amber-400">${this.angleDeg}°</span></div>
+              <input type="range" id="ctrlMA" min="0" max="180" step="5" value="${this.angleDeg}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Charge q</span><span id="valMQ" class="font-mono text-rose-400">${this.q.toFixed(1)} mC</span></div>
+              <input type="range" id="ctrlMQ" min="-3.0" max="3.0" step="0.5" value="${this.q}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Mass m</span><span id="valMM" class="font-mono text-emerald-400">${this.m.toFixed(1)} g</span></div>
+              <input type="range" id="ctrlMM" min="0.5" max="3.0" step="0.1" value="${this.m}" class="w-full"></div>
+            </div>
           </div>`;
       },
+
       bindControls() {
-        const re = () => this.reset();
-        document.getElementById('ctrlMV')?.addEventListener('input', (e) => { this.v = parseFloat(e.target.value); document.getElementById('valMV').textContent = this.v; re(); });
-        document.getElementById('ctrlMB')?.addEventListener('input', (e) => { this.B = parseFloat(e.target.value); document.getElementById('valMB').textContent = this.B; });
-        document.getElementById('ctrlMQ')?.addEventListener('input', (e) => { this.qm = parseFloat(e.target.value); document.getElementById('valMQ').textContent = this.qm; });
-        document.getElementById('ctrlMA')?.addEventListener('input', (e) => { this.angleDeg = parseFloat(e.target.value); document.getElementById('valMA').textContent = `${this.angleDeg}°`; re(); });
+        const refreshAndReset = () => {
+          controlsPanel.innerHTML = this.buildControls();
+          this.bindControls();
+          this.reset();
+        };
+        document.getElementById('btnMagUndev')?.addEventListener('click', () => { this.angleDeg = 0; if (this.q === 0) this.q = 1.0; refreshAndReset(); showToast('Undeviated Path: θ = 0° (v ∥ B → F = 0)', 'info'); });
+        document.getElementById('btnMagCirc')?.addEventListener('click', () => { this.angleDeg = 90; if (this.q === 0) this.q = 1.0; refreshAndReset(); showToast('Circular Path: θ = 90° (v ⊥ B → p = 0)', 'info'); });
+        document.getElementById('btnMagHelix')?.addEventListener('click', () => { this.angleDeg = 60; if (this.q === 0) this.q = 1.0; refreshAndReset(); showToast('3D Helical Path: θ = 60° (Pitch p = v∥·T)', 'info'); });
+        document.getElementById('btnMagFlipQ')?.addEventListener('click', () => { this.q = this.q === 0 ? 1.0 : -this.q; refreshAndReset(); });
+        document.getElementById('btnCamIso')?.addEventListener('click', () => { this.camYaw = -0.44; this.camPitch = 0.30; });
+        document.getElementById('btnCamEnd')?.addEventListener('click', () => { this.camYaw = -Math.PI / 2; this.camPitch = 0.0; });
+        document.getElementById('btnCamSide')?.addEventListener('click', () => { this.camYaw = 0.0; this.camPitch = 0.0; });
+
+        document.getElementById('ctrlMV')?.addEventListener('input', (e) => { this.v = parseFloat(e.target.value); document.getElementById('valMV').textContent = `${this.v.toFixed(1)} m/s`; this.reset(); });
+        document.getElementById('ctrlMB')?.addEventListener('input', (e) => { this.B = parseFloat(e.target.value); document.getElementById('valMB').textContent = `${this.B.toFixed(1)} T`; this.reset(); });
+        document.getElementById('ctrlMA')?.addEventListener('input', (e) => {
+          this.angleDeg = parseFloat(e.target.value);
+          refreshAndReset();
+        });
+        document.getElementById('ctrlMQ')?.addEventListener('input', (e) => {
+          this.q = parseFloat(e.target.value);
+          document.getElementById('valMQ').textContent = `${this.q.toFixed(1)} mC`;
+          this.reset();
+        });
+        document.getElementById('ctrlMM')?.addEventListener('input', (e) => { this.m = parseFloat(e.target.value); document.getElementById('valMM').textContent = `${this.m.toFixed(1)} g`; this.reset(); });
+      },
+
+      onMouseDown(x, y) {
+        const w = canvas.width / dpr, h = canvas.height / dpr;
+        const inStage = w < 720 ? (y <= h * 0.57) : (x <= w * 0.58);
+        if (inStage) {
+          this.dragging = true;
+          this.dragLastX = x;
+          this.dragLastY = y;
+        }
+      },
+      onMouseMove(x, y) {
+        if (!this.dragging) return;
+        const dx = x - this.dragLastX;
+        const dy = y - this.dragLastY;
+        this.dragLastX = x;
+        this.dragLastY = y;
+        this.camYaw += dx * 0.01;
+        this.camPitch = Math.max(-1.45, Math.min(1.45, this.camPitch + dy * 0.01));
+      },
+      onMouseUp() {
+        this.dragging = false;
       }
     };
 
@@ -11180,7 +11577,7 @@ const rutherfordSim = {
       } else if (simKey === 'circuit') {
         hudHintText.textContent = "CBSE XII Current Electricity: toggle series/parallel, watch I = V/Req.";
       } else if (simKey === 'magnet') {
-        hudHintText.textContent = "CBSE XII Magnetism: F = qvB bends charge into r = mv/qB circles.";
+        hudHintText.textContent = "CBSE XII Magnetism 3D: Drag chamber to orbit! Switch Undeviated (0°), Circular (90°) & Helical (60°); constant r, T, f, ω, Pitch & KE.";
       } else if (simKey === 'lens') {
         hudHintText.textContent = "Pick a device, then a position case — move the screen to find sharp focus.";
       } else if (simKey === 'ydse') {
