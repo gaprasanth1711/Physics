@@ -87,13 +87,13 @@ const SIMS = [
     level: 'Class XII Physics',
     chapter: 'Ray Optics & Optical Instruments',
     chapterRef: '12-09',
-    summary: 'Investigate refraction across optical media, measure angles of incidence and refraction, verify Snell Law, and discover the Critical Angle and Total Internal Reflection (TIR).',
+    summary: 'Investigate Snell Law refraction, Total Internal Reflection (TIR), and dispersion across Glass Slab, Convex & Concave Lenses, 60° & 45° Triangular Prisms, Semi-Circular TIR block, Circular sphere, and flat boundaries.',
     formulas: [
       'n_1 \\sin i = n_2 \\sin r',
       '\\sin i_c = \\frac{n_{\\text{rarer}}}{n_{\\text{denser}}}',
-      'v = \\frac{c}{n}'
+      '\\delta = i_1 + e - A \\;(\\text{Prism}),\\quad d = t\\frac{\\sin(i-r)}{\\cos r} \\;(\\text{Slab})'
     ],
-    variables: ['Incident angle (i)', 'Refractive index n1', 'Refractive index n2', 'Critical angle threshold'],
+    variables: ['Optical Instrument (Slab, Convex, Concave, 60° Prism, 45° TIR Prism, Semi-Circular, Circle)', 'Beam count (1, 3, or 5 rays) & White-light Dispersion', 'Ray Angle, Beam Shift & Instrument Rotation', 'Refractive indices n1 (Env) and n2 (Glass)'],
     examFocus: 'High-weightage CBSE Class 12 Ray Optics topic (8-9 marks unit): Total Internal Reflection conditions, optical fibers, and apparent depth.',
     faqs: [
       ['What are the two essential conditions for Total Internal Reflection?', 'Light must travel from a denser to a rarer medium, and the angle of incidence must exceed the critical angle ic.'],

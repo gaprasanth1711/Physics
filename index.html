@@ -533,7 +533,7 @@
             <i data-lucide="sun" class="w-4 h-4 shrink-0 text-emerald-400"></i>
             <div>
               <div class="font-semibold leading-snug">Refraction &amp; Total Internal Reflection</div>
-              <div class="text-[10px] text-slate-400 hidden lg:block">Snell's Law &amp; Critical Angle · XII</div>
+              <div class="text-[10px] text-slate-400 hidden lg:block">Slab, Lenses, Prisms &amp; TIR · XII</div>
             </div>
           </button>
 
@@ -2500,207 +2500,714 @@
 
     /* ==========================================================
        5. SIMULATION 4: REFRACTION & TOTAL INTERNAL REFLECTION
+       Multi-Shape Optical Instruments: Slab, Prisms, Semi-Circle,
+       Biconvex Lens, Biconcave Lens, Sphere & Flat Interface.
        ========================================================== */
     const opticsSim = {
       name: "Refraction & Total Internal Reflection · XII",
-      // Refraction parameters
-      n1: 1.0, // Medium 1 index (e.g., Air = 1.0)
-      n2: 1.5, // Medium 2 index (e.g., Glass = 1.5, Water = 1.33)
-      incidentAngleDeg: 40,
-      wavelength: 550, // nm (laser color)
-      numRays: 5,
+      shape: 'slab',          // 'slab' | 'prism' | 'tirprism' | 'semi' | 'convex' | 'concave' | 'circle' | 'planar'
+      n1: 1.00,               // Surrounding medium refractive index
+      n2: 1.52,               // Optical instrument refractive index (glass / flint / diamond)
+      incidentAngleDeg: 35,   // Beam launch / incidence angle
+      rayOffset: 0,           // Beam lateral offset (px)
+      shapeRotDeg: 0,         // Instrument rotation (deg)
+      numRays: 1,             // 1 | 3 | 5 parallel rays
+      dispersion: false,      // Chromatic white-light dispersion toggle
+      showNormals: true,      // Toggle interface normal lines
+      _stats: { tirCount: 0, entryDeg: 0, refractDeg: null, exitDeg: null, deviationDeg: 0 },
+      _dragging: null,        // 'laser' | 'aim' | null
 
-      init() {
-        this.reset();
-      },
-
+      init() { this.reset(); },
       reset() {
-        // Nothing heavy to reset
+        this._dragging = null;
+      },
+      update(dt) {},
+
+      wavelengthToColor(nm) {
+        if (nm < 450) return '#8b5cf6';
+        if (nm < 495) return '#3b82f6';
+        if (nm < 550) return '#22c55e';
+        if (nm < 590) return '#eab308';
+        if (nm < 625) return '#f97316';
+        return '#ef4444';
       },
 
-      update(dt) {
-        // Continuous wave ray calculations
+      toLocal(wx, wy, cx, cy, rotRad) {
+        const dx = wx - cx, dy = wy - cy;
+        const c = Math.cos(-rotRad), s = Math.sin(-rotRad);
+        return { x: dx * c - dy * s, y: dx * s + dy * c };
+      },
+
+      toWorld(lx, ly, cx, cy, rotRad) {
+        const c = Math.cos(rotRad), s = Math.sin(rotRad);
+        return { x: cx + lx * c - ly * s, y: cy + lx * s + ly * c };
+      },
+
+      dirToLocal(dx, dy, rotRad) {
+        const c = Math.cos(-rotRad), s = Math.sin(-rotRad);
+        return { dx: dx * c - dy * s, dy: dx * s + dy * c };
+      },
+
+      dirToWorld(dx, dy, rotRad) {
+        const c = Math.cos(rotRad), s = Math.sin(rotRad);
+        return { dx: dx * c - dy * s, dy: dx * s + dy * c };
+      },
+
+      intersectRaySeg(ox, oy, dx, dy, ax, ay, bx, by, outNx, outNy) {
+        const sx = bx - ax, sy = by - ay;
+        const denom = dx * sy - dy * sx;
+        if (Math.abs(denom) < 1e-9) return null;
+        const qx = ax - ox, qy = ay - oy;
+        const t = (qx * sy - qy * sx) / denom;
+        const u = (qx * dy - qy * dx) / denom;
+        if (t > 0.35 && u >= -1e-4 && u <= 1 + 1e-4) {
+          return { t, x: ox + dx * t, y: oy + dy * t, nx: outNx, ny: outNy };
+        }
+        return null;
+      },
+
+      intersectRayCircle(ox, oy, dx, dy, cx, cy, R, validFn, normalSign = 1) {
+        const wx = ox - cx, wy = oy - cy;
+        const b = 2 * (wx * dx + wy * dy);
+        const c = wx * wx + wy * wy - R * R;
+        const disc = b * b - 4 * c;
+        if (disc < 0) return null;
+        const sq = Math.sqrt(disc);
+        const roots = [(-b - sq) * 0.5, (-b + sq) * 0.5];
+        let best = null;
+        for (const t of roots) {
+          if (t <= 0.35) continue;
+          const hx = ox + dx * t, hy = oy + dy * t;
+          if (!validFn(hx, hy)) continue;
+          const invR = 1 / R;
+          const nx = (hx - cx) * invR * normalSign;
+          const ny = (hy - cy) * invR * normalSign;
+          if (!best || t < best.t) best = { t, x: hx, y: hy, nx, ny };
+        }
+        return best;
+      },
+
+      getShapeGeom(scale) {
+        const s = scale;
+        if (this.shape === 'slab') {
+          const hw = 74 * s, hh = 135 * s;
+          return {
+            segments: [
+              [-hw, -hh, hw, -hh, 0, -1],
+              [hw, -hh, hw, hh, 1, 0],
+              [hw, hh, -hw, hh, 0, 1],
+              [-hw, hh, -hw, -hh, -1, 0]
+            ],
+            arcs: [],
+            inside: (x, y) => Math.abs(x) <= hw && Math.abs(y) <= hh,
+            draw: (cx, cy, rot) => {
+              const pts = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => this.toWorld(x, y, cx, cy, rot));
+              ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+              for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+              ctx.closePath();
+            }
+          };
+        }
+        if (this.shape === 'prism') {
+          const side = 225 * s;
+          const hTri = side * Math.sqrt(3) / 2;
+          const topY = -hTri * 0.56, botY = hTri * 0.44, halfB = side / 2;
+          const v0 = [0, topY], v1 = [halfB, botY], v2 = [-halfB, botY];
+          const edgeN = (a, b) => {
+            const ex = b[0] - a[0], ey = b[1] - a[1], len = Math.hypot(ex, ey);
+            // CW vertices in screen y-down: outward normal is (ey, -ex)/len -> Wait check: top->botRight (ex>0,ey>0), outward right-up: (ey, -ex)? Verify dot with center (0,0)
+            let nx = ey / len, ny = -ex / len;
+            if (nx * ((a[0] + b[0]) * 0.5) + ny * ((a[1] + b[1]) * 0.5) < 0) { nx = -nx; ny = -ny; }
+            return [a[0], a[1], b[0], b[1], nx, ny];
+          };
+          return {
+            segments: [edgeN(v0, v1), edgeN(v1, v2), edgeN(v2, v0)],
+            arcs: [],
+            inside: (x, y) => {
+              const s1 = (v1[0] - v0[0]) * (y - v0[1]) - (v1[1] - v0[1]) * (x - v0[0]);
+              const s2 = (v2[0] - v1[0]) * (y - v1[1]) - (v2[1] - v1[1]) * (x - v1[0]);
+              const s3 = (v0[0] - v2[0]) * (y - v2[1]) - (v0[1] - v2[1]) * (x - v2[0]);
+              return (s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0);
+            },
+            draw: (cx, cy, rot) => {
+              const pts = [v0, v1, v2].map(([x, y]) => this.toWorld(x, y, cx, cy, rot));
+              ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.lineTo(pts[2].x, pts[2].y); ctx.closePath();
+            }
+          };
+        }
+        if (this.shape === 'tirprism') {
+          // 45°-90°-45° right-angle TIR prism (vertical left face, horizontal bottom face, 45° hypotenuse top-right)
+          const L = 175 * s;
+          const v0 = [-L * 0.45, -L * 0.45], v1 = [L * 0.55, L * 0.55], v2 = [-L * 0.45, L * 0.55];
+          const midX = (v0[0] + v1[0] + v2[0]) / 3, midY = (v0[1] + v1[1] + v2[1]) / 3;
+          const edgeN = (a, b) => {
+            const ex = b[0] - a[0], ey = b[1] - a[1], len = Math.hypot(ex, ey);
+            let nx = ey / len, ny = -ex / len;
+            if (nx * ((a[0] + b[0]) * 0.5 - midX) + ny * ((a[1] + b[1]) * 0.5 - midY) < 0) { nx = -nx; ny = -ny; }
+            return [a[0], a[1], b[0], b[1], nx, ny];
+          };
+          return {
+            segments: [edgeN(v0, v1), edgeN(v1, v2), edgeN(v2, v0)],
+            arcs: [],
+            inside: (x, y) => x >= v0[0] && y <= v1[1] && (y - v0[1]) >= (x - v0[0]),
+            draw: (cx, cy, rot) => {
+              const pts = [v0, v1, v2].map(([x, y]) => this.toWorld(x, y, cx, cy, rot));
+              ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.lineTo(pts[2].x, pts[2].y); ctx.closePath();
+            }
+          };
+        }
+        if (this.shape === 'semi') {
+          // Semi-Circular D-block: dome top (y <= 0), flat face along y = 0
+          const R = 118 * s;
+          return {
+            segments: [[-R, 0, R, 0, 0, 1]],
+            arcs: [{ cx: 0, cy: 0, R, valid: (x, y) => y <= 1e-4, sign: 1 }],
+            inside: (x, y) => y <= 0 && (x * x + y * y) <= R * R,
+            draw: (cx, cy, rot) => {
+              ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+              ctx.beginPath(); ctx.arc(0, 0, R, Math.PI, 0, false); ctx.closePath();
+              ctx.restore();
+            }
+          };
+        }
+        if (this.shape === 'convex') {
+          const H = 120 * s, halfT = 36 * s;
+          const R = (H * H + halfT * halfT) / (2 * halfT);
+          const cLeftX = R - halfT;    // left surface center on right side
+          const cRightX = -(R - halfT); // right surface center on left side
+          const angSpan = Math.asin(Math.min(1, H / R));
+          return {
+            segments: [],
+            arcs: [
+              { cx: cLeftX, cy: 0, R, valid: (x, y) => x <= 1e-3 && Math.abs(y) <= H + 0.5, sign: 1 },
+              { cx: cRightX, cy: 0, R, valid: (x, y) => x >= -1e-3 && Math.abs(y) <= H + 0.5, sign: 1 }
+            ],
+            inside: (x, y) => Math.abs(y) <= H && ((x - cLeftX) ** 2 + y * y <= R * R) && ((x - cRightX) ** 2 + y * y <= R * R),
+            draw: (cx, cy, rot) => {
+              ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+              ctx.beginPath();
+              ctx.arc(cLeftX, 0, R, Math.PI - angSpan, Math.PI + angSpan, false);
+              ctx.arc(cRightX, 0, R, -angSpan, angSpan, false);
+              ctx.closePath();
+              ctx.restore();
+            }
+          };
+        }
+        if (this.shape === 'concave') {
+          const H = 120 * s, tMin = 14 * s, tEdge = 48 * s, sag = tEdge - tMin;
+          const R = (H * H + sag * sag) / (2 * sag);
+          const cLeftX = -(tMin + R);  // center on left -> curve bends inward
+          const cRightX = (tMin + R);  // center on right -> curve bends inward
+          const angSpan = Math.asin(Math.min(1, H / R));
+          return {
+            segments: [
+              [-tEdge, -H, tEdge, -H, 0, -1],
+              [tEdge, H, -tEdge, H, 0, 1]
+            ],
+            arcs: [
+              { cx: cLeftX, cy: 0, R, valid: (x, y) => x >= -tEdge - 0.5 && x <= -tMin + 0.5 && Math.abs(y) <= H + 0.5, sign: -1 },
+              { cx: cRightX, cy: 0, R, valid: (x, y) => x <= tEdge + 0.5 && x >= tMin - 0.5 && Math.abs(y) <= H + 0.5, sign: -1 }
+            ],
+            inside: (x, y) => Math.abs(y) <= H && Math.abs(x) <= tEdge && ((x - cLeftX) ** 2 + y * y >= R * R) && ((x - cRightX) ** 2 + y * y >= R * R),
+            draw: (cx, cy, rot) => {
+              ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+              ctx.beginPath();
+              ctx.moveTo(-tEdge, -H);
+              ctx.lineTo(tEdge, -H);
+              ctx.arc(cRightX, 0, R, Math.PI + angSpan, Math.PI - angSpan, true);
+              ctx.lineTo(-tEdge, H);
+              ctx.arc(cLeftX, 0, R, angSpan, -angSpan, true);
+              ctx.closePath();
+              ctx.restore();
+            }
+          };
+        }
+        // 'circle'
+        const R = 105 * s;
+        return {
+          segments: [],
+          arcs: [{ cx: 0, cy: 0, R, valid: () => true, sign: 1 }],
+          inside: (x, y) => (x * x + y * y) <= R * R,
+          draw: (cx, cy, rot) => {
+            ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+          }
+        };
+      },
+
+      traceShapeRay(ox, oy, dx, dy, nEnv, nGlass, cx, cy, rotRad, geom, maxBounces = 7) {
+        const segsOut = []; // { x1, y1, x2, y2, inside, isTIR, hitX, hitY, nx, ny, theta1, theta2 }
+        let curOx = ox, curOy = oy, curDx = dx, curDy = dy;
+        const startLoc = this.toLocal(curOx, curOy, cx, cy, rotRad);
+        let inside = geom.inside(startLoc.x, startLoc.y);
+        let firstEntry = null, firstRefract = null, exitDeg = null, tirCount = 0;
+
+        for (let step = 0; step < maxBounces; step++) {
+          const locO = this.toLocal(curOx, curOy, cx, cy, rotRad);
+          const locD = this.dirToLocal(curDx, curDy, rotRad);
+          let best = null;
+
+          for (const [ax, ay, bx, by, nx, ny] of geom.segments) {
+            const h = this.intersectRaySeg(locO.x, locO.y, locD.dx, locD.dy, ax, ay, bx, by, nx, ny);
+            if (h && (!best || h.t < best.t)) best = h;
+          }
+          for (const arc of geom.arcs) {
+            const h = this.intersectRayCircle(locO.x, locO.y, locD.dx, locD.dy, arc.cx, arc.cy, arc.R, arc.valid, arc.sign);
+            if (h && (!best || h.t < best.t)) best = h;
+          }
+
+          if (!best) {
+            // Extend ray far off screen cleanly
+            segsOut.push({ x1: curOx, y1: curOy, x2: curOx + curDx * 900, y2: curOy + curDy * 900, inside, isTIR: false });
+            break;
+          }
+
+          const hitW = this.toWorld(best.x, best.y, cx, cy, rotRad);
+          const outNW = this.dirToWorld(best.nx, best.ny, rotRad);
+          const dotOut = curDx * outNW.dx + curDy * outNW.dy;
+          const entering = dotOut < 0;
+          const nFrom = entering ? nEnv : nGlass;
+          const nTo = entering ? nGlass : nEnv;
+          // Inward-opposing unit normal against ray
+          const nx = entering ? outNW.dx : -outNW.dx;
+          const ny = entering ? outNW.dy : -outNW.dy;
+          const cosI = Math.min(1, Math.max(0, -(curDx * nx + curDy * ny)));
+          const eta = nFrom / Math.max(0.1, nTo);
+          const k = 1 - eta * eta * (1 - cosI * cosI);
+          const theta1Deg = (Math.acos(cosI) * 180) / Math.PI;
+
+          // Reflected direction r = d + 2 * cosI * n
+          const reflDx = curDx + 2 * cosI * nx;
+          const reflDy = curDy + 2 * cosI * ny;
+
+          if (k < 0) {
+            // TOTAL INTERNAL REFLECTION
+            tirCount++;
+            if (firstEntry === null) firstEntry = theta1Deg;
+            segsOut.push({
+              x1: curOx, y1: curOy, x2: hitW.x, y2: hitW.y,
+              inside, isTIR: true, hitX: hitW.x, hitY: hitW.y,
+              nx: outNW.dx, ny: outNW.dy, theta1: theta1Deg, theta2: null
+            });
+            curOx = hitW.x; curOy = hitW.y;
+            curDx = reflDx; curDy = reflDy;
+          } else {
+            const cosT = Math.sqrt(k);
+            const theta2Deg = (Math.acos(Math.min(1, cosT)) * 180) / Math.PI;
+            if (firstEntry === null) { firstEntry = theta1Deg; firstRefract = theta2Deg; }
+            else if (!entering) { exitDeg = theta2Deg; }
+
+            // Weak partial reflection line for realism
+            const reflFracLen = inside ? 55 : 75;
+            segsOut.push({
+              x1: curOx, y1: curOy, x2: hitW.x, y2: hitW.y,
+              inside, isTIR: false, hitX: hitW.x, hitY: hitW.y,
+              nx: outNW.dx, ny: outNW.dy, theta1: theta1Deg, theta2: theta2Deg,
+              reflSeg: { x1: hitW.x, y1: hitW.y, x2: hitW.x + reflDx * reflFracLen, y2: hitW.y + reflDy * reflFracLen }
+            });
+            curOx = hitW.x; curOy = hitW.y;
+            curDx = eta * curDx + (eta * cosI - cosT) * nx;
+            curDy = eta * curDy + (eta * cosI - cosT) * ny;
+            const dLen = Math.hypot(curDx, curDy) || 1;
+            curDx /= dLen; curDy /= dLen;
+            inside = entering;
+          }
+        }
+        return { segsOut, tirCount, firstEntry, firstRefract, exitDeg, finalDx: curDx, finalDy: curDy };
       },
 
       render() {
-        const w = canvas.width / dpr;
-        const h = canvas.height / dpr;
-        const midY = h / 2;
+        const w = canvas.width / dpr, h = canvas.height / dpr;
+        const cx = w * 0.52, cy = h * 0.50;
+        const scale = Math.min(1.08, Math.min(w, h) / 470);
 
-        // Medium 1 (Top)
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(0, 0, w, midY);
-
-        // Medium 2 (Bottom - glass/water tinted)
-        ctx.fillStyle = 'rgba(14, 165, 233, 0.12)';
-        ctx.fillRect(0, midY, w, h - midY);
-
-        // Interface Boundary Line
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(0, midY);
-        ctx.lineTo(w, midY);
-        ctx.stroke();
-
-        // Labels
-        ctx.font = '11px JetBrains Mono';
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillText(`Medium 1 (n₁ = ${this.n1.toFixed(2)})`, 15, midY - 15);
-        ctx.fillText(`Medium 2 (n₂ = ${this.n2.toFixed(2)})`, 15, midY + 25);
-
-        // Normal Line (Dashed)
-        const hitX = w / 2;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
-        ctx.lineWidth = 1;
-        ctx.setLineDash([5, 5]);
-        ctx.beginPath();
-        ctx.moveTo(hitX, 40);
-        ctx.lineTo(hitX, h - 40);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Calculate Snell's Law: n1 * sin(θ1) = n2 * sin(θ2)
-        const theta1Rad = (this.incidentAngleDeg * Math.PI) / 180;
-        const sinTheta2 = (this.n1 / this.n2) * Math.sin(theta1Rad);
-        const isTIR = Math.abs(sinTheta2) > 1.0; // Total Internal Reflection
-
-        // Color mapped to wavelength
-        const rayColor = '#22d3ee';
-
-        // Draw Incident Ray
-        const rayLen = 220;
-        const startX = hitX - rayLen * Math.sin(theta1Rad);
-        const startY = midY - rayLen * Math.cos(theta1Rad);
-
-        ctx.strokeStyle = rayColor;
-        ctx.shadowColor = rayColor;
-        ctx.shadowBlur = 10;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(startX, startY);
-        ctx.lineTo(hitX, midY);
-        ctx.stroke();
-
-        // Reflected Ray (Law of Reflection θ_reflect = θ_incident)
-        const reflectEndX = hitX + rayLen * Math.sin(theta1Rad);
-        const reflectEndY = midY - rayLen * Math.cos(theta1Rad);
-        ctx.strokeStyle = isTIR ? rayColor : 'rgba(34, 211, 238, 0.4)';
-        ctx.lineWidth = isTIR ? 3 : 1.5;
-        ctx.beginPath();
-        ctx.moveTo(hitX, midY);
-        ctx.lineTo(reflectEndX, reflectEndY);
-        ctx.stroke();
-
-        // Refracted Ray (if not TIR)
-        if (!isTIR) {
-          const theta2Rad = Math.asin(sinTheta2);
-          const refractEndX = hitX + rayLen * Math.sin(theta2Rad);
-          const refractEndY = midY + rayLen * Math.cos(theta2Rad);
-
-          ctx.strokeStyle = rayColor;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(hitX, midY);
-          ctx.lineTo(refractEndX, refractEndY);
-          ctx.stroke();
-
-          // Angle arc markers
-          ctx.shadowBlur = 0;
-          ctx.strokeStyle = '#f59e0b';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.arc(hitX, midY, 40, Math.PI / 2 - theta2Rad, Math.PI / 2);
-          ctx.stroke();
-          ctx.fillStyle = '#f59e0b';
-          ctx.fillText(`θ₂: ${((theta2Rad * 180) / Math.PI).toFixed(1)}°`, hitX + 10, midY + 55);
-        } else {
-          // Total Internal Reflection announcement
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = '#f43f5e';
-          ctx.font = 'bold 12px Inter';
-          ctx.fillText('⚡ TOTAL INTERNAL REFLECTION', hitX + 20, midY - 50);
+        // Background surrounding medium (n1) tint
+        ctx.save();
+        if (this.n1 > 1.04) {
+          ctx.fillStyle = `rgba(14, 165, 233, ${Math.min(0.16, (this.n1 - 1) * 0.10)})`;
+          ctx.fillRect(0, 0, w, h);
         }
 
-        // Angle Arc for θ1
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(hitX, midY, 45, -Math.PI / 2, -Math.PI / 2 + theta1Rad);
+        const shapeNames = {
+          slab: 'Rectangular Glass Slab', prism: 'Equilateral Triangular Prism (60°)',
+          tirprism: 'Right-Angle TIR Prism (45°-90°-45°)', semi: 'Semi-Circular Block (TIR Lab)',
+          convex: 'Biconvex Lens', concave: 'Biconcave Lens', circle: 'Circular Glass Core',
+          planar: 'Flat Media Boundary'
+        };
+
+        if (this.shape === 'planar') {
+          // Flat Top/Bottom Boundary Interface
+          ctx.fillStyle = `rgba(14, 165, 233, ${Math.min(0.24, 0.08 + (this.n2 - 1) * 0.10)})`;
+          ctx.fillRect(0, cy, w, h - cy);
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+
+          ctx.font = '11px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText(`Medium 1 (n₁ = ${this.n1.toFixed(2)})`, 14, cy - 14);
+          ctx.fillText(`Medium 2 (n₂ = ${this.n2.toFixed(2)})`, 14, cy + 24);
+
+          const count = this.numRays;
+          const hitX = cx + Math.max(-w * 0.25, Math.min(w * 0.25, this.rayOffset * 0.8));
+          const theta1Rad = (Math.abs(this.incidentAngleDeg) * Math.PI) / 180;
+          const sinTheta2 = (this.n1 / this.n2) * Math.sin(theta1Rad);
+          const isTIR = Math.abs(sinTheta2) > 1.0;
+
+          if (this.showNormals) {
+            ctx.strokeStyle = 'rgba(255,255,255,0.32)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(hitX, 32); ctx.lineTo(hitX, h - 32); ctx.stroke(); ctx.setLineDash([]);
+          }
+
+          for (let rIdx = 0; rIdx < count; rIdx++) {
+            const shift = (rIdx - (count - 1) / 2) * 18;
+            const hx = hitX + shift;
+            const sX = hx - 220 * Math.sin(theta1Rad), sY = cy - 220 * Math.cos(theta1Rad);
+            ctx.strokeStyle = '#22d3ee'; ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 8; ctx.lineWidth = rIdx === Math.floor(count / 2) ? 2.8 : 1.7;
+            ctx.beginPath(); ctx.moveTo(sX, sY); ctx.lineTo(hx, cy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(hx, cy); ctx.lineTo(hx + 220 * Math.sin(theta1Rad), cy - 220 * Math.cos(theta1Rad));
+            ctx.strokeStyle = isTIR ? '#f43f5e' : 'rgba(34,211,238,0.38)';
+            ctx.lineWidth = isTIR ? 2.8 : 1.3; ctx.stroke();
+            if (!isTIR) {
+              const t2 = Math.asin(sinTheta2);
+              ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = rIdx === Math.floor(count / 2) ? 2.8 : 1.7;
+              ctx.beginPath(); ctx.moveTo(hx, cy); ctx.lineTo(hx + 220 * Math.sin(t2), cy + 220 * Math.cos(t2)); ctx.stroke();
+            }
+            ctx.shadowBlur = 0;
+          }
+
+          this._stats = {
+            tirCount: isTIR ? 1 : 0,
+            entryDeg: Math.abs(this.incidentAngleDeg),
+            refractDeg: isTIR ? null : (Math.asin(sinTheta2) * 180) / Math.PI,
+            exitDeg: null,
+            deviationDeg: isTIR ? (180 - 2 * Math.abs(this.incidentAngleDeg)) : Math.abs(Math.abs(this.incidentAngleDeg) - (Math.asin(sinTheta2) * 180) / Math.PI)
+          };
+          if (isTIR) {
+            ctx.fillStyle = '#f43f5e'; ctx.font = 'bold 12px Inter';
+            ctx.fillText('⚡ TOTAL INTERNAL REFLECTION (θ₁ > θc)', hitX + 18, cy - 48);
+          }
+          ctx.restore();
+          return;
+        }
+
+        // Optical Instrument Shapes (Slab, Prisms, Semi-Circle, Convex, Concave, Sphere)
+        const rotRad = (this.shapeRotDeg * Math.PI) / 180;
+        const geom = this.getShapeGeom(scale);
+
+        // Draw Translucent Optical Instrument Glass Body
+        ctx.save();
+        geom.draw(cx, cy, rotRad);
+        const glassAlpha = Math.min(0.36, 0.11 + (this.n2 - 1.0) * 0.16);
+        ctx.fillStyle = `rgba(56, 189, 248, ${glassAlpha})`;
+        ctx.fill();
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 2.0;
         ctx.stroke();
+        ctx.restore();
+
+        // Optical center axis guide for lenses & semi-circular block
+        if (this.shape === 'convex' || this.shape === 'concave' || this.shape === 'semi') {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+          const pA = this.toWorld(-260, 0, cx, cy, rotRad), pB = this.toWorld(260, 0, cx, cy, rotRad);
+          ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // Determine Ray Emitter Origin & Direction
+        const isSemiDome = this.shape === 'semi';
+        let emitterOriginFn, baseDx, baseDy;
+        const angRad = (this.incidentAngleDeg * Math.PI) / 180;
+
+        if (isSemiDome) {
+          // Aim radially inward through flat center (cx, cy) from angle measured off flat-face normal!
+          const dist = 215 * scale;
+          const aimWorldAngle = rotRad - Math.PI / 2 + angRad; // 0 deg -> straight down from top dome!
+          baseDx = -Math.cos(aimWorldAngle);
+          baseDy = -Math.sin(aimWorldAngle);
+          // Perpendicular offset shifts beam laterally
+          const perpX = -baseDy, perpY = baseDx;
+          const srcCx = cx - baseDx * dist, srcCy = cy - baseDy * dist;
+          emitterOriginFn = (shiftPx) => ({ x: srcCx + perpX * shiftPx, y: srcCy + perpY * shiftPx });
+        } else {
+          const aimDist = Math.min(w * 0.40, 240 * scale);
+          baseDx = Math.cos(angRad);
+          baseDy = Math.sin(angRad);
+          const perpX = -baseDy, perpY = baseDx;
+          const targetY = cy + this.rayOffset * scale;
+          const srcCx = cx - baseDx * aimDist, srcCy = targetY - baseDy * aimDist;
+          emitterOriginFn = (shiftPx) => ({ x: srcCx + perpX * shiftPx, y: srcCy + perpY * shiftPx });
+        }
+
+        // Trace Spectral or Monochromatic Beam(s)
+        const wavelengths = this.dispersion ? [650, 600, 560, 520, 470, 425] : [500];
+        const raySpread = this.numRays === 1 ? [0] : (this.numRays === 3 ? [-28 * scale, 0, 28 * scale] : [-52 * scale, -26 * scale, 0, 26 * scale, 52 * scale]);
+        let centralStats = null;
+        let tirMarkers = [];
+
+        for (let rIdx = 0; rIdx < raySpread.length; rIdx++) {
+          const offset = isSemiDome ? (raySpread[rIdx] + this.rayOffset * 0.5) : raySpread[rIdx];
+          const src = emitterOriginFn(offset);
+
+          // Draw Laser Emitter Nozzle for central ray
+          if (rIdx === Math.floor(raySpread.length / 2)) {
+            ctx.save();
+            ctx.translate(src.x, src.y);
+            ctx.rotate(Math.atan2(baseDy, baseDx));
+            ctx.fillStyle = '#334155'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+            ctx.fillRect(-26, -8, 28, 16); ctx.strokeRect(-26, -8, 28, 16);
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(-3, -4, 5, 8);
+            ctx.restore();
+          }
+
+          for (let wIdx = 0; wIdx < wavelengths.length; wIdx++) {
+            const nm = wavelengths[wIdx];
+            // Cauchy slight chromatic shift for white light dispersion (Δn ~ ±0.035)
+            const dispDelta = this.dispersion ? ((530 - nm) / 110) * 0.045 : 0;
+            const nEff = Math.max(1.0, this.n2 + dispDelta);
+            const col = this.dispersion ? this.wavelengthToColor(nm) : '#22d3ee';
+            const res = this.traceShapeRay(src.x, src.y, baseDx, baseDy, this.n1, nEff, cx, cy, rotRad, geom);
+
+            if (rIdx === Math.floor(raySpread.length / 2) && wIdx === Math.floor(wavelengths.length / 2)) {
+              const rawDev = Math.abs(Math.atan2(baseDx * res.finalDy - baseDy * res.finalDx, baseDx * res.finalDx + baseDy * res.finalDy) * 180 / Math.PI);
+              centralStats = {
+                tirCount: res.tirCount,
+                entryDeg: res.firstEntry ?? 0,
+                refractDeg: res.firstRefract,
+                exitDeg: res.exitDeg,
+                deviationDeg: rawDev
+              };
+            }
+
+            // Render beam segments + Fresnel reflections + Normals
+            for (let sIdx = 0; sIdx < res.segsOut.length; sIdx++) {
+              const sg = res.segsOut[sIdx];
+              ctx.save();
+              ctx.strokeStyle = sg.isTIR ? '#f43f5e' : col;
+              ctx.shadowColor = sg.isTIR ? '#f43f5e' : col;
+              ctx.shadowBlur = this.dispersion ? 4 : 8;
+              ctx.lineWidth = this.dispersion ? 1.5 : (rIdx === Math.floor(raySpread.length / 2) ? 2.5 : 1.7);
+              ctx.globalAlpha = this.dispersion ? 0.78 : 0.96;
+              ctx.beginPath(); ctx.moveTo(sg.x1, sg.y1); ctx.lineTo(sg.x2, sg.y2); ctx.stroke();
+              ctx.shadowBlur = 0;
+
+              if (sg.reflSeg && !this.dispersion && this.numRays <= 3) {
+                ctx.strokeStyle = 'rgba(125, 211, 252, 0.35)';
+                ctx.lineWidth = 1.1;
+                ctx.beginPath(); ctx.moveTo(sg.reflSeg.x1, sg.reflSeg.y1); ctx.lineTo(sg.reflSeg.x2, sg.reflSeg.y2); ctx.stroke();
+              }
+
+              // Dashed Normal lines at hit points (single beam mode)
+              if (this.showNormals && sg.hitX !== undefined && this.numRays === 1 && wIdx === Math.floor(wavelengths.length / 2)) {
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+                ctx.setLineDash([4, 4]); ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.moveTo(sg.hitX - sg.nx * 36, sg.hitY - sg.ny * 36);
+                ctx.lineTo(sg.hitX + sg.nx * 36, sg.hitY + sg.ny * 36);
+                ctx.stroke();
+                ctx.setLineDash([]);
+              }
+
+              if (sg.isTIR && sg.hitX !== undefined && wIdx === 0) {
+                tirMarkers.push({ x: sg.hitX, y: sg.hitY, deg: sg.theta1 });
+              }
+              ctx.restore();
+            }
+
+            // Glass Slab lateral shift visual line (dashed original incident projection on central beam)
+            if (this.shape === 'slab' && !this.dispersion && rIdx === Math.floor(raySpread.length / 2) && res.segsOut.length >= 2) {
+              const lastSeg = res.segsOut[res.segsOut.length - 1];
+              ctx.save();
+              ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+              ctx.setLineDash([5, 5]); ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(src.x, src.y);
+              ctx.lineTo(src.x + baseDx * 520, src.y + baseDy * 520);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.font = '10px "JetBrains Mono", monospace';
+              ctx.fillStyle = '#fbbf24';
+              ctx.fillText('Lateral Shift d (Emergent ∥ Incident)', lastSeg.x1 + 14, lastSeg.y1 + 20);
+              ctx.restore();
+            }
+          }
+        }
+
+        if (centralStats) this._stats = centralStats;
+
+        // TIR Badge Markers
+        for (const tm of tirMarkers) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.92)';
+          ctx.beginPath(); ctx.arc(tm.x, tm.y, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#fda4af';
+          ctx.fillText(`⚡ TIR (i=${tm.deg.toFixed(1)}° > θc)`, tm.x + 8, tm.y - 8);
+          ctx.restore();
+        }
+
+        // Top & Bottom Stage Overlays
+        ctx.save();
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
         ctx.fillStyle = '#38bdf8';
-        ctx.fillText(`θ₁: ${this.incidentAngleDeg}°`, hitX - 65, midY - 50);
+        ctx.textAlign = 'left';
+        ctx.fillText(`${shapeNames[this.shape]}  |  n₁=${this.n1.toFixed(2)}  ·  n₂=${this.n2.toFixed(2)}`, 14, 22);
+        const critDeg = this.n2 > this.n1 ? ((Math.asin(this.n1 / this.n2) * 180) / Math.PI).toFixed(1) + '°' : 'N/A';
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(`Critical Angle (Glass→Env) θc = ${critDeg}  •  Drag beam to aim or shift laser`, 14, h - 14);
+        ctx.restore();
+        ctx.restore();
       },
 
       getMetrics() {
-        const theta1Rad = (this.incidentAngleDeg * Math.PI) / 180;
-        const sinTheta2 = (this.n1 / this.n2) * Math.sin(theta1Rad);
-        const isTIR = Math.abs(sinTheta2) > 1.0;
-        const theta2Deg = isTIR ? "N/A (TIR)" : `${((Math.asin(sinTheta2) * 180) / Math.PI).toFixed(1)}°`;
-        const critAngle = this.n1 > this.n2 ? `${((Math.asin(this.n2 / this.n1) * 180) / Math.PI).toFixed(1)}°` : "None (n₁ < n₂)";
-
+        const s = this._stats || {};
+        const shapeLabels = {
+          slab: 'Glass Slab', prism: '60° Prism', tirprism: '45° TIR Prism',
+          semi: 'Semi-Circular Block', convex: 'Convex Lens', concave: 'Concave Lens',
+          circle: 'Circular Sphere', planar: 'Flat Interface'
+        };
+        const nHigher = Math.max(this.n1, this.n2), nLower = Math.min(this.n1, this.n2);
+        const critDeg = nHigher > nLower ? `${((Math.asin(nLower / nHigher) * 180) / Math.PI).toFixed(1)}°` : 'None';
         return [
-          { label: "Incident Angle θ₁", val: `${this.incidentAngleDeg}°` },
-          { label: "Refraction Angle θ₂", val: theta2Deg },
-          { label: "Refractive n₁", val: this.n1.toFixed(2) },
-          { label: "Refractive n₂", val: this.n2.toFixed(2) },
-          { label: "Critical Angle θc", val: critAngle },
-          { label: "State", val: isTIR ? "Total Internal Reflection" : "Refracted Ray" }
+          { label: "Optical Instrument", val: shapeLabels[this.shape] || this.shape },
+          { label: "Env n₁ / Glass n₂", val: `${this.n1.toFixed(2)} / ${this.n2.toFixed(2)}` },
+          { label: "Critical Angle θc", val: critDeg },
+          { label: "First Hit i / r", val: `${(s.entryDeg ?? 0).toFixed(1)}° / ${s.refractDeg !== null && s.refractDeg !== undefined ? s.refractDeg.toFixed(1) + '°' : 'TIR'}` },
+          { label: "Net Deviation δ", val: `${(s.deviationDeg ?? 0).toFixed(1)}°` },
+          { label: "TIR Bounces", val: s.tirCount > 0 ? `${s.tirCount} (Active ⚡)` : '0 (Refracted)' }
         ];
       },
 
       presets: {
-        "Air to Glass (n=1.0 → 1.5)": { n1: 1.0, n2: 1.5, incidentAngleDeg: 40 },
-        "Air to Diamond (n=1.0 → 2.42)": { n1: 1.0, n2: 2.42, incidentAngleDeg: 35 },
-        "Total Internal Reflection (Glass to Air)": { n1: 1.55, n2: 1.0, incidentAngleDeg: 52 },
-        "Zero Deviation (Equal Indices)": { n1: 1.33, n2: 1.33, incidentAngleDeg: 45 }
+        "Glass Slab (Lateral Shift)": { shape: 'slab', n1: 1.00, n2: 1.52, incidentAngleDeg: 35, rayOffset: 0, shapeRotDeg: 0, numRays: 1, dispersion: false },
+        "60° Prism + Dispersion": { shape: 'prism', n1: 1.00, n2: 1.56, incidentAngleDeg: 18, rayOffset: 10, shapeRotDeg: 0, numRays: 1, dispersion: true },
+        "45°-90°-45° TIR Prism": { shape: 'tirprism', n1: 1.00, n2: 1.55, incidentAngleDeg: 0, rayOffset: -20, shapeRotDeg: 0, numRays: 3, dispersion: false },
+        "Semi-Circular Block (TIR)": { shape: 'semi', n1: 1.00, n2: 1.52, incidentAngleDeg: 52, rayOffset: 0, shapeRotDeg: 0, numRays: 1, dispersion: false },
+        "Convex Lens (Converging)": { shape: 'convex', n1: 1.00, n2: 1.52, incidentAngleDeg: 0, rayOffset: 0, shapeRotDeg: 0, numRays: 5, dispersion: false },
+        "Concave Lens (Diverging)": { shape: 'concave', n1: 1.00, n2: 1.52, incidentAngleDeg: 0, rayOffset: 0, shapeRotDeg: 0, numRays: 5, dispersion: false },
+        "Circular Glass Sphere": { shape: 'circle', n1: 1.00, n2: 1.58, incidentAngleDeg: 12, rayOffset: -35, shapeRotDeg: 0, numRays: 3, dispersion: false },
+        "Flat Boundary (Glass→Air TIR)": { shape: 'planar', n1: 1.55, n2: 1.00, incidentAngleDeg: 50, rayOffset: 0, shapeRotDeg: 0, numRays: 1, dispersion: false }
       },
 
       buildControls() {
+        const shapes = [
+          ['slab', 'Glass Slab'],
+          ['convex', 'Convex Lens'],
+          ['concave', 'Concave Lens'],
+          ['prism', '60° Prism'],
+          ['tirprism', '45° TIR Prism'],
+          ['semi', 'Semi-Circular'],
+          ['circle', 'Circle'],
+          ['planar', 'Flat Interface']
+        ];
         return `
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-            <div>
-              <div class="flex justify-between mb-1 text-slate-300">
-                <span>Incident Angle (θ₁)</span>
-                <span id="valOptAngle" class="font-mono text-cyan-400">${this.incidentAngleDeg}°</span>
+          <div class="space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-slate-800/80">
+              <div class="flex flex-wrap items-center gap-1">
+                ${shapes.map(([id, lbl]) => `
+                  <button data-opt-shape="${id}" class="opt-shape-btn px-2 py-1 rounded-lg font-semibold border transition ${this.shape === id ? 'bg-cyan-600 text-white border-cyan-500' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'}">${lbl}</button>
+                `).join('')}
               </div>
-              <input type="range" id="ctrlOptAngle" min="0" max="85" value="${this.incidentAngleDeg}" class="w-full">
-            </div>
-            <div>
-              <div class="flex justify-between mb-1 text-slate-300">
-                <span>Medium 1 Index (n₁)</span>
-                <span id="valN1" class="font-mono text-cyan-400">${this.n1.toFixed(2)}</span>
+              <div class="flex items-center gap-1">
+                <button id="btnOptRays" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-medium">Beam: ${this.numRays} Ray${this.numRays > 1 ? 's' : ''}</button>
+                <button id="btnOptDisp" class="px-2 py-1 rounded-lg border font-medium transition ${this.dispersion ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-800 text-slate-300 border-slate-700'}">Dispersion: ${this.dispersion ? 'ON' : 'OFF'}</button>
               </div>
-              <input type="range" id="ctrlN1" min="1.0" max="2.6" step="0.05" value="${this.n1}" class="w-full">
             </div>
-            <div>
-              <div class="flex justify-between mb-1 text-slate-300">
-                <span>Medium 2 Index (n₂)</span>
-                <span id="valN2" class="font-mono text-cyan-400">${this.n2.toFixed(2)}</span>
-              </div>
-              <input type="range" id="ctrlN2" min="1.0" max="2.6" step="0.05" value="${this.n2}" class="w-full">
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Ray Angle</span><span id="valOptAngle" class="font-mono text-cyan-400">${this.incidentAngleDeg}°</span></div>
+              <input type="range" id="ctrlOptAngle" min="${this.shape === 'planar' ? 0 : -65}" max="${this.shape === 'planar' ? 85 : 65}" step="1" value="${this.incidentAngleDeg}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Beam Shift</span><span id="valOptOff" class="font-mono text-cyan-400">${this.rayOffset} px</span></div>
+              <input type="range" id="ctrlOptOff" min="-95" max="95" step="2" value="${this.rayOffset}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Shape Tilt</span><span id="valOptRot" class="font-mono text-amber-400">${this.shapeRotDeg}°</span></div>
+              <input type="range" id="ctrlOptRot" min="0" max="360" step="5" value="${this.shapeRotDeg}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Glass Index (n₂)</span><span id="valN2" class="font-mono text-emerald-400">${this.n2.toFixed(2)}</span></div>
+              <input type="range" id="ctrlN2" min="1.00" max="2.50" step="0.02" value="${this.n2}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Env Index (n₁)</span><span id="valN1" class="font-mono text-purple-400">${this.n1.toFixed(2)}</span></div>
+              <input type="range" id="ctrlN1" min="1.00" max="2.00" step="0.02" value="${this.n1}" class="w-full"></div>
             </div>
-            <div class="flex items-center text-[11px] text-slate-400 bg-slate-800/40 p-2 rounded-lg border border-slate-700/40">
-              <span>Formula: <code>n₁·sin(θ₁) = n₂·sin(θ₂)</code></span>
-            </div>
-          </div>
-        `;
+          </div>`;
       },
 
       bindControls() {
+        const refresh = () => {
+          controlsPanel.innerHTML = this.buildControls();
+          this.bindControls();
+        };
+        document.querySelectorAll('.opt-shape-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const s = btn.dataset.optShape;
+            this.shape = s;
+            this.shapeRotDeg = 0;
+            this.rayOffset = s === 'tirprism' ? -20 : 0;
+            if (s === 'convex' || s === 'concave') { this.numRays = 5; this.incidentAngleDeg = 0; }
+            else if (s === 'semi') { this.numRays = 1; this.incidentAngleDeg = 52; }
+            else if (s === 'planar') { this.numRays = 1; this.n1 = 1.55; this.n2 = 1.0; this.incidentAngleDeg = 48; }
+            else { if (this.n1 > 1.2) this.n1 = 1.0; if (this.n2 < 1.2) this.n2 = 1.52; this.numRays = 1; }
+            refresh();
+          });
+        });
+        document.getElementById('btnOptRays')?.addEventListener('click', () => {
+          this.numRays = this.numRays === 1 ? 3 : (this.numRays === 3 ? 5 : 1);
+          refresh();
+        });
+        document.getElementById('btnOptDisp')?.addEventListener('click', () => {
+          this.dispersion = !this.dispersion;
+          refresh();
+        });
         document.getElementById('ctrlOptAngle')?.addEventListener('input', (e) => {
           this.incidentAngleDeg = parseFloat(e.target.value);
           document.getElementById('valOptAngle').textContent = `${this.incidentAngleDeg}°`;
         });
-        document.getElementById('ctrlN1')?.addEventListener('input', (e) => {
-          this.n1 = parseFloat(e.target.value);
-          document.getElementById('valN1').textContent = this.n1.toFixed(2);
+        document.getElementById('ctrlOptOff')?.addEventListener('input', (e) => {
+          this.rayOffset = parseFloat(e.target.value);
+          document.getElementById('valOptOff').textContent = `${this.rayOffset} px`;
+        });
+        document.getElementById('ctrlOptRot')?.addEventListener('input', (e) => {
+          this.shapeRotDeg = parseFloat(e.target.value);
+          document.getElementById('valOptRot').textContent = `${this.shapeRotDeg}°`;
         });
         document.getElementById('ctrlN2')?.addEventListener('input', (e) => {
           this.n2 = parseFloat(e.target.value);
           document.getElementById('valN2').textContent = this.n2.toFixed(2);
         });
+        document.getElementById('ctrlN1')?.addEventListener('input', (e) => {
+          this.n1 = parseFloat(e.target.value);
+          document.getElementById('valN1').textContent = this.n1.toFixed(2);
+        });
+      },
+
+      onMouseDown(x, y) {
+        this._dragging = 'aim';
+        this.onMouseMove(x, y);
+      },
+      onMouseMove(x, y) {
+        if (!this._dragging) return;
+        const w = canvas.width / dpr, h = canvas.height / dpr;
+        const cx = w * 0.52, cy = h * 0.50;
+        if (this.shape === 'semi') {
+          const ang = Math.round(Math.atan2(cx - x, cy - y) * 180 / Math.PI);
+          this.incidentAngleDeg = Math.max(-75, Math.min(75, ang));
+        } else if (this.shape === 'planar') {
+          const ang = Math.round(Math.abs(Math.atan2(cx - x, cy - y) * 180 / Math.PI));
+          this.incidentAngleDeg = Math.max(0, Math.min(85, ang));
+        } else {
+          const scale = Math.min(1.08, Math.min(w, h) / 470);
+          const targetY = cy + this.rayOffset * scale;
+          const ang = x < cx
+            ? Math.round(Math.atan2(targetY - y, cx - x) * 180 / Math.PI)
+            : Math.round(Math.atan2(y - targetY, x - cx) * 180 / Math.PI);
+          this.incidentAngleDeg = Math.max(-65, Math.min(65, ang));
+        }
+        const el = document.getElementById('ctrlOptAngle');
+        const lbl = document.getElementById('valOptAngle');
+        if (el) el.value = this.incidentAngleDeg;
+        if (lbl) lbl.textContent = `${this.incidentAngleDeg}°`;
+      },
+      onMouseUp() {
+        this._dragging = null;
       }
     };
 
@@ -11578,6 +12085,8 @@ const rutherfordSim = {
         hudHintText.textContent = "CBSE XII Current Electricity: toggle series/parallel, watch I = V/Req.";
       } else if (simKey === 'magnet') {
         hudHintText.textContent = "CBSE XII Magnetism 3D: Drag chamber to orbit! Switch Undeviated (0°), Circular (90°) & Helical (60°); constant r, T, f, ω, Pitch & KE.";
+      } else if (simKey === 'optics') {
+        hudHintText.textContent = "CBSE XII Ray Optics: choose Slab, Convex, Concave, Prism, TIR 45° or Semi-Circle — drag ray source or rotate shape.";
       } else if (simKey === 'lens') {
         hudHintText.textContent = "Pick a device, then a position case — move the screen to find sharp focus.";
       } else if (simKey === 'ydse') {
