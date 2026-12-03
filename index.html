@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prasanth Physics — 22 Free Interactive Physics Simulations Lab (Class 11 &amp; 12, CBSE, NEET, JEE)</title>
-  <meta name="description" content="Explore 22 free interactive Class 11 and Class 12 physics simulations by Prasanth Ganesan: Projectile Motion, YDSE Double Slit, Photoelectric Effect, LCR Resonance, AC Generator, Rutherford Scattering, Ray Optics, EMI &amp; more for CBSE, JEE &amp; NEET.">
+  <title>Prasanth Physics — 24 Free Interactive Physics Simulations Lab (Class 11 &amp; 12, CBSE, NEET, JEE)</title>
+  <meta name="description" content="Explore 24 free interactive Class 11 and Class 12 physics simulations by Prasanth Ganesan: Projectile Motion, YDSE Double Slit, Photoelectric Effect, LCR Resonance, AC Generator, Rutherford Scattering, P-N Junction Formation, Diode Biasing &amp; Rectifiers, Ray Optics &amp; more for CBSE, JEE &amp; NEET.">
   <meta name="keywords" content="Prasanth Physics, interactive physics simulations, CBSE Class 12 physics lab, Class 11 physics simulation, YDSE simulation, photoelectric effect simulation, LCR resonance simulation, projectile motion, JEE physics lab, NEET physics">
   <meta name="author" content="Prasanth Ganesan">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
@@ -15,14 +15,14 @@
   <meta name="theme-color" content="#090d16">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Prasanth Physics">
-  <meta property="og:title" content="Prasanth Physics — 22 Free Interactive Physics Simulations Lab (CBSE XI &amp; XII, NEET, JEE)">
-  <meta property="og:description" content="Master Class 11 &amp; 12 Physics visually with 22 real-time interactive simulations, live sliders, telemetry readings, formula guides, and 332 animated presentations.">
+  <meta property="og:title" content="Prasanth Physics — 24 Free Interactive Physics Simulations Lab (CBSE XI &amp; XII, NEET, JEE)">
+  <meta property="og:description" content="Master Class 11 &amp; 12 Physics visually with 24 real-time interactive simulations, live sliders, telemetry readings, formula guides, and 332 animated presentations.">
   <meta property="og:url" content="https://physicsprasanth.vercel.app/">
   <meta property="og:image" content="https://physicsprasanth.vercel.app/assets/og-simulations.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="670">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Prasanth Physics — 22 Interactive Physics Simulations Lab">
+  <meta name="twitter:title" content="Prasanth Physics — 24 Interactive Physics Simulations Lab">
   <meta name="twitter:description" content="Free virtual physics experiments for CBSE Classes 11 &amp; 12, NEET &amp; JEE with live parameter sliders.">
   <meta name="twitter:image" content="https://physicsprasanth.vercel.app/assets/og-simulations.jpg">
   <meta name="google-adsense-account" content="ca-pub-6928817668817115">
@@ -680,6 +680,22 @@
               <div class="text-[10px] text-slate-400 hidden lg:block">Impact parameter & nucleus · XII</div>
             </div>
           </button>
+
+          <button data-sim="pnformation" class="sim-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-medium transition text-left text-slate-300 hover:bg-slate-800/60 hover:text-white border border-transparent">
+            <i data-lucide="layers" class="w-4 h-4 shrink-0 text-rose-400"></i>
+            <div>
+              <div class="font-semibold leading-snug">P-N Junction Formation</div>
+              <div class="text-[10px] text-slate-400 hidden lg:block">Intrinsic → Doping → Barrier · XII</div>
+            </div>
+          </button>
+
+          <button data-sim="diode" class="sim-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-medium transition text-left text-slate-300 hover:bg-slate-800/60 hover:text-white border border-transparent">
+            <i data-lucide="cpu" class="w-4 h-4 shrink-0 text-cyan-400"></i>
+            <div>
+              <div class="font-semibold leading-snug">Diode Biasing &amp; Rectifiers</div>
+              <div class="text-[10px] text-slate-400 hidden lg:block">Forward, Reverse, HW &amp; FW · XII</div>
+            </div>
+          </button>
         </nav>
         <div id="simEmpty" class="hidden px-3 py-4 text-xs text-slate-400 leading-relaxed" role="status">No simulations found. Try another topic or search term.</div>
       </div>
@@ -720,7 +736,7 @@
         <a href="/labs" class="w-full text-left px-3 py-2 rounded-xl bg-slate-900/70 hover:bg-slate-800/80 text-xs text-slate-200 border border-slate-700/50 flex items-center gap-2.5 group transition">
           <i data-lucide="library" class="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform"></i>
           <div>
-            <div class="font-semibold text-white">22 Simulation Guides</div>
+            <div class="font-semibold text-white">24 Simulation Guides</div>
             <div class="text-[10px] text-slate-400">Theory, equations &amp; viva prep</div>
           </div>
         </a>
@@ -12003,6 +12019,1460 @@ const rutherfordSim = {
   }
 };
 
+    /* ==========================================================
+       23. SIMULATION 23: FORMATION OF P-N JUNCTION DIODE (STEP-BY-STEP · XII)
+       ========================================================== */
+    const pnformationSim = {
+      name: "P-N Junction Formation (Step-by-Step) · XII",
+      stage: 1,              // 1..6 step-by-step walkthrough
+      material: 'Si',        // 'Si' (0.70 V) | 'Ge' (0.30 V)
+      dopingLevel: 2,        // 1 (Low) | 2 (Medium) | 3 (High)
+      tempK: 300,            // Temperature (K)
+      autoPlay: false,
+      _autoTimer: 0,
+      _t: 0,
+      _particles: [],
+      _recombFlashes: [],
+      _stagePillRects: [],
+
+      STAGES: [
+        {
+          num: 1, short: 'Intrinsic Si', title: '1. Pure Intrinsic Semiconductor Crystal (Group 14)',
+          badge: 'nₑ = nₕ = nᵢ (Tetravalent Si)',
+          explain: 'Each Si atom shares 4 valence electrons in covalent bonds. Thermal energy breaks a few bonds, forming equal free electrons (e⁻) and holes (h⁺).',
+          eq: 'Pure Si:  nₑ = nₕ = nᵢ   (Eg = 1.1 eV)'
+        },
+        {
+          num: 2, short: 'P-Type Doping', title: '2. P-Type Doping (Trivalent Acceptor: B / Al / In)',
+          badge: 'Majority: Holes h⁺ (p ≈ Nₐ ≫ nₑ)',
+          explain: 'Adding Group-13 trivalent Boron leaves 1 covalent bond incomplete (hole h⁺). Accepting an electron turns each B atom into a fixed negative ion core (⊖).',
+          eq: 'Acceptor (Group 13):  h⁺ majority · Immobile ⊖ cores'
+        },
+        {
+          num: 3, short: 'N-Type Doping', title: '3. N-Type Doping (Pentavalent Donor: P / As / Sb)',
+          badge: 'Majority: Electrons e⁻ (n ≈ N_d ≫ nₕ)',
+          explain: 'Adding Group-15 pentavalent Phosphorus supplies a 5th loosely bound electron. Ionized donor atoms remain as fixed positive ion cores (⊕).',
+          eq: 'Donor (Group 15):  e⁻ majority · Immobile ⊕ cores'
+        },
+        {
+          num: 4, short: 'Join & Diffuse', title: '4. Joining P & N Regions → Diffusion Current Starts',
+          badge: 'Concentration Gradient drives I_diff',
+          explain: 'At atomic contact (Junction J), huge carrier gradients drive holes (P → N) and electrons (N → P) across J, recombining near the interface.',
+          eq: 'Diffusion:  h⁺ (P → N)  &  e⁻ (N → P) across J'
+        },
+        {
+          num: 5, short: 'Depletion Layer', title: '5. Space-Charge / Depletion Region Forms (Width W)',
+          badge: 'Uncovered Fixed Ions (⊖ | ⊕) · No Mobile Carriers',
+          explain: 'Recombination strips mobile carriers near J, uncovering fixed immobile negative acceptor ions (P-side) and positive donor ions (N-side).',
+          eq: 'Depletion Width W ∝ √(1/Nₐ + 1/N_d) ≈ 0.5 μm'
+        },
+        {
+          num: 6, short: 'Barrier & Eq.', title: '6. Barrier Field Eᵢ, Potential V_B & Dynamic Equilibrium',
+          badge: 'I_diff = I_drift  ⇒  I_net = 0 (Unbiased Diode)',
+          explain: 'Fixed ions build internal field Eᵢ (N → P) & barrier V_B (0.7 V Si / 0.3 V Ge). Eᵢ sweeps minority carriers (I_drift) until I_diff = I_drift!',
+          eq: 'Equilibrium:  Eᵢ (N → P) · V_B = 0.70 V (Si) / 0.30 V (Ge)'
+        }
+      ],
+
+      init() {
+        this.stage = Math.max(1, Math.min(6, this.stage || 1));
+        this.reset();
+      },
+
+      reset() {
+        this._autoTimer = 0;
+        this._recombFlashes = [];
+        this.seedParticles();
+      },
+
+      getBarrierV() {
+        const base = this.material === 'Si' ? 0.68 : 0.28;
+        const dopeShift = (this.dopingLevel - 1) * 0.03;
+        return +(base + dopeShift).toFixed(2);
+      },
+
+      getDepletionNorm() {
+        // Fractional half-width of crystal width
+        return this.dopingLevel === 1 ? 0.22 : (this.dopingLevel === 2 ? 0.16 : 0.11);
+      },
+
+      seedParticles() {
+        this._particles = [];
+        const rng = (i) => {
+          const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+          return x - Math.floor(x);
+        };
+        const thermalPairs = this.stage === 1 ? Math.round(3 + (this.tempK - 240) / 45) : 2;
+        const majCount = 12 + this.dopingLevel * 4;
+        for (let i = 0; i < majCount; i++) {
+          this._particles.push({
+            id: i,
+            xFrac: 0.08 + rng(i + 1) * 0.84,
+            yFrac: 0.14 + rng(i + 101) * 0.72,
+            vx: (rng(i + 201) - 0.5) * 0.14,
+            vy: (rng(i + 301) - 0.5) * 0.14,
+            type: i % 2 === 0 ? 'h' : 'e',
+            thermalIdx: i < thermalPairs * 2
+          });
+        }
+      },
+
+      setStage(s) {
+        this.stage = Math.max(1, Math.min(6, s));
+        this._autoTimer = 0;
+        if (this.stage === 4) {
+          this._recombFlashes = [
+            { xOff: -0.02, yFrac: 0.30, life: 1.0 },
+            { xOff: 0.02, yFrac: 0.55, life: 0.75 },
+            { xOff: 0.00, yFrac: 0.75, life: 0.9 }
+          ];
+        }
+        const stg = this.STAGES[this.stage - 1];
+        if (typeof controlsPanel !== 'undefined' && controlsPanel) {
+          controlsPanel.innerHTML = this.buildControls();
+          this.bindControls();
+        }
+        if (typeof showToast === 'function' && stg) {
+          showToast(`Stage ${this.stage}/6: ${stg.short}`, 'info');
+        }
+      },
+
+      update(dt) {
+        const clampedDt = Math.min(dt, 0.05);
+        this._t += clampedDt;
+        if (this.autoPlay) {
+          this._autoTimer += clampedDt;
+          if (this._autoTimer >= 3.8) {
+            this._autoTimer = 0;
+            this.setStage(this.stage < 6 ? this.stage + 1 : 1);
+          }
+        }
+        const thermBoost = 0.65 + (this.tempK - 250) / 220;
+        const wHalf = (this.stage >= 5 ? this.getDepletionNorm() : (this.stage === 4 ? 0.04 : 0));
+
+        for (const p of this._particles) {
+          p.xFrac += p.vx * clampedDt * thermBoost;
+          p.yFrac += p.vy * clampedDt * thermBoost;
+          if (p.yFrac < 0.12) { p.yFrac = 0.12; p.vy = Math.abs(p.vy); }
+          if (p.yFrac > 0.88) { p.yFrac = 0.88; p.vy = -Math.abs(p.vy); }
+
+          if (this.stage === 4) {
+            // Active diffusion drift across junction J (0.50)
+            if (p.type === 'h') {
+              p.xFrac += 0.08 * clampedDt;
+              if (p.xFrac > 0.68) p.xFrac = 0.08;
+            } else {
+              p.xFrac -= 0.08 * clampedDt;
+              if (p.xFrac < 0.32) p.xFrac = 0.92;
+            }
+          } else if (this.stage >= 5) {
+            // Keep majority carriers out of depletion zone [0.5 - wHalf, 0.5 + wHalf]
+            if (p.type === 'h') {
+              if (p.xFrac < 0.06) { p.xFrac = 0.06; p.vx = Math.abs(p.vx); }
+              if (p.xFrac > 0.5 - wHalf - 0.02) { p.xFrac = 0.5 - wHalf - 0.02; p.vx = -Math.abs(p.vx); }
+            } else {
+              if (p.xFrac > 0.94) { p.xFrac = 0.94; p.vx = -Math.abs(p.vx); }
+              if (p.xFrac < 0.5 + wHalf + 0.02) { p.xFrac = 0.5 + wHalf + 0.02; p.vx = Math.abs(p.vx); }
+            }
+          } else {
+            if (p.xFrac < 0.06) { p.xFrac = 0.06; p.vx = Math.abs(p.vx); }
+            if (p.xFrac > 0.94) { p.xFrac = 0.94; p.vx = -Math.abs(p.vx); }
+          }
+        }
+
+        if (this.stage === 4) {
+          for (const f of this._recombFlashes) {
+            f.life -= clampedDt * 0.9;
+            if (f.life <= 0) {
+              f.life = 1.0;
+              f.xOff = (Math.sin(this._t * 7 + f.yFrac * 19)) * 0.035;
+            }
+          }
+        }
+      },
+
+      drawArrow(x1, y1, x2, y2, col, label) {
+        const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+        if (len < 6) return;
+        const ux = dx / len, uy = dy / len;
+        ctx.save();
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - ux * 9 - uy * 4.5, y2 - uy * 9 + ux * 4.5);
+        ctx.lineTo(x2 - ux * 9 + uy * 4.5, y2 - uy * 9 - ux * 4.5);
+        ctx.closePath(); ctx.fill();
+        if (label) {
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(label, (x1 + x2) * 0.5, Math.min(y1, y2) - 7);
+        }
+        ctx.restore();
+      },
+
+      drawLatticeView(bx, by, bw, bh) {
+        const cols = bw < 420 ? 5 : 7, rows = 3;
+        const gx = bw / (cols + 0.6), gy = bh / (rows + 0.5);
+        const startX = bx + (bw - (cols - 1) * gx) * 0.5;
+        const startY = by + (bh - (rows - 1) * gy) * 0.5;
+        const jiggle = ((this.tempK - 240) / 180) * 1.4;
+
+        // Draw covalent bonds first
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 2;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x = startX + c * gx, y = startY + r * gy;
+            if (c < cols - 1) {
+              ctx.beginPath(); ctx.moveTo(x + 14, y - 3); ctx.lineTo(x + gx - 14, y - 3); ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(x + 14, y + 3); ctx.lineTo(x + gx - 14, y + 3); ctx.stroke();
+            }
+            if (r < rows - 1) {
+              ctx.beginPath(); ctx.moveTo(x - 3, y + 14); ctx.lineTo(x - 3, y + gy - 14); ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(x + 3, y + 14); ctx.lineTo(x + 3, y + gy - 14); ctx.stroke();
+            }
+          }
+        }
+
+        const isImpurity = (r, c) => {
+          if (this.stage === 1) return false;
+          if (this.dopingLevel === 1) return r === 1 && c === Math.floor(cols / 2);
+          if (this.dopingLevel === 2) return (r === 1 && c === 1) || (r === 1 && c === cols - 2);
+          return (r === 0 && c === 1) || (r === 1 && c === Math.floor(cols / 2)) || (r === 2 && c === cols - 2);
+        };
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x = startX + c * gx + Math.sin(this._t * 6 + r * 3 + c) * jiggle;
+            const y = startY + r * gy + Math.cos(this._t * 5 + c * 2 + r) * jiggle;
+            const imp = isImpurity(r, c);
+
+            ctx.beginPath();
+            ctx.arc(x, y, imp ? 16 : 13.5, 0, Math.PI * 2);
+            if (!imp) {
+              ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#64748b';
+            } else if (this.stage === 2) {
+              ctx.fillStyle = '#500724'; ctx.strokeStyle = '#f43f5e';
+            } else {
+              ctx.fillStyle = '#083344'; ctx.strokeStyle = '#22d3ee';
+            }
+            ctx.lineWidth = imp ? 2.2 : 1.5;
+            ctx.fill(); ctx.stroke();
+
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = !imp ? '#cbd5e1' : (this.stage === 2 ? '#fda4af' : '#67e8f9');
+            ctx.fillText(!imp ? (this.material === 'Si' ? 'Si⁴⁺' : 'Ge⁴⁺') : (this.stage === 2 ? 'B⊖' : 'P⊕'), x, y);
+
+            // Valence electron dots around bonds
+            const bondPts = [[x + gx * 0.44, y - 3], [x - gx * 0.44, y + 3], [x - 3, y + gy * 0.42], [x + 3, y - gy * 0.42]];
+            if (imp && this.stage === 2) {
+              // Missing bond -> glowing Hole h+ right beside B atom!
+              const hx = x + 22, hy = y - 16;
+              ctx.beginPath(); ctx.arc(hx, hy, 5.5, 0, Math.PI * 2);
+              ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2; ctx.setLineDash([2, 2]); ctx.stroke(); ctx.setLineDash([]);
+              ctx.font = 'bold 9px "JetBrains Mono", monospace'; ctx.fillStyle = '#fb7185';
+              ctx.fillText('h⁺', hx + 13, hy);
+            } else if (imp && this.stage === 3) {
+              // Extra 5th free electron detached near P donor!
+              const ex = x + 23 + Math.sin(this._t * 3 + c) * 6;
+              const ey = y - 17 + Math.cos(this._t * 3 + r) * 5;
+              ctx.beginPath(); ctx.arc(ex, ey, 4.5, 0, Math.PI * 2);
+              ctx.fillStyle = '#22d3ee'; ctx.fill();
+              ctx.font = 'bold 9px "JetBrains Mono", monospace'; ctx.fillStyle = '#67e8f9';
+              ctx.fillText('e⁻ (5th)', ex + 26, ey);
+            }
+            if (this.stage === 1 && r === 1 && c === Math.floor(cols / 2)) {
+              // Thermal broken bond pair in intrinsic Si
+              const sep = 14 + Math.sin(this._t * 2.2) * 5;
+              ctx.beginPath(); ctx.arc(x - sep, y - 22, 5, 0, Math.PI * 2);
+              ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2; ctx.stroke();
+              ctx.beginPath(); ctx.arc(x + sep, y - 22, 4.5, 0, Math.PI * 2);
+              ctx.fillStyle = '#22d3ee'; ctx.fill();
+              ctx.font = 'bold 9px "JetBrains Mono", monospace';
+              ctx.fillStyle = '#fb7185'; ctx.fillText('h⁺', x - sep - 12, y - 22);
+              ctx.fillStyle = '#22d3ee'; ctx.fillText('e⁻', x + sep + 12, y - 22);
+            }
+            void bondPts;
+          }
+        }
+
+        // Animated mobile carriers over lattice
+        const activeCount = this.stage === 1 ? 6 : 12;
+        for (let i = 0; i < Math.min(activeCount, this._particles.length); i++) {
+          const p = this._particles[i];
+          const px = bx + p.xFrac * bw, py = by + p.yFrac * bh;
+          const drawHole = this.stage === 2 || (this.stage === 1 && p.id % 2 === 0);
+          const drawElec = this.stage === 3 || (this.stage === 1 && p.id % 2 === 1);
+          if (drawHole) {
+            ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2);
+            ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2; ctx.stroke();
+          } else if (drawElec) {
+            ctx.beginPath(); ctx.arc(px, py, 4.2, 0, Math.PI * 2);
+            ctx.fillStyle = '#22d3ee'; ctx.fill();
+          }
+        }
+        ctx.restore();
+      },
+
+      drawJunctionView(bx, by, bw, bh) {
+        const jx = bx + bw * 0.5;
+        const depW = (this.stage >= 5 ? this.getDepletionNorm() : (this.stage === 4 ? 0.035 : 0)) * bw;
+
+        ctx.save();
+        // P-side background & N-side background
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.08)';
+        ctx.fillRect(bx, by, bw * 0.5, bh);
+        ctx.fillStyle = 'rgba(14, 165, 233, 0.08)';
+        ctx.fillRect(jx, by, bw * 0.5, bh);
+
+        // Depletion layer shaded slab (Stages 5 & 6)
+        if (this.stage >= 5) {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+          ctx.fillRect(jx - depW, by, depW * 2, bh);
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+          ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
+          ctx.strokeRect(jx - depW, by + 2, depW * 2, bh - 4);
+          ctx.setLineDash([]);
+        }
+
+        // Outer crystal border + Metallurgical Junction line J
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+        ctx.strokeRect(bx, by, bw, bh);
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(jx, by); ctx.lineTo(jx, by + bh); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Region headers
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fda4af'; ctx.fillText('P-Type (Holes h⁺)', bx + bw * 0.25, by + 16);
+        ctx.fillStyle = '#67e8f9'; ctx.fillText('N-Type (Electrons e⁻)', bx + bw * 0.75, by + 16);
+        ctx.fillStyle = '#f8fafc'; ctx.fillText('J', jx, by - 6);
+
+        // Fixed uncovered ion cores inside depletion region (Stages 5 & 6, or thin layer forming at 4)
+        const ionCols = this.stage === 4 ? 1 : (this.dopingLevel === 3 ? 3 : 2);
+        const ionRows = 4;
+        const innerSpan = Math.max(18, depW - 10);
+        for (let r = 0; r < ionRows; r++) {
+          const iy = by + 34 + r * ((bh - 52) / (ionRows - 1));
+          for (let c = 0; c < ionCols; c++) {
+            const frac = (c + 0.55) / (ionCols + 0.1);
+            const lx = jx - frac * innerSpan;
+            const rx = jx + frac * innerSpan;
+            // Fixed negative acceptor ion (-) on P-side
+            ctx.beginPath(); ctx.arc(lx, iy, 9.5, 0, Math.PI * 2);
+            ctx.fillStyle = this.stage >= 5 ? 'rgba(244, 63, 94, 0.26)' : 'rgba(244, 63, 94, 0.12)';
+            ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 1.6; ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffe4e6'; ctx.font = 'bold 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('−', lx, iy);
+            // Fixed positive donor ion (+) on N-side
+            ctx.beginPath(); ctx.arc(rx, iy, 9.5, 0, Math.PI * 2);
+            ctx.fillStyle = this.stage >= 5 ? 'rgba(34, 211, 238, 0.26)' : 'rgba(34, 211, 238, 0.12)';
+            ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 1.6; ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#cffafe'; ctx.fillText('+', rx, iy);
+          }
+        }
+        ctx.textBaseline = 'alphabetic';
+
+        // Mobile carriers outside depletion zone
+        for (const p of this._particles) {
+          const px = bx + p.xFrac * bw, py = by + p.yFrac * bh;
+          if (p.type === 'h') {
+            ctx.beginPath(); ctx.arc(px, py, 5.2, 0, Math.PI * 2);
+            ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2; ctx.stroke();
+          } else {
+            ctx.beginPath(); ctx.arc(px, py, 4.4, 0, Math.PI * 2);
+            ctx.fillStyle = '#22d3ee'; ctx.fill();
+          }
+        }
+
+        // Stage-specific vector overlays
+        if (this.stage === 4) {
+          this.drawArrow(jx - 68, by + bh * 0.34, jx + 28, by + bh * 0.34, '#fb7185', 'h⁺ Diffusion');
+          this.drawArrow(jx + 68, by + bh * 0.68, jx - 28, by + bh * 0.68, '#22d3ee', 'e⁻ Diffusion');
+          for (const f of this._recombFlashes) {
+            const fx = jx + f.xOff * bw, fy = by + f.yFrac * bh;
+            ctx.beginPath(); ctx.arc(fx, fy, (1 - f.life) * 14 + 3, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(250, 204, 21, ${Math.max(0, f.life)})`;
+            ctx.lineWidth = 2; ctx.stroke();
+          }
+        } else if (this.stage === 5) {
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#facc15'; ctx.textAlign = 'center';
+          ctx.fillText(`Depletion Region W (No Free Carriers)`, jx, by + bh - 8);
+        } else if (this.stage === 6) {
+          // Strong Internal Barrier Electric Field Ei pointing N -> P (right to left)
+          const arrowLen = Math.max(40, depW * 1.65);
+          this.drawArrow(jx + arrowLen * 0.45, by + bh * 0.42, jx - arrowLen * 0.45, by + bh * 0.42, '#facc15', 'Barrier Field Eᵢ (N→P)');
+          this.drawArrow(jx - 95, by + bh * 0.78, jx - 32, by + bh * 0.78, '#fb7185', 'I_diff');
+          this.drawArrow(jx + 32, by + bh * 0.78, jx + 95, by + bh * 0.78, '#34d399', 'I_drift (Eq.)');
+        }
+        ctx.restore();
+      },
+
+      drawBarrierProfile(gx, gy, gw, gh) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; ctx.lineWidth = 1.2;
+        ctx.fillRect(gx, gy, gw, gh); ctx.strokeRect(gx, gy, gw, gh);
+
+        const jx = gx + gw * 0.5;
+        const depPx = (this.stage >= 5 ? this.getDepletionNorm() : 0.04) * gw;
+        const baseL = gy + gh - 16, topR = gy + 24;
+        const vb = this.getBarrierV();
+
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'left';
+        ctx.fillText(`Barrier Potential V(x)  (${this.material}: V_B = ${vb.toFixed(2)} V)`, gx + 10, gy + 14);
+
+        // Zero potential baseline + VB dashed plateau
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)'; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(gx + 10, baseL); ctx.lineTo(gx + gw - 10, baseL); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(gx + 10, topR); ctx.lineTo(gx + gw - 10, topR); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // S-curve potential profile V(x) rising cleanly across [-depPx, +depPx]
+        const riseProgress = this.stage === 4 ? 0.30 : (this.stage === 5 ? 0.75 : 1.0);
+        const effTop = baseL - (baseL - topR) * riseProgress;
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 80; i++) {
+          const px = gx + 10 + (i / 80) * (gw - 20);
+          const u = (px - jx) / Math.max(12, depPx);
+          let frac;
+          if (u <= -1) frac = 0;
+          else if (u >= 1) frac = 1;
+          else frac = 0.5 + 0.5 * Math.sin((u * Math.PI) / 2);
+          const py = baseL - frac * (baseL - effTop);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Barrier height annotation
+        ctx.fillStyle = '#facc15'; ctx.textAlign = 'right';
+        ctx.fillText(`+V_B = ${(vb * riseProgress).toFixed(2)} V`, gx + gw - 12, effTop - 4);
+        ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'left';
+        ctx.fillText('0 V (P)', gx + 12, baseL - 5);
+        ctx.restore();
+      },
+
+      render() {
+        const w = canvas.width / dpr, h = canvas.height / dpr;
+        const stg = this.STAGES[this.stage - 1];
+
+        ctx.save();
+        // Top header bar
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(0, 0, w, 44);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+        ctx.beginPath(); ctx.moveTo(0, 44); ctx.lineTo(w, 44); ctx.stroke();
+
+        ctx.font = 'bold 12px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#22d3ee'; ctx.textAlign = 'left';
+        ctx.fillText(`STAGE ${this.stage}/6`, 14, 18);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(stg.short.toUpperCase(), 92, 18);
+        ctx.font = '11px "Inter", sans-serif';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(stg.title, 14, 36);
+
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#facc15'; ctx.textAlign = 'right';
+        if (w > 540) ctx.fillText(stg.badge, w - 14, 18);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(`${this.material} (${this.material === 'Si' ? '0.70V' : '0.30V'}) • Click stage to advance ▶`, w - 14, 36);
+
+        const padX = Math.max(18, w * 0.06);
+        const boxW = w - padX * 2;
+
+        if (this.stage <= 3) {
+          const latH = Math.max(140, h - 175);
+          this.drawLatticeView(padX, 58, boxW, latH);
+
+          // Explanation + equation callout box
+          const cardY = 58 + latH + 10;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)'; ctx.lineWidth = 1.2;
+          ctx.fillRect(padX, cardY, boxW, 56); ctx.strokeRect(padX, cardY, boxW, 56);
+          ctx.font = '11.5px "Inter", sans-serif'; ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'left';
+          ctx.fillText(stg.explain, padX + 12, cardY + 21, boxW - 24);
+          ctx.font = 'bold 11px "JetBrains Mono", monospace'; ctx.fillStyle = '#34d399';
+          ctx.fillText(stg.eq, padX + 12, cardY + 43, boxW - 24);
+        } else {
+          const jH = Math.max(125, h * 0.43);
+          this.drawJunctionView(padX, 62, boxW, jH);
+          const profY = 62 + jH + 10;
+          const profH = Math.max(76, h - profY - 58);
+          this.drawBarrierProfile(padX, profY, boxW, profH);
+        }
+
+        // Bottom interactive clickable 6-step bar
+        const barY = h - 42, barH = 30;
+        const pillGap = 6;
+        const pillW = (boxW - pillGap * 5) / 6;
+        this._stagePillRects = [];
+        for (let i = 0; i < 6; i++) {
+          const s = this.STAGES[i];
+          const px = padX + i * (pillW + pillGap);
+          const active = (i + 1) === this.stage;
+          const done = (i + 1) < this.stage;
+          this._stagePillRects.push({ stage: i + 1, x: px, y: barY, w: pillW, h: barH });
+          ctx.fillStyle = active ? '#0284c7' : (done ? 'rgba(16, 185, 129, 0.22)' : 'rgba(30, 41, 59, 0.85)');
+          ctx.strokeStyle = active ? '#38bdf8' : (done ? '#34d399' : '#475569');
+          ctx.lineWidth = active ? 2 : 1;
+          ctx.fillRect(px, barY, pillW, barH); ctx.strokeRect(px, barY, pillW, barH);
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = active ? '#ffffff' : (done ? '#6ee7b7' : '#94a3b8');
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          const lbl = w < 560 ? `${s.num}` : `${s.num}. ${s.short}`;
+          ctx.fillText(lbl, px + pillW * 0.5, barY + barH * 0.5, pillW - 6);
+        }
+        ctx.restore();
+      },
+
+      getMetrics() {
+        const stg = this.STAGES[this.stage - 1];
+        const vb = this.getBarrierV();
+        const dopeLbl = this.dopingLevel === 1 ? 'Low (1×)' : (this.dopingLevel === 2 ? 'Medium (2×)' : 'High (4×)');
+        const widthUm = this.stage < 5 ? '0.00 μm' : `${(0.85 / Math.sqrt(this.dopingLevel)).toFixed(2)} μm`;
+        return [
+          { label: "Active Stage", val: `${this.stage}/6 · ${stg.short}` },
+          { label: "Semiconductor", val: `${this.material} (${this.material === 'Si' ? 'Eg 1.1eV' : 'Eg 0.7eV'})` },
+          { label: "Barrier Voltage V_B", val: this.stage >= 5 ? `${vb.toFixed(2)} V` : '0.00 V (None)' },
+          { label: "Depletion Width W", val: widthUm },
+          { label: "Doping / Temp", val: `${dopeLbl} · ${this.tempK} K` },
+          { label: "Net Current", val: this.stage === 4 ? 'I_diff > 0 (Active)' : '0.00 mA (Eq.)' }
+        ];
+      },
+
+      presets: {
+        "Stage 1: Intrinsic Silicon Crystal": { stage: 1, material: 'Si', dopingLevel: 2, tempK: 300, autoPlay: false },
+        "Stage 2: P-Type Doping (Acceptor B)": { stage: 2, material: 'Si', dopingLevel: 2, tempK: 300, autoPlay: false },
+        "Stage 3: N-Type Doping (Donor P)": { stage: 3, material: 'Si', dopingLevel: 2, tempK: 300, autoPlay: false },
+        "Stage 4: Diffusion Across Junction": { stage: 4, material: 'Si', dopingLevel: 2, tempK: 300, autoPlay: false },
+        "Stage 5: Depletion Layer & Fixed Ions": { stage: 5, material: 'Si', dopingLevel: 2, tempK: 300, autoPlay: false },
+        "Stage 6: Barrier Field Eᵢ & Equilibrium": { stage: 6, material: 'Si', dopingLevel: 2, tempK: 300, autoPlay: false },
+        "Germanium P-N Diode (0.30 V Barrier)": { stage: 6, material: 'Ge', dopingLevel: 2, tempK: 300, autoPlay: false }
+      },
+
+      buildControls() {
+        return `
+          <div class="space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-slate-800/80">
+              <div class="flex flex-wrap items-center gap-1">
+                <button id="btnPnPrev" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold">◀ Prev</button>
+                ${this.STAGES.map(s => `
+                  <button data-pn-stage="${s.num}" class="pn-stage-btn px-2 py-1 rounded-lg font-semibold border transition ${this.stage === s.num ? 'bg-cyan-600 text-white border-cyan-500' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'}">${s.num}. ${s.short}</button>
+                `).join('')}
+                <button id="btnPnNext" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Next ▶</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button id="btnPnAuto" class="px-2.5 py-1 rounded-lg border font-medium ${this.autoPlay ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-800 text-slate-300 border-slate-700'}">${this.autoPlay ? '⏸ Auto Step: ON' : '▶ Auto Step'}</button>
+                <button id="btnPnMat" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-mono font-semibold">${this.material === 'Si' ? 'Si (0.70V)' : 'Ge (0.30V)'}</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Doping Concentration (Nₐ, N_d)</span><span id="valPnDope" class="font-mono text-cyan-400">${this.dopingLevel === 1 ? 'Low (1×)' : (this.dopingLevel === 2 ? 'Medium (2×)' : 'High (4×)')}</span></div>
+              <input type="range" id="ctrlPnDope" min="1" max="3" step="1" value="${this.dopingLevel}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Temperature (T)</span><span id="valPnTemp" class="font-mono text-amber-400">${this.tempK} K</span></div>
+              <input type="range" id="ctrlPnTemp" min="250" max="420" step="10" value="${this.tempK}" class="w-full"></div>
+            </div>
+          </div>`;
+      },
+
+      bindControls() {
+        const refresh = () => {
+          controlsPanel.innerHTML = this.buildControls();
+          this.bindControls();
+        };
+        document.querySelectorAll('.pn-stage-btn').forEach(btn => {
+          btn.addEventListener('click', () => this.setStage(parseInt(btn.dataset.pnStage, 10)));
+        });
+        document.getElementById('btnPnPrev')?.addEventListener('click', () => {
+          this.setStage(this.stage > 1 ? this.stage - 1 : 6);
+        });
+        document.getElementById('btnPnNext')?.addEventListener('click', () => {
+          this.setStage(this.stage < 6 ? this.stage + 1 : 1);
+        });
+        document.getElementById('btnPnAuto')?.addEventListener('click', () => {
+          this.autoPlay = !this.autoPlay; this._autoTimer = 0; refresh();
+        });
+        document.getElementById('btnPnMat')?.addEventListener('click', () => {
+          this.material = this.material === 'Si' ? 'Ge' : 'Si'; refresh();
+        });
+        document.getElementById('ctrlPnDope')?.addEventListener('input', (e) => {
+          this.dopingLevel = parseInt(e.target.value, 10);
+          document.getElementById('valPnDope').textContent = this.dopingLevel === 1 ? 'Low (1×)' : (this.dopingLevel === 2 ? 'Medium (2×)' : 'High (4×)');
+          this.seedParticles();
+        });
+        document.getElementById('ctrlPnTemp')?.addEventListener('input', (e) => {
+          this.tempK = parseInt(e.target.value, 10);
+          document.getElementById('valPnTemp').textContent = `${this.tempK} K`;
+        });
+      },
+
+      onMouseDown(x, y) {
+        if (this._stagePillRects && this._stagePillRects.length) {
+          for (const r of this._stagePillRects) {
+            if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
+              this.setStage(r.stage);
+              return;
+            }
+          }
+        }
+        this.setStage(this.stage < 6 ? this.stage + 1 : 1);
+      }
+    };
+
+    /* ==========================================================
+       24. SIMULATION 24: P-N JUNCTION BIASING & RECTIFIERS · XII
+       ========================================================== */
+    const diodeSim = {
+      name: "Diode Biasing & Rectifiers (HW / FW) · XII",
+      mode: 'forward',       // 'forward' | 'reverse' | 'halfwave' | 'fullwave'
+      rectType: 'centertap', // 'centertap' (NCERT Fig. 14.19) | 'bridge'
+      material: 'Si',        // 'Si' (Vk = 0.70V) | 'Ge' (Vk = 0.30V)
+      voltageF: 0.90,        // Forward bias source V (0..1.8 V)
+      voltageR: 4.0,         // Reverse bias source V (0..12 V)
+      vzVolt: 6.5,           // Zener/avalanche breakdown voltage (4..10 V)
+      seriesRes: 100,        // Series resistor R (50..300 ohm)
+      acPeakV: 10.0,         // AC Secondary Peak Vm (3..15 V)
+      acFreqHz: 1.5,         // Visual AC frequency (0.5..3.0 Hz representing 50 Hz scaled)
+      filterOn: false,       // Shunt capacitor filter C toggle
+      _t: 0,
+      _carriers: [],
+
+      init() { this.reset(); },
+      reset() {
+        this._carriers = [];
+        for (let i = 0; i < 16; i++) {
+          this._carriers.push({
+            u: (i + 0.5) / 16,
+            v: 0.16 + ((i * 37) % 68) / 100,
+            kind: i % 2 === 0 ? 'h' : 'e'
+          });
+        }
+      },
+
+      getVk() { return this.material === 'Si' ? 0.70 : 0.30; },
+
+      solveForward(vf) {
+        if (vf <= 0) return { vd: 0, iMa: 0 };
+        const isSi = this.material === 'Si';
+        const Is = isSi ? 1e-12 : 2e-6;
+        const nVt = isSi ? (0.70 / Math.log(0.001 / 1e-12)) : (0.30 / Math.log(0.001 / 2e-6));
+        const Rs = Math.max(20, this.seriesRes);
+        let lo = 0, hi = vf;
+        for (let k = 0; k < 22; k++) {
+          const mid = 0.5 * (lo + hi);
+          const id = Is * (Math.exp(Math.min(34, mid / nVt)) - 1);
+          const lhs = mid + id * Rs;
+          if (lhs > vf) hi = mid; else lo = mid;
+        }
+        const vd = 0.5 * (lo + hi);
+        const iMa = ((vf - vd) / Rs) * 1000;
+        return { vd, iMa };
+      },
+
+      solveReverse(vr) {
+        const iSatUa = this.material === 'Si' ? 0.25 : 8.0;
+        if (vr <= 0) return { iRevUa: 0, iBreakMa: 0, inBreakdown: false };
+        if (vr < this.vzVolt) {
+          const sat = iSatUa * (1 - Math.exp(-vr * 2.5));
+          return { iRevUa: sat, iBreakMa: 0, inBreakdown: false };
+        }
+        const excess = vr - this.vzVolt;
+        const iBreakMa = (excess / Math.max(20, this.seriesRes)) * 1000;
+        return { iRevUa: iSatUa, iBreakMa, inBreakdown: true };
+      },
+
+      rectOutAt(phase, isFull, dropV) {
+        const raw = this.acPeakV * Math.sin(phase);
+        if (isFull) {
+          const mag = Math.abs(raw);
+          return mag > dropV ? mag - dropV : 0;
+        }
+        return raw > dropV ? raw - dropV : 0;
+      },
+
+      update(dt) {
+        const cdt = Math.min(dt, 0.05);
+        this._t += cdt;
+
+        let driftSpeed = 0;
+        if (this.mode === 'forward') {
+          const { iMa } = this.solveForward(this.voltageF);
+          driftSpeed = Math.min(0.65, iMa * 0.06);
+        } else if (this.mode === 'reverse') {
+          const { inBreakdown, iBreakMa } = this.solveReverse(this.voltageR);
+          driftSpeed = inBreakdown ? -Math.min(0.55, 0.1 + iBreakMa * 0.02) : -0.02;
+        }
+
+        for (const c of this._carriers) {
+          if (this.mode === 'forward') {
+            if (c.kind === 'h') {
+              c.u += (0.04 + driftSpeed) * cdt;
+              if (c.u > 0.88) c.u = 0.08;
+            } else {
+              c.u -= (0.04 + driftSpeed) * cdt;
+              if (c.u < 0.12) c.u = 0.92;
+            }
+          } else if (this.mode === 'reverse') {
+            if (driftSpeed < -0.08) {
+              // Breakdown stream
+              c.u += (c.kind === 'e' ? 0.35 : -0.35) * cdt;
+              if (c.u > 0.92) c.u = 0.08;
+              if (c.u < 0.08) c.u = 0.92;
+            } else {
+              // Majority pushed back toward terminals
+              if (c.kind === 'h') c.u = 0.06 + (c.u % 0.20) + Math.sin(this._t * 3 + c.v * 9) * 0.015;
+              else c.u = 0.94 - (c.u % 0.20) - Math.sin(this._t * 3 + c.v * 9) * 0.015;
+            }
+          }
+        }
+      },
+
+      drawDiodeSym(x, y, size, dirX, active, blocked, label) {
+        // Triangle pointing along (dirX = +1 right or -1 left or 0 up/down -> support angle)
+        ctx.save();
+        ctx.translate(x, y);
+        if (dirX === -1) ctx.rotate(Math.PI);
+        else if (dirX === 'down') ctx.rotate(Math.PI / 2);
+        else if (dirX === 'up') ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = active ? '#22d3ee' : (blocked ? 'rgba(244, 63, 94, 0.28)' : '#334155');
+        ctx.strokeStyle = active ? '#67e8f9' : (blocked ? '#fb7185' : '#94a3b8');
+        ctx.lineWidth = active ? 2.4 : 1.6;
+        if (active) { ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 10; }
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.55, -size * 0.52);
+        ctx.lineTo(size * 0.48, 0);
+        ctx.lineTo(-size * 0.55, size * 0.52);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(size * 0.52, -size * 0.56);
+        ctx.lineTo(size * 0.52, size * 0.56);
+        ctx.stroke();
+        ctx.restore();
+        if (label) {
+          ctx.save();
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = active ? '#67e8f9' : '#94a3b8';
+          ctx.textAlign = 'center';
+          ctx.fillText(label, x, y - size * 0.72 - 3);
+          ctx.restore();
+        }
+      },
+
+      renderBiasView(w, h) {
+        const isFwd = this.mode === 'forward';
+        const Vk = this.getVk();
+        const split = w >= 700;
+        const leftX = 16, leftY = 48, leftW = split ? w * 0.50 - 20 : w - 32, leftH = split ? h - 72 : h * 0.44;
+        const rightX = split ? w * 0.51 : 16, rightY = split ? 48 : leftY + leftH + 10;
+        const rightW = split ? w * 0.47 - 12 : w - 32, rightH = split ? h - 72 : h - rightY - 22;
+
+        // 1. Junction & Battery Box (Left/Top)
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; ctx.lineWidth = 1.2;
+        ctx.fillRect(leftX, leftY, leftW, leftH); ctx.strokeRect(leftX, leftY, leftW, leftH);
+
+        const slabW = Math.min(leftW - 44, 340), slabH = Math.min(leftH * 0.46, 130);
+        const sx = leftX + (leftW - slabW) * 0.5, sy = leftY + 34;
+        const jx = sx + slabW * 0.5;
+
+        // Depletion width factor
+        const wFactor = isFwd
+          ? Math.max(0.035, 0.14 * Math.sqrt(Math.max(0.04, 1 - Math.min(0.95, this.voltageF / (Vk + 0.05)))))
+          : Math.min(0.38, 0.14 * Math.sqrt(1 + this.voltageR / Vk));
+        const depPx = slabW * wFactor;
+
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.09)'; ctx.fillRect(sx, sy, slabW * 0.5, slabH);
+        ctx.fillStyle = 'rgba(14, 165, 233, 0.09)'; ctx.fillRect(jx, sy, slabW * 0.5, slabH);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.78)'; ctx.fillRect(jx - depPx, sy, depPx * 2, slabH);
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.8; ctx.strokeRect(sx, sy, slabW, slabH);
+        ctx.strokeStyle = '#facc15'; ctx.setLineDash([4, 3]); ctx.strokeRect(jx - depPx, sy + 2, depPx * 2, slabH - 4); ctx.setLineDash([]);
+
+        // Uncovered ions inside depletion layer
+        const ionCols = isFwd ? 1 : Math.min(4, Math.max(1, Math.round(depPx / 26)));
+        for (let r = 0; r < 3; r++) {
+          const iy = sy + 22 + r * ((slabH - 44) / 2);
+          for (let c = 0; c < ionCols; c++) {
+            const frac = (c + 0.5) / ionCols;
+            const lx = jx - frac * (depPx - 6), rx = jx + frac * (depPx - 6);
+            ctx.beginPath(); ctx.arc(lx, iy, 7, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(244, 63, 94, 0.25)'; ctx.strokeStyle = '#fb7185'; ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffe4e6'; ctx.font = 'bold 9px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('−', lx, iy);
+            ctx.beginPath(); ctx.arc(rx, iy, 7, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(34, 211, 238, 0.25)'; ctx.strokeStyle = '#22d3ee'; ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#cffafe'; ctx.fillText('+', rx, iy);
+          }
+        }
+        ctx.textBaseline = 'alphabetic';
+
+        // Animated carriers
+        const fwdData = this.solveForward(this.voltageF);
+        const revData = this.solveReverse(this.voltageR);
+        for (const c of this._carriers) {
+          const cxp = sx + c.u * slabW, cyp = sy + c.v * slabH;
+          if (c.kind === 'h') {
+            ctx.beginPath(); ctx.arc(cxp, cyp, 4.5, 0, Math.PI * 2);
+            ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2; ctx.stroke();
+          } else {
+            ctx.beginPath(); ctx.arc(cxp, cyp, 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#22d3ee'; ctx.fill();
+          }
+        }
+
+        // Breakdown sparks
+        if (!isFwd && revData.inBreakdown) {
+          for (let i = 0; i < 4; i++) {
+            const ay = sy + 18 + ((i * 29 + this._t * 60) % (slabH - 36));
+            ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(jx - 16, ay); ctx.lineTo(jx, ay - 6); ctx.lineTo(jx + 16, ay); ctx.stroke();
+          }
+        }
+
+        ctx.font = 'bold 10px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#fda4af'; ctx.fillText('P', sx + 14, sy + 16);
+        ctx.fillStyle = '#67e8f9'; ctx.fillText('N', sx + slabW - 14, sy + 16);
+        ctx.fillStyle = '#facc15';
+        ctx.fillText(isFwd ? `Narrow W (E_ext opposes Eᵢ)` : `Wide W (E_ext reinforces Eᵢ)`, jx, sy - 9);
+
+        // Battery loop below slab
+        const loopY = sy + slabH + Math.min(46, (leftH - slabH - 64) * 0.55);
+        const batX = jx;
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy + slabH * 0.5); ctx.lineTo(sx - 14, sy + slabH * 0.5);
+        ctx.lineTo(sx - 14, loopY); ctx.lineTo(batX - 18, loopY);
+        ctx.moveTo(batX + 18, loopY); ctx.lineTo(sx + slabW + 14, loopY);
+        ctx.lineTo(sx + slabW + 14, sy + slabH * 0.5); ctx.lineTo(sx + slabW, sy + slabH * 0.5);
+        ctx.stroke();
+
+        // Battery symbol (+ / -)
+        const longLeft = isFwd;
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(batX - 8, loopY - (longLeft ? 13 : 6)); ctx.lineTo(batX - 8, loopY + (longLeft ? 13 : 6)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(batX + 8, loopY - (longLeft ? 6 : 13)); ctx.lineTo(batX + 8, loopY + (longLeft ? 6 : 13)); ctx.stroke();
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#fb7185'; ctx.fillText(isFwd ? '+' : '−', batX - 24, loopY - 8);
+        ctx.fillStyle = '#22d3ee'; ctx.fillText(isFwd ? '−' : '+', batX + 24, loopY - 8);
+        ctx.fillStyle = '#e2e8f0';
+        const appV = isFwd ? this.voltageF : this.voltageR;
+        const currTxt = isFwd ? `${fwdData.iMa.toFixed(2)} mA` : (revData.inBreakdown ? `-${revData.iBreakMa.toFixed(1)} mA (Zener ⚡)` : `-${revData.iRevUa.toFixed(2)} μA`);
+        ctx.fillText(`V = ${appV.toFixed(2)} V  |  R = ${this.seriesRes} Ω  |  I = ${currTxt}`, jx, loopY + 26);
+
+        // 2. Characteristic I-V Plot (Right/Bottom)
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; ctx.lineWidth = 1.2;
+        ctx.fillRect(rightX, rightY, rightW, rightH); ctx.strokeRect(rightX, rightY, rightW, rightH);
+
+        const ox = rightX + rightW * 0.45, oy = rightY + rightH * 0.62;
+        const pxPerVPos = (rightW * 0.46) / 1.8;
+        const pxPerVNeg = (rightW * 0.40) / 12.0;
+        const pxPerMa = (rightH * 0.50) / 14.0;
+
+        ctx.font = 'bold 10px "JetBrains Mono", monospace'; ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left';
+        ctx.fillText(`I–V Characteristic Curve (${this.material}, Vk = ${Vk.toFixed(2)} V)`, rightX + 10, rightY + 16);
+
+        // Axes
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(rightX + 12, oy); ctx.lineTo(rightX + rightW - 12, oy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ox, rightY + 24); ctx.lineTo(ox, rightY + rightH - 12); ctx.stroke();
+
+        // Forward curve (Q1)
+        ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 45; i++) {
+          const v = (i / 45) * 1.8;
+          const res = this.solveForward(v);
+          const gx = ox + v * pxPerVPos;
+          const gy = Math.max(rightY + 26, oy - res.iMa * pxPerMa);
+          if (i === 0) ctx.moveTo(gx, gy); else ctx.lineTo(gx, gy);
+        }
+        ctx.stroke();
+
+        // Reverse curve (Q3)
+        ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 50; i++) {
+          const vr = (i / 50) * 12.0;
+          const res = this.solveReverse(vr);
+          const gx = ox - vr * pxPerVNeg;
+          const drop = res.inBreakdown ? (3 + res.iBreakMa * 2.2) : (res.iRevUa * 0.25);
+          const gy = Math.min(rightY + rightH - 14, oy + drop);
+          if (i === 0) ctx.moveTo(gx, gy); else ctx.lineTo(gx, gy);
+        }
+        ctx.stroke();
+
+        // Markers & active operating point dot
+        ctx.font = '9px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#34d399'; ctx.textAlign = 'center';
+        ctx.fillText(`+Vk=${Vk.toFixed(1)}V`, ox + Vk * pxPerVPos, oy + 12);
+        ctx.fillStyle = '#fb7185';
+        ctx.fillText(`-Vz=-${this.vzVolt.toFixed(1)}V`, ox - this.vzVolt * pxPerVNeg, oy - 6);
+
+        let dotX, dotY;
+        if (isFwd) {
+          dotX = ox + this.voltageF * pxPerVPos;
+          dotY = Math.max(rightY + 26, oy - fwdData.iMa * pxPerMa);
+        } else {
+          dotX = ox - this.voltageR * pxPerVNeg;
+          const drop = revData.inBreakdown ? (3 + revData.iBreakMa * 2.2) : (revData.iRevUa * 0.25);
+          dotY = Math.min(rightY + rightH - 14, oy + drop);
+        }
+        ctx.beginPath(); ctx.arc(dotX, dotY, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#facc15'; ctx.shadowColor = '#facc15'; ctx.shadowBlur = 10; ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.restore();
+      },
+
+      drawCoil(x, yTop, yBot, turns, side) {
+        const step = (yBot - yTop) / turns;
+        ctx.beginPath();
+        for (let i = 0; i < turns; i++) {
+          const yc = yTop + (i + 0.5) * step;
+          ctx.arc(x, yc, step * 0.5, side === 'left' ? -Math.PI / 2 : Math.PI / 2, side === 'left' ? Math.PI / 2 : -Math.PI / 2, false);
+        }
+        ctx.stroke();
+      },
+
+      drawFlowDot(pts, phase01, col) {
+        if (!pts || pts.length < 2) return;
+        let total = 0;
+        const lens = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const d = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+          lens.push(d); total += d;
+        }
+        if (total <= 0) return;
+        for (let k = 0; k < 3; k++) {
+          let target = (((phase01 + k / 3) % 1 + 1) % 1) * total;
+          for (let i = 0; i < lens.length; i++) {
+            if (target <= lens[i] || i === lens.length - 1) {
+              const f = lens[i] > 0 ? target / lens[i] : 0;
+              const px = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f;
+              const py = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f;
+              ctx.save();
+              ctx.beginPath(); ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+              ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 7; ctx.fill();
+              ctx.restore();
+              break;
+            }
+            target -= lens[i];
+          }
+        }
+      },
+
+      renderRectifierView(w, h) {
+        const isFull = this.mode === 'fullwave';
+        const isBridge = isFull && this.rectType === 'bridge';
+        const dropV = isBridge ? 2 * this.getVk() : this.getVk();
+        const phaseNow = this._t * Math.PI * 2 * this.acFreqHz;
+        const phaseInTwo = ((phaseNow % (Math.PI * 4)) + Math.PI * 4) % (Math.PI * 4);
+        const vInNow = this.acPeakV * Math.sin(phaseNow);
+        const posHalf = vInNow >= 0;
+        const flow01 = ((this._t * this.acFreqHz * 1.4) % 1 + 1) % 1;
+
+        const padX = 16;
+        const cktY = 44, cktW = w - 32, cktH = Math.max(122, h * 0.40);
+        const waveGap = 8;
+        const waveAreaY = cktY + cktH + 8;
+        const waveTotalH = Math.max(130, h - waveAreaY - 14);
+        const wave1H = (waveTotalH - waveGap) * 0.49;
+        const wave2Y = waveAreaY + wave1H + waveGap;
+        const wave2H = waveTotalH - wave1H - waveGap;
+
+        // ======================================================
+        // 1. NCERT STEP-DOWN TRANSFORMER + RECTIFIER CIRCUIT
+        // ======================================================
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; ctx.lineWidth = 1.2;
+        ctx.fillRect(padX, cktY, cktW, cktH); ctx.strokeRect(padX, cktY, cktW, cktH);
+
+        const cy = cktY + cktH * 0.54;
+        const topY = cy - Math.min(36, cktH * 0.28);
+        const botY = cy + Math.min(36, cktH * 0.28);
+
+        const acX = padX + Math.min(48, cktW * 0.08);
+        const priX = acX + Math.min(46, cktW * 0.08);
+        const coreX = priX + 16;
+        const secX = coreX + 16;
+        const diodeX = secX + Math.min(130, cktW * 0.24);
+        const nodeX = diodeX + Math.min(95, cktW * 0.17);
+        const loadX = padX + cktW - Math.min(72, cktW * 0.13);
+
+        // AC Mains Source (~) + Primary Coil + Double Iron Core || + Secondary Coil
+        ctx.beginPath(); ctx.arc(acX, cy, 15, 0, Math.PI * 2);
+        ctx.strokeStyle = posHalf ? '#22d3ee' : '#fb7185'; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.font = 'bold 12px "JetBrains Mono", monospace';
+        ctx.fillStyle = posHalf ? '#22d3ee' : '#fb7185'; ctx.textAlign = 'center';
+        ctx.fillText('~', acX, cy + 4);
+        ctx.font = '9px "JetBrains Mono", monospace'; ctx.fillStyle = '#94a3b8';
+        ctx.fillText('AC Mains', acX, cy + 27);
+
+        // Primary leads & coil
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(acX, cy - 15); ctx.lineTo(acX, topY + 6); ctx.lineTo(priX, topY + 6);
+        ctx.moveTo(acX, cy + 15); ctx.lineTo(acX, botY - 6); ctx.lineTo(priX, botY - 6);
+        ctx.stroke();
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        this.drawCoil(priX, topY + 6, botY - 6, 5, 'left');
+
+        // Iron Core ||
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(coreX - 2, topY + 2); ctx.lineTo(coreX - 2, botY - 2);
+        ctx.moveTo(coreX + 3, topY + 2); ctx.lineTo(coreX + 3, botY - 2);
+        ctx.stroke();
+
+        // Secondary coil
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        this.drawCoil(secX, topY, botY, 6, 'right');
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = posHalf ? '#34d399' : '#f43f5e';
+        ctx.fillText(posHalf ? 'A (+)' : 'A (−)', secX + 16, topY - 8);
+        ctx.fillStyle = posHalf ? '#f43f5e' : '#34d399';
+        ctx.fillText(posHalf ? 'B (−)' : 'B (+)', secX + 16, botY + 14);
+
+        if (!isFull) {
+          // NCERT Fig. 14.18(a): Half-Wave Rectifier: A -> Diode D -> X -> R_L -> Y -> B
+          const cond = posHalf && vInNow > dropV;
+          ctx.strokeStyle = cond ? 'rgba(34, 211, 238, 0.7)' : '#64748b';
+          ctx.lineWidth = cond ? 2.4 : 1.8;
+          ctx.beginPath();
+          ctx.moveTo(secX, topY); ctx.lineTo(loadX, topY); // top rail through D
+          ctx.moveTo(loadX, botY); ctx.lineTo(secX, botY); // return B
+          ctx.stroke();
+          this.drawDiodeSym(diodeX, topY, 17, 1, cond, !posHalf, 'D');
+          if (cond) this.drawFlowDot([[secX, topY], [loadX, topY], [loadX, botY], [secX, botY]], flow01, '#22d3ee');
+
+          // Load Resistor R_L between X (topY) and Y (botY)
+          ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+          ctx.fillRect(loadX - 9, cy - 20, 18, 40); ctx.strokeRect(loadX - 9, cy - 20, 18, 40);
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(loadX, topY); ctx.lineTo(loadX, cy - 20); ctx.moveTo(loadX, cy + 20); ctx.lineTo(loadX, botY); ctx.stroke();
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#fbbf24'; ctx.fillText('R_L', loadX + 20, cy + 4);
+          ctx.fillStyle = '#34d399'; ctx.fillText('X (+)', loadX, topY - 8);
+          ctx.fillStyle = '#94a3b8'; ctx.fillText('Y (−)', loadX, botY + 13);
+
+          if (this.filterOn) {
+            const capX = loadX - 36;
+            ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(capX, topY); ctx.lineTo(capX, cy - 5);
+            ctx.moveTo(capX - 9, cy - 5); ctx.lineTo(capX + 9, cy - 5);
+            ctx.moveTo(capX - 9, cy + 5); ctx.lineTo(capX + 9, cy + 5);
+            ctx.moveTo(capX, cy + 5); ctx.lineTo(capX, botY);
+            ctx.stroke();
+            ctx.font = '9px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#34d399'; ctx.fillText('C', capX - 14, cy + 3);
+          }
+        } else if (!isBridge) {
+          // NCERT Fig. 14.19(a): Full-Wave Center-Tapped Transformer Rectifier (D1, D2, Center-Tap T -> Y -> RL -> X)
+          const cond1 = posHalf && Math.abs(vInNow) > dropV;
+          const cond2 = !posHalf && Math.abs(vInNow) > dropV;
+
+          // Center Tap node T -> Y bottom bus -> RL bottom
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#cbd5e1'; ctx.fillText('T (0V)', secX + 24, cy - 6);
+
+          // Top branch A -> D1 -> X, Bottom branch B -> D2 -> X
+          ctx.strokeStyle = cond1 ? 'rgba(34, 211, 238, 0.8)' : '#64748b'; ctx.lineWidth = cond1 ? 2.4 : 1.7;
+          ctx.beginPath(); ctx.moveTo(secX, topY); ctx.lineTo(nodeX, topY); ctx.lineTo(nodeX, cy); ctx.stroke();
+
+          ctx.strokeStyle = cond2 ? 'rgba(251, 191, 36, 0.85)' : '#64748b'; ctx.lineWidth = cond2 ? 2.4 : 1.7;
+          ctx.beginPath(); ctx.moveTo(secX, botY); ctx.lineTo(nodeX, botY); ctx.lineTo(nodeX, cy); ctx.stroke();
+
+          // Common cathode X -> Top of RL, and Center Tap T -> Bottom of RL (Y)
+          const rlTop = cy - 6, rlBot = botY;
+          ctx.strokeStyle = (cond1 || cond2) ? '#34d399' : '#64748b'; ctx.lineWidth = (cond1 || cond2) ? 2.4 : 1.7;
+          ctx.beginPath();
+          ctx.moveTo(nodeX, cy - 6); ctx.lineTo(loadX, rlTop); ctx.lineTo(loadX, rlBot);
+          ctx.moveTo(secX, cy); ctx.lineTo(nodeX - 24, cy); ctx.moveTo(nodeX - 24, cy); ctx.lineTo(nodeX - 24, rlBot + 10);
+          ctx.lineTo(loadX, rlBot + 10); ctx.lineTo(loadX, rlBot);
+          ctx.stroke();
+
+          this.drawDiodeSym(diodeX, topY, 16, 1, cond1, !posHalf, 'D₁');
+          this.drawDiodeSym(diodeX, botY, 16, 1, cond2, posHalf, 'D₂');
+
+          if (cond1) this.drawFlowDot([[secX, topY], [nodeX, topY], [nodeX, rlTop], [loadX, rlTop], [loadX, rlBot + 10], [nodeX - 24, rlBot + 10], [nodeX - 24, cy], [secX, cy]], flow01, '#22d3ee');
+          if (cond2) this.drawFlowDot([[secX, botY], [nodeX, botY], [nodeX, rlTop], [loadX, rlTop], [loadX, rlBot + 10], [nodeX - 24, rlBot + 10], [nodeX - 24, cy], [secX, cy]], flow01, '#fbbf24');
+
+          ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+          const rlMid = (rlTop + rlBot) * 0.5;
+          ctx.fillRect(loadX - 9, rlMid - 14, 18, 28); ctx.strokeRect(loadX - 9, rlMid - 14, 18, 28);
+          ctx.fillStyle = '#fbbf24'; ctx.fillText('R_L', loadX + 20, rlMid + 4);
+          ctx.fillStyle = '#34d399'; ctx.fillText('X (+)', loadX, rlTop - 8);
+          ctx.fillStyle = '#94a3b8'; ctx.fillText('Y (−)', loadX + 20, rlBot + 12);
+
+          if (this.filterOn) {
+            const capX = loadX - 34;
+            ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(capX, rlTop); ctx.lineTo(capX, rlMid - 4);
+            ctx.moveTo(capX - 8, rlMid - 4); ctx.lineTo(capX + 8, rlMid - 4);
+            ctx.moveTo(capX - 8, rlMid + 4); ctx.lineTo(capX + 8, rlMid + 4);
+            ctx.moveTo(capX, rlMid + 4); ctx.lineTo(capX, rlBot + 10);
+            ctx.stroke();
+            ctx.fillStyle = '#34d399'; ctx.fillText('C', capX - 12, rlMid + 3);
+          }
+        } else {
+          // Optional 4-Diode Bridge Rectifier
+          const bx = diodeX + 25, rDia = Math.min(34, cktH * 0.27);
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.7;
+          ctx.beginPath();
+          ctx.moveTo(secX, topY); ctx.lineTo(bx - rDia, cy);
+          ctx.moveTo(secX, botY); ctx.lineTo(bx + rDia, cy);
+          ctx.moveTo(bx, cy - rDia); ctx.lineTo(loadX, cy - rDia);
+          ctx.moveTo(bx, cy + rDia); ctx.lineTo(loadX, cy + rDia);
+          ctx.moveTo(bx - rDia, cy); ctx.lineTo(bx, cy - rDia);
+          ctx.moveTo(bx, cy - rDia); ctx.lineTo(bx + rDia, cy);
+          ctx.moveTo(bx - rDia, cy); ctx.lineTo(bx, cy + rDia);
+          ctx.moveTo(bx, cy + rDia); ctx.lineTo(bx + rDia, cy);
+          ctx.stroke();
+          const condPos = posHalf && Math.abs(vInNow) > dropV;
+          const condNeg = !posHalf && Math.abs(vInNow) > dropV;
+          this.drawDiodeSym(bx - rDia * 0.5, cy - rDia * 0.5, 13, 1, condPos, condNeg, 'D₁');
+          this.drawDiodeSym(bx + rDia * 0.5, cy - rDia * 0.5, 13, -1, condNeg, condPos, 'D₂');
+          this.drawDiodeSym(bx + rDia * 0.5, cy + rDia * 0.5, 13, 1, condPos, condNeg, 'D₃');
+          this.drawDiodeSym(bx - rDia * 0.5, cy + rDia * 0.5, 13, -1, condNeg, condPos, 'D₄');
+
+          ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+          ctx.fillRect(loadX - 9, cy - 18, 18, 36); ctx.strokeRect(loadX - 9, cy - 18, 18, 36);
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.7;
+          ctx.beginPath(); ctx.moveTo(loadX, cy - rDia); ctx.lineTo(loadX, cy - 18); ctx.moveTo(loadX, cy + 18); ctx.lineTo(loadX, cy + rDia); ctx.stroke();
+          ctx.fillStyle = '#fbbf24'; ctx.fillText('R_L', loadX + 20, cy + 4);
+          if (this.filterOn) {
+            const capX = loadX - 34;
+            ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(capX, cy - rDia); ctx.lineTo(capX, cy - 4);
+            ctx.moveTo(capX - 8, cy - 4); ctx.lineTo(capX + 8, cy - 4);
+            ctx.moveTo(capX - 8, cy + 4); ctx.lineTo(capX + 8, cy + 4);
+            ctx.moveTo(capX, cy + 4); ctx.lineTo(capX, cy + rDia);
+            ctx.stroke();
+          }
+        }
+
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left';
+        const modeTitle = !isFull
+          ? 'NCERT Fig. 14.18(a) · Half-Wave Rectifier'
+          : (isBridge ? 'Full-Wave Bridge Rectifier (4 Diodes)' : 'NCERT Fig. 14.19(a) · Full-Wave Center-Tap Rectifier');
+        ctx.fillText(modeTitle, padX + 10, cktY + 15);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = posHalf ? '#34d399' : '#f43f5e';
+        const activeState = !isFull
+          ? (posHalf ? 'D Forward Biased (ON)' : 'D Reverse Biased (OFF)')
+          : (isBridge ? (posHalf ? 'D₁, D₃ ON' : 'D₂, D₄ ON') : (posHalf ? 'D₁ ON, D₂ OFF' : 'D₂ ON, D₁ OFF'));
+        ctx.fillText(activeState, padX + cktW - 10, cktY + 15);
+
+        // ======================================================
+        // 2. STACKED VERTICALLY-ALIGNED NCERT WAVEFORMS (0 .. 2T)
+        // ======================================================
+        const gx = padX + 38, gw = cktW - 52;
+        const N = 200;
+        const maxPhase = Math.PI * 4; // 2 full cycles: 0, T/2, T, 3T/2, 2T
+
+        // --- Panel A: Input AC Waveform V_in(t) ---
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; ctx.lineWidth = 1.2;
+        ctx.fillRect(padX, waveAreaY, cktW, wave1H); ctx.strokeRect(padX, waveAreaY, cktW, wave1H);
+
+        const mid1 = waveAreaY + wave1H * 0.56;
+        const amp1 = wave1H * 0.34;
+        const scaleY1 = amp1 / Math.max(1, this.acPeakV);
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(gx, mid1); ctx.lineTo(gx + gw, mid1); ctx.stroke();
+
+        // Plot V_A input AC
+        ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const ph = (i / N) * maxPhase;
+          const vx = gx + (i / N) * gw;
+          const vy = mid1 - this.acPeakV * Math.sin(ph) * scaleY1;
+          if (i === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+        }
+        ctx.stroke();
+
+        // In NCERT Center-Tap mode, also plot dashed inverted V_B (-V_A)
+        if (isFull && !isBridge) {
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          for (let i = 0; i <= N; i++) {
+            const ph = (i / N) * maxPhase;
+            const vx = gx + (i / N) * gw;
+            const vy = mid1 + this.acPeakV * Math.sin(ph) * scaleY1;
+            if (i === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+          }
+          ctx.stroke(); ctx.setLineDash([]);
+        }
+
+        // --- Panel B: Output Rectified Waveform V_out across R_L ---
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; ctx.lineWidth = 1.2;
+        ctx.fillRect(padX, wave2Y, cktW, wave2H); ctx.strokeRect(padX, wave2Y, cktW, wave2H);
+
+        const base2 = wave2Y + wave2H * 0.78;
+        const amp2 = wave2H * 0.56;
+        const scaleY2 = amp2 / Math.max(1, this.acPeakV);
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(gx, base2); ctx.lineTo(gx + gw, base2); ctx.stroke();
+
+        // Warmup periodic capacitor envelope
+        let vCap = 0;
+        const dtStep = (2 / N) / Math.max(0.2, this.acFreqHz);
+        const decay = Math.exp(-dtStep / (this.filterOn ? 0.55 : 0.001));
+        for (let k = -N; k <= 0; k++) {
+          const ph = ((k + N) / N) * maxPhase;
+          const r = this.rectOutAt(ph, isFull, dropV);
+          vCap = this.filterOn ? Math.max(r, vCap * decay) : r;
+        }
+
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        let sumOut = 0;
+        for (let i = 0; i <= N; i++) {
+          const ph = (i / N) * maxPhase;
+          const r = this.rectOutAt(ph, isFull, dropV);
+          vCap = this.filterOn ? Math.max(r, vCap * decay) : r;
+          sumOut += vCap;
+          const vx = gx + (i / N) * gw;
+          const vy = base2 - vCap * scaleY2;
+          if (i === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+        }
+        ctx.stroke();
+
+        const vAvg = sumOut / (N + 1);
+        const avgY = base2 - vAvg * scaleY2;
+        ctx.strokeStyle = '#34d399'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(gx, avgY); ctx.lineTo(gx + gw, avgY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Shared Vertical Dashed Guides at 0, T/2, T, 3T/2, 2T + Half-cycle Conducting Diode Labels
+        const tMarks = ['0', 'T/2', 'T', '3T/2', '2T'];
+        ctx.font = 'bold 9.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+        for (let m = 0; m < 5; m++) {
+          const mx = gx + (m / 4) * gw;
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)'; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(mx, waveAreaY + 16); ctx.lineTo(mx, wave2Y + wave2H - 12); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText(tMarks[m], mx, wave2Y + wave2H - 4);
+        }
+
+        // Lobe conduction labels (NCERT Fig 14.18(b) & 14.19(b))
+        for (let hIdx = 0; hIdx < 4; hIdx++) {
+          const lx = gx + ((hIdx + 0.5) / 4) * gw;
+          const even = hIdx % 2 === 0;
+          ctx.fillStyle = even ? '#22d3ee' : (isFull ? '#fbbf24' : '#64748b');
+          const lbl = !isFull ? (even ? 'D ON' : 'OFF') : (isBridge ? (even ? 'D₁D₃' : 'D₂D₄') : (even ? 'D₁' : 'D₂'));
+          ctx.fillText(lbl, lx, base2 + 12);
+        }
+
+        // Live Synchronized Time Cursor across BOTH NCERT graphs!
+        const curX = gx + (phaseInTwo / maxPhase) * gw;
+        ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(curX, waveAreaY + 14); ctx.lineTo(curX, wave2Y + wave2H - 14); ctx.stroke();
+        ctx.beginPath(); ctx.arc(curX, mid1 - vInNow * scaleY1, 4.2, 0, Math.PI * 2); ctx.fillStyle = '#22d3ee'; ctx.fill();
+        const curOut = this.filterOn ? Math.max(this.rectOutAt(phaseNow, isFull, dropV), vAvg) : this.rectOutAt(phaseNow, isFull, dropV);
+        ctx.beginPath(); ctx.arc(curX, base2 - curOut * scaleY2, 4.2, 0, Math.PI * 2); ctx.fillStyle = '#fbbf24'; ctx.fill();
+
+        // Waveform titles & legends
+        ctx.textAlign = 'left'; ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#22d3ee';
+        ctx.fillText(isFull && !isBridge ? 'Input AC: V_A (solid) & V_B (dashed)' : 'Input AC Voltage V_in at A', padX + 8, waveAreaY + 14);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('Output V_out across R_L (X–Y)', padX + 8, wave2Y + 14);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#34d399';
+        ctx.fillText(`V_dc ≈ ${vAvg.toFixed(2)} V`, padX + cktW - 8, wave2Y + 14);
+        ctx.restore();
+      },
+
+      render() {
+        const w = canvas.width / dpr, h = canvas.height / dpr;
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(0, 0, w, 38);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+        ctx.beginPath(); ctx.moveTo(0, 38); ctx.lineTo(w, 38); ctx.stroke();
+
+        const titles = {
+          forward: 'FORWARD BIAS (P→+, N→−)',
+          reverse: 'REVERSE BIAS & ZENER BREAKDOWN (P→−, N→+)',
+          halfwave: 'HALF-WAVE RECTIFIER (AC → Pulsating DC)',
+          fullwave: 'FULL-WAVE RECTIFIER (2f Ripple)'
+        };
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left';
+        ctx.fillText(`${titles[this.mode]}  ·  ${this.material} (Vk = ${this.getVk().toFixed(2)} V)`, 14, 23);
+        ctx.restore();
+
+        if (this.mode === 'forward' || this.mode === 'reverse') {
+          this.renderBiasView(w, h);
+        } else {
+          this.renderRectifierView(w, h);
+        }
+      },
+
+      getMetrics() {
+        const Vk = this.getVk();
+        if (this.mode === 'forward') {
+          const { vd, iMa } = this.solveForward(this.voltageF);
+          return [
+            { label: "Diode Mode", val: `Forward Bias (${this.material})` },
+            { label: "Source / Knee Vk", val: `${this.voltageF.toFixed(2)} V / ${Vk.toFixed(2)} V` },
+            { label: "Junction Drop Vd", val: `${vd.toFixed(2)} V` },
+            { label: "Forward Current I", val: `${iMa.toFixed(2)} mA` },
+            { label: "Depletion Layer", val: this.voltageF >= Vk ? 'Very Narrow (Conducting)' : 'Narrowing' },
+            { label: "Dynamic Res. r_d", val: iMa > 0.2 ? `${(35 / iMa).toFixed(1)} Ω` : 'High (>1 kΩ)' }
+          ];
+        }
+        if (this.mode === 'reverse') {
+          const { iRevUa, iBreakMa, inBreakdown } = this.solveReverse(this.voltageR);
+          return [
+            { label: "Diode Mode", val: inBreakdown ? 'Zener Breakdown ⚡' : `Reverse Bias (${this.material})` },
+            { label: "Reverse / Vz", val: `${this.voltageR.toFixed(1)} V / ${this.vzVolt.toFixed(1)} V` },
+            { label: "Reverse Current", val: inBreakdown ? `-${iBreakMa.toFixed(2)} mA` : `-${iRevUa.toFixed(2)} μA` },
+            { label: "Depletion Layer", val: `Widened (${(100 * Math.sqrt(1 + this.voltageR / Vk)).toFixed(0)}%)` },
+            { label: "Barrier Height", val: `${(Vk + this.voltageR).toFixed(2)} V` },
+            { label: "Net Resistance", val: inBreakdown ? 'Low (Breakdown)' : 'Very High (MΩ)' }
+          ];
+        }
+        const isFull = this.mode === 'fullwave';
+        const isBridge = isFull && this.rectType === 'bridge';
+        const dropV = isBridge ? 2 * Vk : Vk;
+        const vPeakOut = Math.max(0, this.acPeakV - dropV);
+        const vDcIdeal = isFull ? (2 * vPeakOut) / Math.PI : vPeakOut / Math.PI;
+        const vDcShown = this.filterOn ? Math.max(vDcIdeal, vPeakOut * 0.88) : vDcIdeal;
+        return [
+          { label: "Rectifier Type", val: isFull ? (isBridge ? 'Full-Wave Bridge' : 'Full-Wave Center-Tap') : 'Half-Wave (1 Diode)' },
+          { label: "Peak AC / Out", val: `${this.acPeakV.toFixed(1)} V / ${vPeakOut.toFixed(1)} V` },
+          { label: "Avg DC Output", val: `${vDcShown.toFixed(2)} V` },
+          { label: "Ripple Freq.", val: isFull ? '2f_in (100 Hz)' : '1f_in (50 Hz)' },
+          { label: "Capacitor Filter", val: this.filterOn ? 'ON (Smoothed DC)' : 'OFF (Pulsating)' },
+          { label: "Efficiency η_max", val: isFull ? '81.2%' : '40.6%' }
+        ];
+      },
+
+      presets: {
+        "Forward Bias (Silicon Vk = 0.7 V)": { mode: 'forward', material: 'Si', voltageF: 0.90, seriesRes: 100 },
+        "Forward Bias (Below Knee 0.4 V)": { mode: 'forward', material: 'Si', voltageF: 0.40, seriesRes: 100 },
+        "Reverse Bias (Blocking, Wide W)": { mode: 'reverse', material: 'Si', voltageR: 4.0, vzVolt: 6.5, seriesRes: 100 },
+        "Zener Breakdown (Vr > Vz)": { mode: 'reverse', material: 'Si', voltageR: 9.0, vzVolt: 6.5, seriesRes: 100 },
+        "Half-Wave Rectifier (NCERT Fig. 14.18)": { mode: 'halfwave', material: 'Si', acPeakV: 10, acFreqHz: 1.5, filterOn: false },
+        "Half-Wave + Capacitor Filter (C)": { mode: 'halfwave', material: 'Si', acPeakV: 10, acFreqHz: 1.5, filterOn: true },
+        "Full-Wave Center-Tap (NCERT Fig. 14.19)": { mode: 'fullwave', rectType: 'centertap', material: 'Si', acPeakV: 10, acFreqHz: 1.5, filterOn: false },
+        "Full-Wave Center-Tap + Filter (C)": { mode: 'fullwave', rectType: 'centertap', material: 'Si', acPeakV: 10, acFreqHz: 1.5, filterOn: true },
+        "Full-Wave Bridge (4 Diodes)": { mode: 'fullwave', rectType: 'bridge', material: 'Si', acPeakV: 10, acFreqHz: 1.5, filterOn: false }
+      },
+
+      buildControls() {
+        const modes = [
+          ['forward', 'Forward Bias'],
+          ['reverse', 'Reverse Bias'],
+          ['halfwave', 'Half-Wave Rectifier'],
+          ['fullwave', 'Full-Wave Rectifier']
+        ];
+        const isBias = this.mode === 'forward' || this.mode === 'reverse';
+        return `
+          <div class="space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-slate-800/80">
+              <div class="flex flex-wrap items-center gap-1">
+                ${modes.map(([id, lbl]) => `
+                  <button data-diode-mode="${id}" class="diode-mode-btn px-2.5 py-1 rounded-lg font-semibold border transition ${this.mode === id ? 'bg-cyan-600 text-white border-cyan-500' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'}">${lbl}</button>
+                `).join('')}
+              </div>
+              <div class="flex flex-wrap items-center gap-1">
+                <button id="btnDiodeMat" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-mono font-semibold">${this.material === 'Si' ? 'Si (0.70V)' : 'Ge (0.30V)'}</button>
+                ${this.mode === 'fullwave' ? `<button id="btnDiodeRectType" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-medium">${this.rectType === 'centertap' ? 'Center-Tap (NCERT 2D)' : 'Bridge (4 Diodes)'}</button>` : ''}
+                ${!isBias ? `<button id="btnDiodeFilter" class="px-2 py-1 rounded-lg border font-medium ${this.filterOn ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-slate-800 text-slate-300 border-slate-700'}">Filter C: ${this.filterOn ? 'ON' : 'OFF'}</button>` : ''}
+              </div>
+            </div>
+            ${isBias ? `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${this.mode === 'forward' ? `
+                <div><div class="flex justify-between mb-1 text-slate-300"><span>Forward Voltage (V_F)</span><span id="valDiodeV" class="font-mono text-cyan-400">${this.voltageF.toFixed(2)} V</span></div>
+                <input type="range" id="ctrlDiodeV" min="0" max="1.6" step="0.02" value="${this.voltageF}" class="w-full"></div>
+              ` : `
+                <div><div class="flex justify-between mb-1 text-slate-300"><span>Reverse Voltage (V_R)</span><span id="valDiodeV" class="font-mono text-rose-400">${this.voltageR.toFixed(1)} V</span></div>
+                <input type="range" id="ctrlDiodeV" min="0" max="12" step="0.2" value="${this.voltageR}" class="w-full"></div>
+              `}
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Breakdown V_Z</span><span id="valDiodeVz" class="font-mono text-amber-400">${this.vzVolt.toFixed(1)} V</span></div>
+              <input type="range" id="ctrlDiodeVz" min="4.0" max="10.0" step="0.5" value="${this.vzVolt}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Series Resistor (R)</span><span id="valDiodeR" class="font-mono text-emerald-400">${this.seriesRes} Ω</span></div>
+              <input type="range" id="ctrlDiodeR" min="40" max="300" step="10" value="${this.seriesRes}" class="w-full"></div>
+            </div>` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>AC Peak Voltage (Vₘ)</span><span id="valDiodeVm" class="font-mono text-cyan-400">${this.acPeakV.toFixed(1)} V</span></div>
+              <input type="range" id="ctrlDiodeVm" min="3" max="15" step="0.5" value="${this.acPeakV}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>AC Visual Speed (f)</span><span id="valDiodeHz" class="font-mono text-amber-400">${this.acFreqHz.toFixed(1)} Hz</span></div>
+              <input type="range" id="ctrlDiodeHz" min="0.5" max="3.0" step="0.1" value="${this.acFreqHz}" class="w-full"></div>
+            </div>`}
+          </div>`;
+      },
+
+      bindControls() {
+        const refresh = () => {
+          controlsPanel.innerHTML = this.buildControls();
+          this.bindControls();
+        };
+        document.querySelectorAll('.diode-mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.mode = btn.dataset.diodeMode; refresh();
+          });
+        });
+        document.getElementById('btnDiodeMat')?.addEventListener('click', () => {
+          this.material = this.material === 'Si' ? 'Ge' : 'Si'; refresh();
+        });
+        document.getElementById('btnDiodeRectType')?.addEventListener('click', () => {
+          this.rectType = this.rectType === 'bridge' ? 'centertap' : 'bridge'; refresh();
+        });
+        document.getElementById('btnDiodeFilter')?.addEventListener('click', () => {
+          this.filterOn = !this.filterOn; refresh();
+        });
+        document.getElementById('ctrlDiodeV')?.addEventListener('input', (e) => {
+          const val = parseFloat(e.target.value);
+          if (this.mode === 'forward') {
+            this.voltageF = val;
+            document.getElementById('valDiodeV').textContent = `${val.toFixed(2)} V`;
+          } else {
+            this.voltageR = val;
+            document.getElementById('valDiodeV').textContent = `${val.toFixed(1)} V`;
+          }
+        });
+        document.getElementById('ctrlDiodeVz')?.addEventListener('input', (e) => {
+          this.vzVolt = parseFloat(e.target.value);
+          document.getElementById('valDiodeVz').textContent = `${this.vzVolt.toFixed(1)} V`;
+        });
+        document.getElementById('ctrlDiodeR')?.addEventListener('input', (e) => {
+          this.seriesRes = parseInt(e.target.value, 10);
+          document.getElementById('valDiodeR').textContent = `${this.seriesRes} Ω`;
+        });
+        document.getElementById('ctrlDiodeVm')?.addEventListener('input', (e) => {
+          this.acPeakV = parseFloat(e.target.value);
+          document.getElementById('valDiodeVm').textContent = `${this.acPeakV.toFixed(1)} V`;
+        });
+        document.getElementById('ctrlDiodeHz')?.addEventListener('input', (e) => {
+          this.acFreqHz = parseFloat(e.target.value);
+          document.getElementById('valDiodeHz').textContent = `${this.acFreqHz.toFixed(1)} Hz`;
+        });
+      }
+    };
+
     // Registry of simulations
     const simulations = {
       projectile: projectileSim,
@@ -12026,7 +13496,9 @@ const rutherfordSim = {
       acgen: acgenSim,
       lcr: lcrSim,
       huygens: huygensSim,
-      rutherford: rutherfordSim
+      rutherford: rutherfordSim,
+      pnformation: pnformationSim,
+      diode: diodeSim
     };
 
     /* ==========================================================
@@ -12117,6 +13589,10 @@ const rutherfordSim = {
         hudHintText.textContent = "CBSE XII Wave Optics: Secondary wavelets envelope proves Snell's Law v₁/v₂ = sin i / sin r; test reflection and TIR.";
       } else if (simKey === 'rutherford') {
         hudHintText.textContent = "CBSE XII Atoms: Vary impact parameter b to observe Coulomb hyperbola trajectories and backscattering at b → 0.";
+      } else if (simKey === 'pnformation') {
+        hudHintText.textContent = "CBSE XII Semiconductors: Click anywhere on canvas (or Next ▶) to step from Intrinsic Si → Doping → Diffusion → Depletion Layer → Barrier Equilibrium!";
+      } else if (simKey === 'diode') {
+        hudHintText.textContent = "CBSE XII Semiconductors: Switch Forward Bias, Reverse Bias (Zener), Half-Wave & Full-Wave Rectifier + Capacitor Filter!";
       } else {
         hudHintText.textContent = "Use real-time sliders below to explore parameters and observe physical behavior.";
       }

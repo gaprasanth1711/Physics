@@ -169,6 +169,18 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://physicsprasanth.vercel.app/labs/pnformation</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://physicsprasanth.vercel.app/labs/diode</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://physicsprasanth.vercel.app/explore</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>

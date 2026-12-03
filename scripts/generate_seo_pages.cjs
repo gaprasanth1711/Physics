@@ -478,6 +478,48 @@ const SIMS = [
       ['Why did Rutherford conclude the atom is mostly empty space?', 'Because over 99.8% of alpha particles passed straight through the thin gold foil with minimal deflection.']
     ],
     related: ['electro', 'photo', 'magnet']
+  },
+  {
+    id: 'pnformation',
+    title: 'P-N Junction Diode Formation (Step-by-Step) Simulation',
+    shortName: 'P-N Junction Formation',
+    level: 'Class XII Physics',
+    chapter: 'Semiconductor Electronics',
+    chapterRef: '12-14',
+    summary: 'Walk click-by-click through all 6 stages of P-N junction formation: Pure Intrinsic Silicon covalent bonds, P-type acceptor doping, N-type donor doping, majority carrier diffusion across J, space-charge depletion region width W, and barrier field Ei with equilibrium potential VB.',
+    formulas: [
+      'n_e n_h = n_i^2 \\quad (\\text{Mass-Action Law})',
+      'V_B \\approx 0.7\\text{ V (Si)},\\quad 0.3\\text{ V (Ge)}',
+      'I_{\\text{diffusion}} = I_{\\text{drift}} \\implies I_{\\text{net}} = 0'
+    ],
+    variables: ['6 Step-by-Step Stages', 'Material (Si 0.70V / Ge 0.30V)', 'Doping Concentration (Na, Nd)', 'Temperature (K)'],
+    examFocus: 'Important CBSE Class 12 Semiconductor 3-mark mechanism: explain diffusion, formation of depletion layer containing immobile ions, and barrier electric field establishing equilibrium.',
+    faqs: [
+      ['What two processes form the depletion region in a P-N junction?', 'Majority carrier diffusion across the junction followed by drift under the uncovered space-charge barrier electric field until diffusion balances drift.'],
+      ['Why does depletion width shrink under heavy doping?', 'Higher acceptor/donor concentration supplies enough fixed ion charges in a thinner layer to establish the required barrier potential VB.']
+    ],
+    related: ['diode', 'circuit', 'ohms']
+  },
+  {
+    id: 'diode',
+    title: 'P-N Junction Diode Biasing & Rectifiers (Half-Wave & Full-Wave) Simulation',
+    shortName: 'Diode Biasing & Rectifiers',
+    level: 'Class XII Physics',
+    chapter: 'Semiconductor Electronics',
+    chapterRef: '12-14',
+    summary: 'Explore Forward Bias (narrowing depletion layer & knee voltage Vk), Reverse Bias (widening depletion layer & Zener breakdown), Half-Wave Rectifier (1 diode), and Full-Wave Center-Tap & 4-Diode Bridge Rectifiers with live I-V curves, oscilloscope traces, and capacitor filter.',
+    formulas: [
+      'I = I_0\\left(e^{eV / (n k_B T)} - 1\\right)',
+      'f_{\\text{ripple}} = f_{\\text{in}} \\;(\\text{Half-Wave}),\\quad 2f_{\\text{in}} \\;(\\text{Full-Wave})',
+      'V_{\\text{dc}} = \\frac{V_m}{\\pi} \\;(\\text{HW}),\\quad \\frac{2V_m}{\\pi} \\;(\\text{FW})'
+    ],
+    variables: ['Forward / Reverse / HW / FW Modes', 'Bridge vs Center-Tap', 'Capacitor Filter Toggle', 'Peak Voltage Vm & Series R'],
+    examFocus: 'Core CBSE Class 12 5-mark question: draw circuit and input/output waveforms of half-wave & full-wave rectifiers, forward vs reverse I-V curve, and explain role of filter capacitor.',
+    faqs: [
+      ['Why is the ripple frequency double the input frequency in a full-wave rectifier?', 'Because both positive and negative half-cycles of AC input are converted into unidirectional current pulses through load RL, yielding two output pulses per AC cycle.'],
+      ['How does biasing change depletion region width?', 'Forward bias opposes the internal barrier field so W narrows; reverse bias reinforces it so W widens.']
+    ],
+    related: ['pnformation', 'acgen', 'lcr']
   }
 ];
 
@@ -491,6 +533,7 @@ const CHAPTER_TO_SIM = {
   '12-10': 'ydse',
   '12-11': 'photo',
   '12-12': 'rutherford',
+  '12-14': 'diode',
   '11-04': 'projectile',
   '11-05': 'circular',
   '11-06': 'col',
