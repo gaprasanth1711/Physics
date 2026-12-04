@@ -10006,10 +10006,13 @@ const lcrSim = {
   
   // Dynamic state variables
   time: 0.0,
-  waveHistory: [],      // History for dual oscilloscope trace { t, v, i }
+  visPhase: 0.55,       // Smooth slowed visual phase angle omega*t (rad)
+  rotatePhasors: true,  // Toggle slow-motion rotation vs interactive static ωt frame
+  _draggingPhasor: false,
+  waveHistory: [],      // History retained for API compatibility
   
   // Web Audio AC Resonance Synthesizer
-  soundEnabled: true,
+  soundEnabled: false,  // Off by default until user enables audio
   audioCtx: null,
   oscNode: null,
   gainNode: null,
@@ -10065,6 +10068,7 @@ const lcrSim = {
   
   reset() {
     this.time = 0.0;
+    this.visPhase = this.rotatePhasors ? 0.35 : 0.0;
     this.waveHistory = [];
     this.stopAudio();
   },
@@ -10096,28 +10100,17 @@ const lcrSim = {
   },
   
   update(dt) {
-    this.time += dt;
-    const p = this.calc();
-    
-    const curAngle = (this.omega * this.time) % (Math.PI * 2);
-    const curV = p.V0 * Math.sin(curAngle);
-    const curI = p.I0 * Math.sin(curAngle - p.phi);
-    
-    this.waveHistory.push({
-      t: this.time,
-      angle: curAngle,
-      v: curV,
-      i: curI
-    });
-    
-    if (this.waveHistory.length > 260) {
-      this.waveHistory.shift();
+    const cdt = Math.min(dt, 0.05);
+    this.time += cdt;
+    // Scale electrical omega (100..5000 rad/s) down to smooth human-readable angular rate (~0.5..3.2 rad/s)
+    if (this.rotatePhasors) {
+      const visOmega = 0.45 + Math.min(2.8, (this.omega / 1000.0) * 1.15);
+      this.visPhase = (this.visPhase + visOmega * cdt) % (Math.PI * 40);
     }
-    
     this.updateAudio();
   },
-  
-  drawArrow(x1, y1, x2, y2, color, label = '', valStr = '') {
+
+  drawArrow(x1, y1, x2, y2, color, label = '', valStr = '', labelPos = null) {
     const dx = x2 - x1, dy = y2 - y1;
     const len = Math.hypot(dx, dy);
     if (len < 2) return;
@@ -10139,9 +10132,14 @@ const lcrSim = {
     ctx.closePath();
     ctx.fill();
     if (label) {
+      const ux = dx / len, uy = dy / len;
+      const lx = labelPos ? labelPos.x : (x2 + ux * 10);
+      const ly = labelPos ? labelPos.y : (y2 + uy * 10);
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
       ctx.fillStyle = color;
-      ctx.fillText(label + (valStr ? ': ' + valStr : ''), x2 + 5, y2 + 3);
+      ctx.textAlign = Math.abs(ux) < 0.25 ? 'center' : (ux > 0 ? 'left' : 'right');
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label + (valStr ? ': ' + valStr : ''), lx, ly);
     }
     ctx.restore();
   },
@@ -10184,13 +10182,14 @@ const lcrSim = {
     ctx.font = 'bold 12px "Inter", sans-serif';
     ctx.fillStyle = '#e2e8f0';
     ctx.textAlign = 'left';
-    ctx.fillText('DYNAMIC ROTATING PHASORS', phX + 14, phY + 24);
+    ctx.fillText(this.rotatePhasors ? 'PHASOR DIAGRAM (ωt, ϕ)' : 'PHASOR DIAGRAM (DRAG ωt)', phX + 14, phY + 24);
     
     const phcx = phX + phW / 2;
-    const phcy = phY + phH * 0.52;
-    const maxPhasorPx = Math.min(phW * 0.40, phH * 0.38);
+    const phcy = phY + phH * 0.50;
+    const maxPhasorPx = Math.min(phW * 0.36, phH * 0.33);
+    this._phasorGeom = { phX, phY, phW, phH, phcx, phcy };
     
-    // Cartesian axes
+    // Cartesian axes & reference circle
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -10199,54 +10198,135 @@ const lcrSim = {
     ctx.moveTo(phcx, phcy - maxPhasorPx - 15);
     ctx.lineTo(phcx, phcy + maxPhasorPx + 15);
     ctx.stroke();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.10)';
+    ctx.beginPath();
+    ctx.arc(phcx, phcy, maxPhasorPx * 0.85, 0, Math.PI * 2);
+    ctx.stroke();
     
-    const rotAngle = (this.omega * this.time);
+    const rotAngle = this.visPhase;
     const cosR = Math.cos(rotAngle);
     const sinR = Math.sin(rotAngle);
+    const perpCos = -sinR, perpSin = cosR; // +90° CCW unit vector in math plane -> drawn (phcx - sinR, phcy - cosR)
     
     const maxVComp = Math.max(p.V0, p.VR * Math.SQRT2, p.VL * Math.SQRT2, p.VC * Math.SQRT2, 10);
     const vScale = maxPhasorPx / maxVComp;
+
+    // 0a. Explicit ωt Angle Arc from +X Axis (0°) to I/VR Reference Phasor
+    const wtMod = ((rotAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const wtDeg = (wtMod * 180) / Math.PI;
+    if (wtDeg > 4 && wtDeg < 356) {
+      const rWt = Math.max(16, maxPhasorPx * 0.24);
+      ctx.save();
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.12)';
+      ctx.beginPath();
+      ctx.moveTo(phcx, phcy);
+      ctx.arc(phcx, phcy, rWt, 0, -wtMod, true);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(phcx, phcy, rWt, 0, -wtMod, true);
+      ctx.stroke();
+      const midWt = wtMod * 0.5;
+      ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#facc15'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('ωt', phcx + (rWt + 10) * Math.cos(midWt), phcy - (rWt + 10) * Math.sin(midWt));
+      ctx.restore();
+    }
+
+    // 0b. Explicit Phase Angle ϕ Sector & Arc between I (rotAngle) and V_source (rotAngle + phi)
+    const phiDeg = (p.phi * 180) / Math.PI;
+    if (Math.abs(phiDeg) > 2) {
+      const rPhi = Math.max(24, maxPhasorPx * 0.42);
+      const ccw = p.phi >= 0;
+      const phiCol = p.phi > 0 ? '#f59e0b' : '#c084fc';
+      ctx.save();
+      ctx.fillStyle = p.phi > 0 ? 'rgba(245, 158, 11, 0.16)' : 'rgba(192, 132, 252, 0.16)';
+      ctx.beginPath();
+      ctx.moveTo(phcx, phcy);
+      ctx.arc(phcx, phcy, rPhi, -rotAngle, -(rotAngle + p.phi), ccw);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = phiCol; ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.arc(phcx, phcy, rPhi, -rotAngle, -(rotAngle + p.phi), ccw);
+      ctx.stroke();
+      const midPhi = rotAngle + p.phi * 0.5;
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = phiCol; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(`ϕ=${phiDeg >= 0 ? '+' : ''}${phiDeg.toFixed(0)}°`, phcx + (rPhi + 15) * Math.cos(midPhi), phcy - (rPhi + 15) * Math.sin(midPhi));
+      ctx.restore();
+    }
     
-    // 1. Current Phasor I (White)
-    const iPxLen = maxPhasorPx * 0.70;
+    // 1. Current Phasor I (White) — scales softly with I_rms / I_max
+    const maxI0 = (this.Vrms / Math.max(1, this.R)) * Math.SQRT2;
+    const iPxLen = maxPhasorPx * (0.28 + 0.48 * Math.min(1, p.I0 / Math.max(0.01, maxI0)));
     const ixEnd = phcx + iPxLen * cosR;
     const iyEnd = phcy - iPxLen * sinR;
-    this.drawArrow(phcx, phcy, ixEnd, iyEnd, '#ffffff', 'I');
+    this.drawArrow(phcx, phcy, ixEnd, iyEnd, '#ffffff', 'I', '', {
+      x: ixEnd - sinR * 12,
+      y: iyEnd - cosR * 12
+    });
     
-    // 2. Resistor Voltage Phasor VR (Emerald)
+    // 2. Resistor Voltage Phasor VR (Emerald, in phase with I)
     const vrLen = (p.VR * Math.SQRT2) * vScale;
     const vrxEnd = phcx + vrLen * cosR;
     const vryEnd = phcy - vrLen * sinR;
-    this.drawArrow(phcx, phcy, vrxEnd, vryEnd, '#10b981', 'V_R');
+    this.drawArrow(phcx, phcy, vrxEnd, vryEnd, '#10b981', 'V_R', '', {
+      x: vrxEnd + sinR * 14 + cosR * 6,
+      y: vryEnd + cosR * 14 - sinR * 6
+    });
     
-    // 3. Inductor Voltage Phasor VL (Amber)
+    // 3. Inductor Voltage Phasor VL (Amber, +90° CCW)
     const vlLen = (p.VL * Math.SQRT2) * vScale;
     const vlxEnd = phcx - vlLen * sinR;
     const vlyEnd = phcy - vlLen * cosR;
-    this.drawArrow(phcx, phcy, vlxEnd, vlyEnd, '#f59e0b', 'V_L (+90°)');
+    this.drawArrow(phcx, phcy, vlxEnd, vlyEnd, '#f59e0b', 'V_L');
     
-    // 4. Capacitor Voltage Phasor VC (Violet)
+    // 4. Capacitor Voltage Phasor VC (Violet, -90° CW)
     const vcLen = (p.VC * Math.SQRT2) * vScale;
     const vcxEnd = phcx + vcLen * sinR;
     const vcyEnd = phcy + vcLen * cosR;
-    this.drawArrow(phcx, phcy, vcxEnd, vcyEnd, '#a855f7', 'V_C (-90°)');
+    this.drawArrow(phcx, phcy, vcxEnd, vcyEnd, '#a855f7', 'V_C');
+
+    // Parallelogram dashed construction lines to resultant V_source
+    const vNetX = ((p.VL - p.VC) * Math.SQRT2) * vScale;
+    const vxEnd = vrxEnd - vNetX * sinR;
+    const vyEnd = vryEnd - vNetX * cosR;
+    if (Math.abs(p.VL - p.VC) > 2) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(6, 182, 212, 0.35)';
+      ctx.setLineDash([3, 3]); ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(vrxEnd, vryEnd); ctx.lineTo(vxEnd, vyEnd);
+      ctx.moveTo(phcx - vNetX * sinR, phcy - vNetX * cosR); ctx.lineTo(vxEnd, vyEnd);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
     
-    // 5. Total Voltage Phasor V (Cyan)
-    const vLen = p.V0 * vScale;
-    const vxEnd = phcx + vLen * Math.cos(rotAngle + p.phi);
-    const vyEnd = phcy - vLen * Math.sin(rotAngle + p.phi);
-    this.drawArrow(phcx, phcy, vxEnd, vyEnd, '#06b6d4', 'V_source');
+    // 5. Total Source Voltage Phasor V (Cyan)
+    this.drawArrow(phcx, phcy, vxEnd, vyEnd, '#06b6d4', 'V', '', {
+      x: vxEnd + Math.cos(rotAngle + p.phi) * 14,
+      y: vyEnd - Math.sin(rotAngle + p.phi) * 14
+    });
+    void perpCos; void perpSin;
     
-    const legY1 = phY + phH - 32;
+    const legY1 = phY + phH - 30;
+    ctx.font = 'bold 10px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#facc15';
+    ctx.textAlign = 'left';
+    ctx.fillText(`ωt = ${wtDeg.toFixed(0)}°`, phX + 14, legY1);
+    ctx.fillStyle = Math.abs(phiDeg) < 2 ? '#34d399' : '#38bdf8';
+    ctx.fillText(`ϕ = ${phiDeg >= 0 ? '+' : ''}${phiDeg.toFixed(1)}°`, phX + 92, legY1);
     ctx.font = '10px "Inter", sans-serif';
     ctx.fillStyle = '#94a3b8';
-    ctx.fillText("Phase Angle ϕ = " + (p.phi * 180 / Math.PI).toFixed(1) + "°", phX + 14, legY1);
-    ctx.fillText(p.phi > 0.05 ? '• Inductive: Current Lags Voltage' : (p.phi < -0.05 ? '• Capacitive: Current Leads Voltage' : '• Purely Resistive (Resonance)'), phX + 14, legY1 + 16);
+    ctx.fillText(p.phi > 0.05 ? '• V leads I by +ϕ (Inductive)' : (p.phi < -0.05 ? '• I leads V by |ϕ| (Capacitive)' : '• Resonance: ϕ = 0°, V = V_R'), phX + 14, legY1 + 15);
     
     ctx.restore();
     
     // -------------------------------------------------------------
-    // PANEL 2: REAL-TIME OSCILLOSCOPE WAVEFORMS v(t) & i(t)
+    // PANEL 2: REAL-TIME SMOOTH OSCILLOSCOPE WAVEFORMS v(t) & i(t)
     // -------------------------------------------------------------
     ctx.save();
     ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
@@ -10265,10 +10345,10 @@ const lcrSim = {
     let regimeBadge = 'RESONANCE (ϕ = 0°)';
     let regimeColor = '#10b981';
     if (p.phi > 0.05) {
-      regimeBadge = "INDUCTIVE (I lags by " + (p.phi * 180 / Math.PI).toFixed(1) + "°)";
+      regimeBadge = "INDUCTIVE (I lags V by " + (p.phi * 180 / Math.PI).toFixed(1) + "°)";
       regimeColor = '#f59e0b';
     } else if (p.phi < -0.05) {
-      regimeBadge = "CAPACITIVE (I leads by " + (Math.abs(p.phi) * 180 / Math.PI).toFixed(1) + "°)";
+      regimeBadge = "CAPACITIVE (I leads V by " + (Math.abs(p.phi) * 180 / Math.PI).toFixed(1) + "°)";
       regimeColor = '#a855f7';
     }
     
@@ -10287,9 +10367,9 @@ const lcrSim = {
     
     // Scope Box
     const scopeX = oscX + 14;
-    const scopeY = oscY + 68;
+    const scopeY = oscY + 66;
     const scopeW = oscW - 28;
-    const scopeH = oscH * 0.60;
+    const scopeH = Math.max(70, oscH - 118);
     const scopeZeroY = scopeY + scopeH / 2;
     
     ctx.fillStyle = 'rgba(2, 6, 23, 0.8)';
@@ -10303,49 +10383,55 @@ const lcrSim = {
     ctx.moveTo(scopeX, scopeZeroY);
     ctx.lineTo(scopeX + scopeW, scopeZeroY);
     ctx.stroke();
-    
-    if (this.waveHistory.length > 2) {
-      const maxWaveV = Math.max(p.V0, 1.0);
-      const maxWaveI = Math.max(p.I0, 0.1);
-      
-      // 1. Voltage v(t) - Cyan
-      ctx.strokeStyle = '#06b6d4';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      for (let i = 0; i < this.waveHistory.length; i++) {
-        const pt = this.waveHistory[i];
-        const px = scopeX + (i / (this.waveHistory.length - 1)) * scopeW;
-        const py = scopeZeroY - (pt.v / maxWaveV) * (scopeH * 0.42);
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.stroke();
-      
-      // 2. Current i(t) - Lime Green
-      ctx.strokeStyle = '#22c55e';
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      for (let i = 0; i < this.waveHistory.length; i++) {
-        const pt = this.waveHistory[i];
-        const px = scopeX + (i / (this.waveHistory.length - 1)) * scopeW;
-        const py = scopeZeroY - (pt.i / maxWaveI) * (scopeH * 0.42);
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.stroke();
+
+    // Smooth analytical oscilloscope traces (zero aliasing!) with I amplitude scaled by I/I_res!
+    const N = 160;
+    const cycles = 2.2;
+    const span = cycles * Math.PI * 2;
+    const baseAngle = rotAngle + p.phi; // right edge = instantaneous V_source angle
+    const iAmpScale = Math.min(1.0, p.I0 / Math.max(0.01, maxI0));
+
+    // 1. Voltage v(t) - Cyan
+    ctx.strokeStyle = '#06b6d4';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let k = 0; k <= N; k++) {
+      const th = baseAngle - span * (1 - k / N);
+      const px = scopeX + (k / N) * scopeW;
+      const py = scopeZeroY - Math.sin(th) * (scopeH * 0.42);
+      if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
+    ctx.stroke();
+
+    // 2. Current i(t) - Lime Green (amplitude grows maximally at resonance!)
+    ctx.strokeStyle = '#22c55e';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let k = 0; k <= N; k++) {
+      const th = (baseAngle - p.phi) - span * (1 - k / N);
+      const px = scopeX + (k / N) * scopeW;
+      const py = scopeZeroY - Math.sin(th) * iAmpScale * (scopeH * 0.42);
+      if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Live instantaneous projection dots on right edge
+    ctx.beginPath(); ctx.arc(scopeX + scopeW, scopeZeroY - Math.sin(baseAngle) * (scopeH * 0.42), 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#06b6d4'; ctx.fill();
+    ctx.beginPath(); ctx.arc(scopeX + scopeW, scopeZeroY - Math.sin(baseAngle - p.phi) * iAmpScale * (scopeH * 0.42), 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#22c55e'; ctx.fill();
     
-    const wLegY = scopeY + scopeH + 18;
+    const wLegY = scopeY + scopeH + 16;
     ctx.font = 'bold 10px "JetBrains Mono", monospace';
     ctx.fillStyle = '#06b6d4';
     ctx.textAlign = 'left';
-    ctx.fillText("■ v(t) [V₀ = " + p.V0.toFixed(1) + " V]", scopeX, wLegY);
+    ctx.fillText("■ v(t) [V₀=" + p.V0.toFixed(0) + "V]", scopeX, wLegY);
     ctx.fillStyle = '#22c55e';
-    ctx.fillText("■ i(t) [I₀ = " + p.I0.toFixed(2) + " A]", scopeX + 130, wLegY);
+    ctx.fillText("■ i(t) [I₀=" + p.I0.toFixed(2) + "A]", scopeX + Math.min(135, scopeW * 0.48), wLegY);
     
     ctx.font = '10px "Inter", sans-serif';
     ctx.fillStyle = '#cbd5e1';
-    ctx.fillText("Z = " + p.Z.toFixed(1) + " Ω  |  X_L = " + p.XL.toFixed(1) + " Ω  |  X_C = " + p.XC.toFixed(1) + " Ω", scopeX, wLegY + 18);
+    ctx.fillText("Z = " + p.Z.toFixed(1) + " Ω  |  XL = " + p.XL.toFixed(1) + " Ω  |  XC = " + p.XC.toFixed(1) + " Ω", scopeX, wLegY + 17);
     
     ctx.restore();
     
@@ -10371,9 +10457,9 @@ const lcrSim = {
     ctx.fillText("ωᵣ = 1/√(LC) = " + p.omegaR.toFixed(1) + " rad/s (" + p.fR.toFixed(1) + " Hz)", resX + 14, resY + 44);
     
     const rcX = resX + 14;
-    const rcY = resY + 58;
+    const rcY = resY + 56;
     const rcW = resW - 28;
-    const rcH = resH * 0.60;
+    const rcH = Math.max(60, resH - 108);
     
     ctx.fillStyle = 'rgba(2, 6, 23, 0.8)';
     ctx.strokeStyle = 'rgba(51, 65, 85, 0.6)';
@@ -10453,15 +10539,16 @@ const lcrSim = {
   
   getMetrics() {
     const p = this.calc();
+    const wtDeg = (((this.visPhase * 180) / Math.PI) % 360 + 360) % 360;
     return [
       { label: "Resonant Freq (ωᵣ)", val: p.omegaR.toFixed(1) + " rad/s (" + p.fR.toFixed(1) + " Hz)" },
       { label: "Operating Freq (ω)", val: this.omega.toFixed(1) + " rad/s (" + p.f.toFixed(1) + " Hz)" },
+      { label: "Phasor Angle (ωt)", val: wtDeg.toFixed(0) + "°" },
+      { label: "Phase Angle (ϕ)", val: (p.phi * 180 / Math.PI).toFixed(1) + "° (" + (p.phi > 0.05 ? 'I lags V' : p.phi < -0.05 ? 'I leads V' : 'In Phase') + ")" },
       { label: "Total Impedance (Z)", val: p.Z.toFixed(1) + " Ω" },
       { label: "Inductive Reactance (XL)", val: p.XL.toFixed(1) + " Ω" },
       { label: "Capacitive Reactance (XC)", val: p.XC.toFixed(1) + " Ω" },
-      { label: "Phase Difference (ϕ)", val: (p.phi * 180 / Math.PI).toFixed(1) + "° (" + (p.phi > 0.05 ? 'I lags V' : p.phi < -0.05 ? 'I leads V' : 'In Phase') + ")" },
-      { label: "RMS Current (I_rms)", val: p.Irms.toFixed(2) + " A" },
-      { label: "Quality Factor (Q)", val: p.Q.toFixed(2) }
+      { label: "RMS Current (I_rms)", val: p.Irms.toFixed(2) + " A" }
     ];
   },
   
@@ -10525,6 +10612,9 @@ const lcrSim = {
       '      </button>',
       '    </div>',
       '    <div class="flex items-center gap-2">',
+      '      <button id="btnLcrFrame" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition ' + (this.rotatePhasors ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40' : 'bg-amber-500/20 text-amber-300 border-amber-500/40') + '">',
+      '        ' + (this.rotatePhasors ? '🔄 Rotate: Slow-Mo (ωt)' : '📐 Lock/Drag ωt Frame'),
+      '      </button>',
       '      <button id="btnLcrSound" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border transition ' + (this.soundEnabled ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40' : 'bg-slate-800 text-slate-400 border-slate-700') + '">',
       '        <span>' + (this.soundEnabled ? '🔊 AC Tone: ON' : '🔇 Muted') + '</span>',
       '      </button>',
@@ -10536,8 +10626,8 @@ const lcrSim = {
       '        <span class="text-slate-300 font-medium">Frequency (ω):</span>',
       '        <span id="valLcrOmega" class="font-mono text-cyan-400 font-bold">' + this.omega.toFixed(0) + ' rad/s</span>',
       '      </div>',
-      '      <input id="ctrlLcrOmega" type="range" min="100" max="2500" step="10" value="' + this.omega + '" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400">',
-      '      <div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>100 rad/s</span><span>2500 rad/s</span></div>',
+      '      <input id="ctrlLcrOmega" type="range" min="100" max="5000" step="10" value="' + this.omega + '" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400">',
+      '      <div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>100 rad/s</span><span>5000 rad/s</span></div>',
       '    </div>',
       '    <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">',
       '      <div class="flex justify-between items-center text-xs mb-1">',
@@ -10592,11 +10682,22 @@ const lcrSim = {
     document.getElementById('ctrlLcrL')?.addEventListener('input', (e) => {
       this.L = parseFloat(e.target.value) / 1000;
       document.getElementById('valLcrL').textContent = (this.L * 1000).toFixed(0) + ' mH';
+      const btn = document.getElementById('btnSnapResonance');
+      if (btn) btn.textContent = '🎯 Snap to Resonance (ω = ' + this.calc().omegaR.toFixed(0) + ' rad/s)';
     });
     
     document.getElementById('ctrlLcrC')?.addEventListener('input', (e) => {
       this.C = parseFloat(e.target.value) * 1e-6;
       document.getElementById('valLcrC').textContent = (this.C * 1e6).toFixed(1) + ' μF';
+      const btn = document.getElementById('btnSnapResonance');
+      if (btn) btn.textContent = '🎯 Snap to Resonance (ω = ' + this.calc().omegaR.toFixed(0) + ' rad/s)';
+    });
+    
+    document.getElementById('btnLcrFrame')?.addEventListener('click', () => {
+      this.rotatePhasors = !this.rotatePhasors;
+      if (!this.rotatePhasors) this.visPhase = 0.0;
+      controlsPanel.innerHTML = this.buildControls();
+      this.bindControls();
     });
     
     document.getElementById('ctrlLcrR')?.addEventListener('input', (e) => {
@@ -10628,6 +10729,25 @@ const lcrSim = {
       if (!this.soundEnabled) this.stopAudio();
       showToast(this.soundEnabled ? "AC Resonance Tone Active" : "Audio Muted", "info");
     });
+  },
+
+  onMouseDown(x, y) {
+    const g = this._phasorGeom;
+    if (g && x >= g.phX && x <= g.phX + g.phW && y >= g.phY && y <= g.phY + g.phH) {
+      this._draggingPhasor = true;
+      this.rotatePhasors = false;
+      this.visPhase = Math.atan2(g.phcy - y, x - g.phcx);
+      const btn = document.getElementById('btnLcrFrame');
+      if (btn) btn.textContent = '📐 Lock/Drag ωt Frame';
+    }
+  },
+  onMouseMove(x, y) {
+    if (!this._draggingPhasor || !this._phasorGeom) return;
+    const g = this._phasorGeom;
+    this.visPhase = Math.atan2(g.phcy - y, x - g.phcx);
+  },
+  onMouseUp() {
+    this._draggingPhasor = false;
   }
 };
 
