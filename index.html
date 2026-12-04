@@ -7485,6 +7485,7 @@ const ohmsSim = {
   name: "Ohm's Law Simple · XII",
   V: 12, R: 10,
   resistorStyle: 'symbol', // 'symbol' | 'realistic'
+  graphMode: 'IV',         // 'IV' (I vs V, slope=1/R) | 'VI' (V vs I, slope=R)
   switchClosed: true,
   phase: 0, glow: 0,
   _switchRect: null,
@@ -7495,7 +7496,7 @@ const ohmsSim = {
   update(dt) {
     const I = this.current();
     if (I > 0.01) {
-      this.phase = (this.phase + dt * (0.2 + Math.min(5.0, I) * 0.35)) % 1;
+      this.phase = (this.phase + Math.min(dt, 0.05) * (0.25 + Math.min(5.0, I) * 0.35)) % 1;
     }
     this.glow += (Math.min(1, this.power() / 45) - this.glow) * Math.min(1, dt * 3);
   },
@@ -7504,9 +7505,9 @@ const ohmsSim = {
     const isNarrow = w < 720;
     const appW = isNarrow ? w : w * 0.58;
     const appH = isNarrow ? h * 0.56 : h;
-    const cx = appW / 2, cy = appH / 2 + 10;
-    const rw = Math.min(310, appW * 0.68);
-    const rh = Math.min(155, appH * 0.44);
+    const cx = appW / 2, cy = appH / 2 + 22;
+    const rw = Math.min(300, appW * 0.64);
+    const rh = Math.min(146, Math.max(88, appH * 0.38));
     const xL = cx - rw / 2, xR = cx + rw / 2;
     const yT = cy - rh / 2, yB = cy + rh / 2;
     const I = this.current();
@@ -7522,17 +7523,26 @@ const ohmsSim = {
     circuitRenderHelpers.drawWire(xR, yB, xL, yB, lowCol, 3.2);
     circuitRenderHelpers.drawWire(xL, yB, xL, cy, lowCol, 3.2);
 
-    // Parallel Voltmeter Branch bridged cleanly above Resistor R
-    const vTapL = cx - 64, vTapR = cx + 64, vY = yT - 52;
+    // Parallel Voltmeter Branch bridged with generous clearance above Resistor R
+    const vTapL = cx - 64, vTapR = cx + 64;
+    const vY = Math.max(26, yT - Math.min(72, Math.max(58, rh * 0.48)));
     circuitRenderHelpers.drawWire(vTapL, yT, vTapL, vY, '#94a3b8', 1.8);
     circuitRenderHelpers.drawWire(vTapL, vY, vTapR, vY, '#94a3b8', 1.8);
     circuitRenderHelpers.drawWire(vTapR, vY, vTapR, yT, '#94a3b8', 1.8);
     ctx.fillStyle = '#38bdf8';
     ctx.beginPath(); ctx.arc(vTapL, yT, 3.5, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(vTapR, yT, 3.5, 0, Math.PI * 2); ctx.fill();
-    circuitRenderHelpers.drawMeter(cx, vY, 'V', `V = ${this.switchClosed ? this.V.toFixed(1) : '0.0'} V`, this.switchClosed ? this.V / 24 : 0, '#fbbf24');
+    // Draw Voltmeter dial without bottom reading collision, then place V reading cleanly to its right
+    circuitRenderHelpers.drawMeter(cx, vY, 'V', '', this.switchClosed ? this.V / 24 : 0, '#fbbf24');
+    ctx.save();
+    ctx.font = 'bold 10px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#fbbf24';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`V = ${this.switchClosed ? this.V.toFixed(1) : '0.0'} V`, cx + 22, vY - 11);
+    ctx.restore();
 
-    // Animated directional current pulses
+    // Animated directional current pulses (+ -> R -> A -> K -> -)
     circuitRenderHelpers.drawFlowPulses(xL, yT, xR, yT, I, this.phase, '#34d399', 5);
     circuitRenderHelpers.drawFlowPulses(xR, yT, xR, yB, I, this.phase, '#22d3ee', 3);
     circuitRenderHelpers.drawFlowPulses(xR, yB, xL, yB, I, this.phase, '#38bdf8', 5);
@@ -7540,8 +7550,15 @@ const ohmsSim = {
 
     // Circuit Symbols & Components
     circuitRenderHelpers.drawBattery(xL, cy, this.V, true);
-    circuitRenderHelpers.drawResistor(cx, yT, 94, this.R, P, this.resistorStyle, `R = ${this.R} Ω`, `P = I²R = ${P.toFixed(1)} W`);
-    circuitRenderHelpers.drawMeter(xR, cy, 'A', `I = ${I.toFixed(2)} A`, I / 6, '#34d399');
+    circuitRenderHelpers.drawResistor(cx, yT, 92, this.R, P, this.resistorStyle, `R = ${this.R} Ω`, `P = ${P.toFixed(1)} W`);
+    circuitRenderHelpers.drawMeter(xR, cy, 'A', '', Math.min(1, I / 6), '#34d399');
+    ctx.save();
+    ctx.font = 'bold 10px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#34d399';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${I.toFixed(2)} A`, xR - 22, cy);
+    ctx.restore();
 
     // Interactive Plug Key / Switch K on bottom wire
     const swX = cx - rw * 0.16, swY = yB;
@@ -7550,14 +7567,15 @@ const ohmsSim = {
 
     // Conventional current direction vector arrow (right bottom wire)
     if (state.showVectors && I > 0.01) {
-      const ax = cx + rw * 0.22, ay = yB + 18;
+      const ax = cx + rw * 0.22, ay = yB + 16;
       ctx.save();
       ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(ax + 24, ay); ctx.lineTo(ax - 24, ay); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ax + 20, ay); ctx.lineTo(ax - 20, ay); ctx.stroke();
       ctx.fillStyle = '#34d399';
-      ctx.beginPath(); ctx.moveTo(ax - 24, ay); ctx.lineTo(ax - 15, ay - 4.5); ctx.lineTo(ax - 15, ay + 4.5); ctx.fill();
-      ctx.font = 'bold 10px "JetBrains Mono", monospace';
-      ctx.fillText(`I = ${I.toFixed(2)} A`, ax - 14, ay + 14);
+      ctx.beginPath(); ctx.moveTo(ax - 20, ay); ctx.lineTo(ax - 12, ay - 4); ctx.lineTo(ax - 12, ay + 4); ctx.fill();
+      ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`I = ${I.toFixed(2)} A`, ax, ay + 12);
       ctx.restore();
     }
 
@@ -7566,10 +7584,11 @@ const ohmsSim = {
     ctx.font = '10px "JetBrains Mono", monospace';
     ctx.fillStyle = '#94a3b8';
     ctx.textAlign = 'center';
-    ctx.fillText(this.switchClosed ? `OHM'S LAW: V = I·R → ${this.V.toFixed(1)} = ${I.toFixed(2)} × ${this.R}` : `SWITCH OPEN (K): Circuit broken, I = 0.00 A (Click Switch K to close)`, cx, Math.min(appH - 12, yB + 46));
+    const footY = Math.min(appH - 8, yB + 44);
+    ctx.fillText(this.switchClosed ? `OHM'S LAW: V = I·R → ${this.V.toFixed(1)} = ${I.toFixed(2)} × ${this.R}` : `SWITCH OPEN (K): I = 0.00 A (Click Switch K to close)`, cx, footY);
     ctx.restore();
 
-    // Right / Bottom Live I-V Characteristic Graph
+    // Right / Bottom Live Characteristic Graph (Fixed Scale so slope visibly tilts with R!)
     const plotX = isNarrow ? 12 : w * 0.59;
     const plotY = isNarrow ? h * 0.57 : 14;
     const plotW = isNarrow ? w - 24 : w * 0.39;
@@ -7581,71 +7600,102 @@ const ohmsSim = {
     ctx.fillRect(plotX, plotY, plotW, plotH);
     ctx.strokeRect(plotX, plotY, plotW, plotH);
 
-    const padL = 42, padR = 16, padT = 36, padB = plotH > 220 ? 86 : 54;
+    const hasCard = plotH > 225;
+    const padL = 44, padR = 16, padT = 36, padB = hasCard ? 82 : 28;
     const gW = Math.max(80, plotW - padL - padR);
-    const gH = Math.max(60, plotH - padT - padB);
+    const gH = Math.max(55, plotH - padT - padB);
     const gx0 = plotX + padL;
     const gy0 = plotY + padT + gH;
 
+    const isVI = this.graphMode === 'VI';
     ctx.font = 'bold 11px "Inter", sans-serif';
     ctx.fillStyle = '#38bdf8';
     ctx.textAlign = 'left';
-    ctx.fillText("Ohmic I–V Characteristic (Slope = 1/R)", plotX + 14, plotY + 21);
+    ctx.fillText(isVI ? "CBSE V–I Graph (Slope = R)" : "Ohmic I–V Graph (Slope = 1/R)", plotX + 14, plotY + 21);
+
+    // Fixed Scales so changing R clearly changes slope!
+    const maxV = 24;
+    const maxI = 6.0;
+
+    // Subtle internal graph grid
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.lineWidth = 1;
+    for (let k = 1; k <= 4; k++) {
+      const lx = gx0 + (k / 4) * gW;
+      const ly = gy0 - (k / 4) * gH;
+      ctx.beginPath(); ctx.moveTo(lx, plotY + padT); ctx.lineTo(lx, gy0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(gx0, ly); ctx.lineTo(gx0 + gW, ly); ctx.stroke();
+    }
 
     // Axes
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+    ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(gx0, plotY + padT); ctx.lineTo(gx0, gy0); ctx.lineTo(gx0 + gW, gy0); ctx.stroke();
 
-    const maxV = 24;
-    const maxI = Math.max(3, Math.ceil((maxV / this.R) * 1.15));
     ctx.font = '9px "JetBrains Mono", monospace';
     ctx.fillStyle = '#94a3b8';
-    ctx.textAlign = 'center';
-    ctx.fillText('0V', gx0, gy0 + 12);
-    ctx.fillText('12V', gx0 + gW / 2, gy0 + 12);
-    ctx.fillText('24V', gx0 + gW - 6, gy0 + 12);
-    ctx.textAlign = 'right';
-    ctx.fillText(`${maxI}A`, gx0 - 5, plotY + padT + 4);
-    ctx.fillText('0', gx0 - 5, gy0);
+    if (!isVI) {
+      ctx.textAlign = 'center';
+      ctx.fillText('0V', gx0, gy0 + 12);
+      ctx.fillText('12V', gx0 + gW / 2, gy0 + 12);
+      ctx.fillText('24V', gx0 + gW - 6, gy0 + 12);
+      ctx.textAlign = 'right';
+      ctx.fillText(`${maxI}A`, gx0 - 5, plotY + padT + 4);
+      ctx.fillText('3A', gx0 - 5, gy0 - gH * 0.5 + 3);
+      ctx.fillText('0', gx0 - 5, gy0 + 2);
+    } else {
+      ctx.textAlign = 'center';
+      ctx.fillText('0A', gx0, gy0 + 12);
+      ctx.fillText('3A', gx0 + gW / 2, gy0 + 12);
+      ctx.fillText(`${maxI}A`, gx0 + gW - 6, gy0 + 12);
+      ctx.textAlign = 'right';
+      ctx.fillText('24V', gx0 - 5, plotY + padT + 4);
+      ctx.fillText('12V', gx0 - 5, gy0 - gH * 0.5 + 3);
+      ctx.fillText('0', gx0 - 5, gy0 + 2);
+    }
 
-    // Linear Ohmic Line I = V / R
+    // Ohmic Line clipped cleanly to plot bounds [0..maxV] x [0..maxI]
+    const vEnd = Math.min(maxV, maxI * this.R);
+    const iEnd = Math.min(maxI, vEnd / this.R);
+    const endPxX = gx0 + ((isVI ? (iEnd / maxI) : (vEnd / maxV)) * gW);
+    const endPxY = gy0 - ((isVI ? (vEnd / maxV) : (iEnd / maxI)) * gH);
     ctx.strokeStyle = '#34d399';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(gx0, gy0);
-    const endI = Math.min(maxI, maxV / this.R);
-    const endV = endI * this.R;
-    ctx.lineTo(gx0 + (endV / maxV) * gW, gy0 - (endI / maxI) * gH);
-    ctx.stroke();
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(endPxX, endPxY); ctx.stroke();
 
-    // Live operating point (V, I)
-    const ptX = gx0 + ((this.switchClosed ? this.V : 0) / maxV) * gW;
-    const ptY = gy0 - (I / maxI) * gH;
-    ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+    // Live Operating Point (clamped visually inside box if I > 6 A with indicator)
+    const activeV = this.switchClosed ? this.V : 0;
+    const dispV = Math.min(maxV, activeV);
+    const dispI = Math.min(maxI, I);
+    const ptX = gx0 + ((isVI ? (dispI / maxI) : (dispV / maxV)) * gW);
+    const ptY = gy0 - ((isVI ? (dispV / maxV) : (dispI / maxI)) * gH);
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
     ctx.setLineDash([3, 3]);
     ctx.beginPath(); ctx.moveTo(ptX, gy0); ctx.lineTo(ptX, ptY); ctx.lineTo(gx0, ptY); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#fbbf24';
-    ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 10;
-    ctx.beginPath(); ctx.arc(ptX, ptY, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.shadowBlur = 0;
+    ctx.fillStyle = I > maxI ? '#fb7185' : '#fbbf24';
+    ctx.beginPath(); ctx.arc(ptX, ptY, 5.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.3; ctx.stroke();
 
-    // Formula box underneath graph
-    const cardY = gy0 + 22;
-    const cardH = Math.max(40, plotY + plotH - cardY - 10);
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
-    ctx.fillRect(plotX + 12, cardY, plotW - 24, cardH);
-    ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
-    ctx.strokeRect(plotX + 12, cardY, plotW - 24, cardH);
-    ctx.textAlign = 'left';
-    ctx.font = 'bold 10px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#34d399';
-    ctx.fillText(`Conductance G = 1/R = ${(1 / this.R).toFixed(3)} S`, plotX + 20, cardY + 15);
-    if (cardH > 46) {
-      ctx.font = '10px "Inter", sans-serif';
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillText(`Power dissipated in R: P = V·I = ${P.toFixed(2)} W`, plotX + 20, cardY + 32);
+    if (hasCard) {
+      const cardY = gy0 + 22;
+      const cardH = Math.max(40, plotY + plotH - cardY - 10);
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+      ctx.fillRect(plotX + 12, cardY, plotW - 24, cardH);
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+      ctx.strokeRect(plotX + 12, cardY, plotW - 24, cardH);
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#34d399';
+      ctx.fillText(
+        isVI ? `Slope ΔV/ΔI = R = ${this.R.toFixed(1)} Ω  (G = ${(1 / this.R).toFixed(3)} S)` : `Slope G = 1/R = ${(1 / this.R).toFixed(3)} S`,
+        plotX + 20, cardY + 16
+      );
+      if (cardH > 46) {
+        ctx.font = '10px "Inter", sans-serif';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(`Power P = V·I = ${P.toFixed(2)} W${I > maxI ? '  (I clipped at 6A scale)' : ''}`, plotX + 20, cardY + 34);
+      }
     }
     ctx.restore();
   },
@@ -7657,23 +7707,25 @@ const ohmsSim = {
       { label: "Current I=V/R", val: `${I.toFixed(2)} A` },
       { label: "Power P=VI", val: `${this.power().toFixed(1)} W` },
       { label: "Switch Key K", val: this.switchClosed ? "CLOSED (ON)" : "OPEN (OFF)" },
-      { label: "Resistor View", val: this.resistorStyle === 'symbol' ? "Zig-Zag Symbol" : "Color Bands" }
+      { label: "Graph / Slope", val: this.graphMode === 'VI' ? `V vs I (R=${this.R}Ω)` : `I vs V (1/R=${(1/this.R).toFixed(3)}S)` }
     ];
   },
   presets: {
-    "Lab 12V Symbol": { V: 12, R: 10, resistorStyle: 'symbol', switchClosed: true },
-    "Color-Band Carbon Resistor": { V: 12, R: 22, resistorStyle: 'realistic', switchClosed: true },
-    "High-R Low Current": { V: 12, R: 47, resistorStyle: 'symbol', switchClosed: true }
+    "Lab 12V Symbol (I–V)": { V: 12, R: 10, resistorStyle: 'symbol', graphMode: 'IV', switchClosed: true },
+    "CBSE Prac: V vs I (Slope = R)": { V: 12, R: 12, resistorStyle: 'symbol', graphMode: 'VI', switchClosed: true },
+    "Color-Band Carbon Resistor": { V: 12, R: 22, resistorStyle: 'realistic', graphMode: 'IV', switchClosed: true },
+    "Low-R Steep Slope (4 Ω)": { V: 12, R: 4, resistorStyle: 'symbol', graphMode: 'IV', switchClosed: true }
   },
   buildControls() {
     return `
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 items-end text-xs">
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5 items-end text-xs">
         <div><div class="flex justify-between mb-1 text-slate-300"><span>Battery V</span><span id="valOhmsV" class="font-mono text-cyan-400">${this.V}V</span></div>
         <input type="range" id="ctrlOhmsV" min="1.5" max="24" step="0.5" value="${this.V}" class="w-full"></div>
         <div><div class="flex justify-between mb-1 text-slate-300"><span>Resistance R (Ω)</span><span id="valOhmsR" class="font-mono text-amber-400">${this.R} Ω</span></div>
         <input type="range" id="ctrlOhmsR" min="2" max="50" value="${this.R}" class="w-full"></div>
-        <div><button id="ctrlOhmsSwitch" class="w-full py-2 font-semibold rounded-lg border transition ${this.switchClosed ? 'bg-emerald-950/70 text-emerald-300 border-emerald-500/40' : 'bg-amber-950/70 text-amber-300 border-amber-500/40'}">Key K: ${this.switchClosed ? 'CLOSED (ON)' : 'OPEN (OFF)'}</button></div>
-        <div><button id="ctrlOhmsStyle" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold rounded-lg border border-slate-700 transition">View: ${this.resistorStyle === 'symbol' ? 'Zig-Zag Symbol' : 'Color Bands'}</button></div>
+        <div><button id="ctrlOhmsSwitch" class="w-full py-2 font-semibold rounded-lg border transition ${this.switchClosed ? 'bg-emerald-950/70 text-emerald-300 border-emerald-500/40' : 'bg-amber-950/70 text-amber-300 border-amber-500/40'}">Key K: ${this.switchClosed ? 'CLOSED' : 'OPEN'}</button></div>
+        <div><button id="ctrlOhmsGraph" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold rounded-lg border border-slate-700 transition">Graph: ${this.graphMode === 'VI' ? 'V vs I (Slope R)' : 'I vs V (1/R)'}</button></div>
+        <div><button id="ctrlOhmsStyle" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold rounded-lg border border-slate-700 transition">View: ${this.resistorStyle === 'symbol' ? 'Zig-Zag' : 'Color Bands'}</button></div>
       </div>`;
   },
   bindControls() {
@@ -7681,12 +7733,16 @@ const ohmsSim = {
     document.getElementById('ctrlOhmsR')?.addEventListener('input', (e) => { this.R = parseFloat(e.target.value); document.getElementById('valOhmsR').textContent = `${this.R} Ω`; });
     document.getElementById('ctrlOhmsSwitch')?.addEventListener('click', (e) => {
       this.switchClosed = !this.switchClosed;
-      e.target.textContent = `Key K: ${this.switchClosed ? 'CLOSED (ON)' : 'OPEN (OFF)'}`;
+      e.target.textContent = `Key K: ${this.switchClosed ? 'CLOSED' : 'OPEN'}`;
       e.target.className = `w-full py-2 font-semibold rounded-lg border transition ${this.switchClosed ? 'bg-emerald-950/70 text-emerald-300 border-emerald-500/40' : 'bg-amber-950/70 text-amber-300 border-amber-500/40'}`;
+    });
+    document.getElementById('ctrlOhmsGraph')?.addEventListener('click', (e) => {
+      this.graphMode = this.graphMode === 'IV' ? 'VI' : 'IV';
+      e.target.textContent = `Graph: ${this.graphMode === 'VI' ? 'V vs I (Slope R)' : 'I vs V (1/R)'}`;
     });
     document.getElementById('ctrlOhmsStyle')?.addEventListener('click', (e) => {
       this.resistorStyle = this.resistorStyle === 'symbol' ? 'realistic' : 'symbol';
-      e.target.textContent = `View: ${this.resistorStyle === 'symbol' ? 'Zig-Zag Symbol' : 'Color Bands'}`;
+      e.target.textContent = `View: ${this.resistorStyle === 'symbol' ? 'Zig-Zag' : 'Color Bands'}`;
     });
   },
   onMouseDown(x, y) {
@@ -7695,7 +7751,7 @@ const ohmsSim = {
       this.switchClosed = !this.switchClosed;
       const btn = document.getElementById('ctrlOhmsSwitch');
       if (btn) {
-        btn.textContent = `Key K: ${this.switchClosed ? 'CLOSED (ON)' : 'OPEN (OFF)'}`;
+        btn.textContent = `Key K: ${this.switchClosed ? 'CLOSED' : 'OPEN'}`;
         btn.className = `w-full py-2 font-semibold rounded-lg border transition ${this.switchClosed ? 'bg-emerald-950/70 text-emerald-300 border-emerald-500/40' : 'bg-amber-950/70 text-amber-300 border-amber-500/40'}`;
       }
       showToast(this.switchClosed ? 'Plug Key K closed — circuit ON' : 'Plug Key K opened — I = 0 A', 'info');
