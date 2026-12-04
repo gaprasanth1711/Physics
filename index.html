@@ -533,15 +533,15 @@
             <i data-lucide="sun" class="w-4 h-4 shrink-0 text-emerald-400"></i>
             <div>
               <div class="font-semibold leading-snug">Refraction &amp; Total Internal Reflection</div>
-              <div class="text-[10px] text-slate-400 hidden lg:block">Slab, Lenses, Prisms &amp; TIR · XII</div>
+              <div class="text-[10px] text-slate-400 hidden lg:block">Slab, Lenses, Prisms, Fiber &amp; TIR · XII</div>
             </div>
           </button>
 
           <button data-sim="electro" class="sim-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-medium transition text-left text-slate-300 hover:bg-slate-800/60 hover:text-white border border-transparent">
             <i data-lucide="zap" class="w-4 h-4 shrink-0 text-yellow-400"></i>
             <div>
-              <div class="font-semibold leading-snug">Electrostatics</div>
-              <div class="text-[10px] text-slate-400 hidden lg:block">Coulomb field & dipole · XII</div>
+              <div class="font-semibold leading-snug">Electrostatics &amp; Capacitor</div>
+              <div class="text-[10px] text-slate-400 hidden lg:block">Coulomb, Dipole &amp; Dielectric · XII</div>
             </div>
           </button>
 
@@ -549,7 +549,7 @@
             <i data-lucide="plug-zap" class="w-4 h-4 shrink-0 text-orange-400"></i>
             <div>
               <div class="font-semibold leading-snug">Current Electricity</div>
-              <div class="text-[10px] text-slate-400 hidden lg:block">Ohm's law & circuits · XII</div>
+              <div class="text-[10px] text-slate-400 hidden lg:block">Series, Parallel &amp; Meter Bridge · XII</div>
             </div>
           </button>
 
@@ -2738,6 +2738,54 @@
             }
           };
         }
+        if (this.shape === 'fiber') {
+          // Curved step-index optical fiber arch (Core rIn..rOut centered below at (0, arcCy))
+          const arcCy = 205 * s, rIn = 182 * s, rOut = 232 * s, alpha = 0.78;
+          const a1 = -Math.PI / 2 - alpha, a2 = -Math.PI / 2 + alpha;
+          const p1In = [rIn * Math.cos(a1), arcCy + rIn * Math.sin(a1)];
+          const p1Out = [rOut * Math.cos(a1), arcCy + rOut * Math.sin(a1)];
+          const p2Out = [rOut * Math.cos(a2), arcCy + rOut * Math.sin(a2)];
+          const p2In = [rIn * Math.cos(a2), arcCy + rIn * Math.sin(a2)];
+          const inAngRange = (x, y) => {
+            const th = Math.atan2(y - arcCy, x);
+            return th >= a1 - 1e-3 && th <= a2 + 1e-3;
+          };
+          return {
+            segments: [
+              [p1In[0], p1In[1], p1Out[0], p1Out[1], Math.sin(a1), -Math.cos(a1)],   // left entrance cap
+              [p2Out[0], p2Out[1], p2In[0], p2In[1], -Math.sin(a2), Math.cos(a2)]     // right exit cap
+            ],
+            arcs: [
+              { cx: 0, cy: arcCy, R: rOut, valid: inAngRange, sign: 1 },
+              { cx: 0, cy: arcCy, R: rIn, valid: inAngRange, sign: -1 }
+            ],
+            inside: (x, y) => {
+              const r = Math.hypot(x, y - arcCy);
+              return inAngRange(x, y) && r >= rIn && r <= rOut;
+            },
+            draw: (cx, cy, rot) => {
+              ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+              ctx.beginPath();
+              ctx.arc(0, arcCy, rOut, a1, a2, false);
+              ctx.arc(0, arcCy, rIn, a2, a1, true);
+              ctx.closePath();
+              ctx.restore();
+            },
+            drawCladding: (cx, cy, rot) => {
+              ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+              ctx.beginPath();
+              ctx.arc(0, arcCy, rOut + 15 * s, a1, a2, false);
+              ctx.arc(0, arcCy, rIn - 15 * s, a2, a1, true);
+              ctx.closePath();
+              ctx.restore();
+            },
+            entryPt: {
+              x: (rIn + rOut) * 0.5 * Math.cos(a1),
+              y: arcCy + (rIn + rOut) * 0.5 * Math.sin(a1),
+              ang: a1 + Math.PI / 2 // local forward tangent along fiber
+            }
+          };
+        }
         // 'circle'
         const R = 105 * s;
         return {
@@ -2751,20 +2799,21 @@
       },
 
       traceShapeRay(ox, oy, dx, dy, nEnv, nGlass, cx, cy, rotRad, geom, maxBounces = 7) {
+        const limit = this.shape === 'fiber' ? Math.max(maxBounces, 18) : maxBounces;
         const segsOut = []; // { x1, y1, x2, y2, inside, isTIR, hitX, hitY, nx, ny, theta1, theta2 }
         let curOx = ox, curOy = oy, curDx = dx, curDy = dy;
         const startLoc = this.toLocal(curOx, curOy, cx, cy, rotRad);
         let inside = geom.inside(startLoc.x, startLoc.y);
         let firstEntry = null, firstRefract = null, exitDeg = null, tirCount = 0;
 
-        for (let step = 0; step < maxBounces; step++) {
+        for (let step = 0; step < limit; step++) {
           const locO = this.toLocal(curOx, curOy, cx, cy, rotRad);
           const locD = this.dirToLocal(curDx, curDy, rotRad);
           let best = null;
 
           for (const [ax, ay, bx, by, nx, ny] of geom.segments) {
             const h = this.intersectRaySeg(locO.x, locO.y, locD.dx, locD.dy, ax, ay, bx, by, nx, ny);
-            if (h && (!best || h.t < best.t)) best = h;
+            if (h) { h.isSeg = true; if (!best || h.t < best.t) best = h; }
           }
           for (const arc of geom.arcs) {
             const h = this.intersectRayCircle(locO.x, locO.y, locD.dx, locD.dy, arc.cx, arc.cy, arc.R, arc.valid, arc.sign);
@@ -2781,8 +2830,9 @@
           const outNW = this.dirToWorld(best.nx, best.ny, rotRad);
           const dotOut = curDx * outNW.dx + curDy * outNW.dy;
           const entering = dotOut < 0;
-          const nFrom = entering ? nEnv : nGlass;
-          const nTo = entering ? nGlass : nEnv;
+          const effEnv = (this.shape === 'fiber' && best.isSeg) ? 1.00 : nEnv;
+          const nFrom = entering ? effEnv : nGlass;
+          const nTo = entering ? nGlass : effEnv;
           // Inward-opposing unit normal against ray
           const nx = entering ? outNW.dx : -outNW.dx;
           const ny = entering ? outNW.dy : -outNW.dy;
@@ -2847,7 +2897,7 @@
           slab: 'Rectangular Glass Slab', prism: 'Equilateral Triangular Prism (60°)',
           tirprism: 'Right-Angle TIR Prism (45°-90°-45°)', semi: 'Semi-Circular Block (TIR Lab)',
           convex: 'Biconvex Lens', concave: 'Biconcave Lens', circle: 'Circular Glass Core',
-          planar: 'Flat Media Boundary'
+          fiber: 'Optical Fiber Waveguide (Core n₂ / Cladding n₁)', planar: 'Flat Media Boundary'
         };
 
         if (this.shape === 'planar') {
@@ -2909,7 +2959,18 @@
         const rotRad = (this.shapeRotDeg * Math.PI) / 180;
         const geom = this.getShapeGeom(scale);
 
-        // Draw Translucent Optical Instrument Glass Body
+        // Draw Translucent Optical Instrument Glass Body (with Cladding Jacket for Optical Fiber)
+        if (this.shape === 'fiber' && geom.drawCladding) {
+          ctx.save();
+          geom.drawCladding(cx, cy, rotRad);
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.12)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+          ctx.setLineDash([4, 3]); ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
         ctx.save();
         geom.draw(cx, cy, rotRad);
         const glassAlpha = Math.min(0.36, 0.11 + (this.n2 - 1.0) * 0.16);
@@ -2945,6 +3006,17 @@
           const perpX = -baseDy, perpY = baseDx;
           const srcCx = cx - baseDx * dist, srcCy = cy - baseDy * dist;
           emitterOriginFn = (shiftPx) => ({ x: srcCx + perpX * shiftPx, y: srcCy + perpY * shiftPx });
+        } else if (this.shape === 'fiber' && geom.entryPt) {
+          const aimDist = 88 * scale;
+          const epW = this.toWorld(geom.entryPt.x, geom.entryPt.y, cx, cy, rotRad);
+          const launchWorld = rotRad + geom.entryPt.ang + angRad * 0.75;
+          baseDx = Math.cos(launchWorld);
+          baseDy = Math.sin(launchWorld);
+          const perpX = -baseDy, perpY = baseDx;
+          const shiftOff = this.rayOffset * 0.22 * scale;
+          const srcCx = epW.x - baseDx * aimDist + perpX * shiftOff;
+          const srcCy = epW.y - baseDy * aimDist + perpY * shiftOff;
+          emitterOriginFn = (shiftPx) => ({ x: srcCx + perpX * shiftPx * 0.35, y: srcCy + perpY * shiftPx * 0.35 });
         } else {
           const aimDist = Math.min(w * 0.40, 240 * scale);
           baseDx = Math.cos(angRad);
@@ -3082,7 +3154,7 @@
         const shapeLabels = {
           slab: 'Glass Slab', prism: '60° Prism', tirprism: '45° TIR Prism',
           semi: 'Semi-Circular Block', convex: 'Convex Lens', concave: 'Concave Lens',
-          circle: 'Circular Sphere', planar: 'Flat Interface'
+          circle: 'Circular Sphere', fiber: 'Optical Fiber (TIR)', planar: 'Flat Interface'
         };
         const nHigher = Math.max(this.n1, this.n2), nLower = Math.min(this.n1, this.n2);
         const critDeg = nHigher > nLower ? `${((Math.asin(nLower / nHigher) * 180) / Math.PI).toFixed(1)}°` : 'None';
@@ -3104,6 +3176,7 @@
         "Convex Lens (Converging)": { shape: 'convex', n1: 1.00, n2: 1.52, incidentAngleDeg: 0, rayOffset: 0, shapeRotDeg: 0, numRays: 5, dispersion: false },
         "Concave Lens (Diverging)": { shape: 'concave', n1: 1.00, n2: 1.52, incidentAngleDeg: 0, rayOffset: 0, shapeRotDeg: 0, numRays: 5, dispersion: false },
         "Circular Glass Sphere": { shape: 'circle', n1: 1.00, n2: 1.58, incidentAngleDeg: 12, rayOffset: -35, shapeRotDeg: 0, numRays: 3, dispersion: false },
+        "Optical Fiber Waveguide (TIR)": { shape: 'fiber', n1: 1.30, n2: 1.65, incidentAngleDeg: 12, rayOffset: 0, shapeRotDeg: 0, numRays: 3, dispersion: false },
         "Flat Boundary (Glass→Air TIR)": { shape: 'planar', n1: 1.55, n2: 1.00, incidentAngleDeg: 50, rayOffset: 0, shapeRotDeg: 0, numRays: 1, dispersion: false }
       },
 
@@ -3116,6 +3189,7 @@
           ['tirprism', '45° TIR Prism'],
           ['semi', 'Semi-Circular'],
           ['circle', 'Circle'],
+          ['fiber', 'Optical Fiber'],
           ['planar', 'Flat Interface']
         ];
         return `
@@ -3160,6 +3234,7 @@
             this.rayOffset = s === 'tirprism' ? -20 : 0;
             if (s === 'convex' || s === 'concave') { this.numRays = 5; this.incidentAngleDeg = 0; }
             else if (s === 'semi') { this.numRays = 1; this.incidentAngleDeg = 52; }
+            else if (s === 'fiber') { this.numRays = 3; this.n1 = 1.30; this.n2 = 1.65; this.incidentAngleDeg = 12; }
             else if (s === 'planar') { this.numRays = 1; this.n1 = 1.55; this.n2 = 1.0; this.incidentAngleDeg = 48; }
             else { if (this.n1 > 1.2) this.n1 = 1.0; if (this.n2 < 1.2) this.n2 = 1.52; this.numRays = 1; }
             refresh();
@@ -3231,15 +3306,53 @@
        5b. GRADE-12 CBSE: ELECTROSTATICS (Coulomb field visualizer)
        ========================================================== */
     const electroSim = {
-      name: "Electrostatics: Point-Charge Field",
-      q1: 5, q2: -5, // micro-coulomb
-      separation: 220, // px between charges
+      name: "Electrostatics & Parallel-Plate Capacitor · XII",
+      mode: 'charges',       // 'charges' | 'capacitor'
+      q1: 5, q2: -5,         // micro-coulomb
+      separation: 220,       // px between charges
       showEq: true,
       useQ2: true,
       testTrail: [],
+      // Parallel-Plate Capacitor parameters (CBSE XII Ch-2)
+      plateDistMm: 20,       // plate gap d (10..50 mm)
+      plateAreaCm2: 200,     // plate area A (100..500 cm^2)
+      voltageV: 60,          // battery V0 (10..120 V)
+      kappa: 4.0,            // dielectric constant (1.0..6.0)
+      slabInsert: 0.65,      // fractional insertion (0..1)
+      batteryConn: true,     // true: V = V0 const | false: Q = Q_iso const
+      qIsoPc: 531.2,         // isolated charge in pC stored at disconnection
+      _draggingSlab: false,
+      _capGeom: null,
+
       init() { this.reset(); },
-      reset() { this.testTrail = []; },
+      reset() {
+        this.testTrail = [];
+        this._draggingSlab = false;
+        this.syncIsolatedCharge();
+      },
       update(dt) {},
+
+      capState() {
+        const eps0 = 8.854e-12;
+        const dM = this.plateDistMm * 1e-3;
+        const aM2 = this.plateAreaCm2 * 1e-4;
+        const C0F = (eps0 * aM2) / dM;
+        const f = Math.max(0, Math.min(1, this.slabInsert));
+        const effFactor = (1 - f) + f * this.kappa;
+        const CF = C0F * effFactor;
+        const C0pF = C0F * 1e12;
+        const CpF = CF * 1e12;
+        const V = this.batteryConn ? this.voltageV : (this.qIsoPc / Math.max(1e-6, CpF));
+        const QpC = CpF * V;
+        const Em = V / dM; // V/m = N/C
+        const UnJ = 0.5 * CpF * 1e-12 * V * V * 1e9; // nano-Joules
+        return { C0pF, CpF, V, QpC, Em, UnJ, f, effFactor };
+      },
+
+      syncIsolatedCharge() {
+        const c = this.capState();
+        this.qIsoPc = this.batteryConn ? c.QpC : this.qIsoPc;
+      },
       fieldAt(x, y) {
         const w = canvas.width / dpr, h = canvas.height / dpr;
         const c1 = { x: w / 2 - (this.useQ2 ? this.separation / 2 : 0), y: h / 2 };
@@ -3256,8 +3369,151 @@
         const a = comp(this.q1, c1), b = comp(q2eff, c2);
         return { fx: a.fx + b.fx, fy: a.fy + b.fy, c1, c2 };
       },
+      renderCapacitorView(w, h) {
+        const st = this.capState();
+        const isNarrow = w < 720;
+        const stageW = isNarrow ? w : w * 0.60;
+        const stageH = isNarrow ? h * 0.56 : h;
+        const cx = stageW * 0.52, cy = stageH * 0.50;
+
+        const plateW = Math.min(stageW * 0.56, 170 + (this.plateAreaCm2 - 100) * 0.25);
+        const gapPx = Math.min(stageH * 0.44, 52 + (this.plateDistMm - 10) * 2.2);
+        const pL = cx - plateW * 0.5, pR = cx + plateW * 0.5;
+        const topY = cy - gapPx * 0.5, botY = cy + gapPx * 0.5;
+        const slabMaxW = plateW;
+        const slabX = pR - st.f * plateW; // slides cleanly in from right side
+        this._capGeom = { pL, pR, topY, botY, plateW, hitX0: pL - 20, hitX1: pR + plateW * 0.65 };
+
+        ctx.save();
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left';
+        ctx.fillText(`PARALLEL-PLATE CAPACITOR (${this.batteryConn ? 'Battery CONNECTED · V = const' : 'Battery DISCONNECTED · Q = const'})`, 14, 22);
+
+        const wireX = Math.max(36, pL - 62);
+        const swOpen = !this.batteryConn;
+        ctx.strokeStyle = this.batteryConn ? '#f59e0b' : '#475569';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(pL, topY - 4); ctx.lineTo(wireX, topY - 4);
+        ctx.lineTo(wireX, cy - 28);
+        if (!swOpen) {
+          ctx.lineTo(wireX, cy - 8);
+        } else {
+          ctx.moveTo(wireX, cy - 28); ctx.lineTo(wireX - 13, cy - 12);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = this.batteryConn ? '#0284c7' : '#475569';
+        ctx.beginPath();
+        ctx.moveTo(pL, botY + 4); ctx.lineTo(wireX, botY + 4); ctx.lineTo(wireX, cy + 12);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(wireX - 11, cy - 7); ctx.lineTo(wireX + 11, cy - 7); ctx.stroke();
+        ctx.strokeStyle = '#f87171'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(wireX - 6, cy + 3); ctx.lineTo(wireX + 6, cy + 3); ctx.stroke();
+        ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = this.batteryConn ? '#fbbf24' : '#94a3b8';
+        ctx.textAlign = 'right';
+        ctx.fillText(this.batteryConn ? `${this.voltageV}V ON` : 'ISOLATED', wireX - 14, cy);
+
+        ctx.fillStyle = '#334155'; ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2;
+        ctx.fillRect(pL, topY - 10, plateW, 10); ctx.strokeRect(pL, topY - 10, plateW, 10);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.fillRect(pL, botY, plateW, 10); ctx.strokeRect(pL, botY, plateW, 10);
+
+        const nCols = Math.max(6, Math.round(plateW / 24));
+        const eRatio = Math.min(1, st.V / 120);
+        for (let i = 0; i < nCols; i++) {
+          const ex = pL + ((i + 0.5) / nCols) * plateW;
+          const inSlab = ex >= slabX && st.f > 0.02;
+          ctx.strokeStyle = inSlab ? `rgba(168, 85, 247, ${0.35 + eRatio * 0.45})` : `rgba(34, 211, 238, ${0.35 + eRatio * 0.55})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(ex, topY + 2); ctx.lineTo(ex, botY - 2); ctx.stroke();
+          const ay = cy + 4;
+          ctx.fillStyle = ctx.strokeStyle;
+          ctx.beginPath(); ctx.moveTo(ex, ay + 5); ctx.lineTo(ex - 3.5, ay - 2); ctx.lineTo(ex + 3.5, ay - 2); ctx.closePath(); ctx.fill();
+        }
+
+        const chargeDensity = Math.max(4, Math.min(12, Math.round(st.QpC / 120)));
+        ctx.font = 'bold 10px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+        for (let i = 0; i < chargeDensity; i++) {
+          const qx = pL + ((i + 0.5) / chargeDensity) * plateW;
+          ctx.fillStyle = '#fb7185'; ctx.fillText('+', qx, topY - 14);
+          ctx.fillStyle = '#38bdf8'; ctx.fillText('−', qx, botY + 21);
+        }
+
+        const slabDrawW = plateW;
+        const slabDrawH = gapPx - 6;
+        ctx.fillStyle = `rgba(245, 158, 11, ${Math.min(0.45, 0.12 + (this.kappa - 1) * 0.06)})`;
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+        ctx.fillRect(slabX, topY + 3, slabDrawW, slabDrawH);
+        ctx.strokeRect(slabX, topY + 3, slabDrawW, slabDrawH);
+        if (this.kappa > 1.05 && st.f > 0.05) {
+          const bCount = Math.max(2, Math.round(st.f * 7));
+          ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+          for (let b = 0; b < bCount; b++) {
+            const bx = slabX + ((b + 0.5) / bCount) * (plateW * Math.min(1, st.f + 0.02));
+            if (bx <= pR - 4) {
+              ctx.fillStyle = '#38bdf8'; ctx.fillText('−', bx, topY + 14);
+              ctx.fillStyle = '#fb7185'; ctx.fillText('+', bx, botY - 6);
+            }
+          }
+        }
+        ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center';
+        ctx.fillText(`Dielectric κ = ${this.kappa.toFixed(1)} (${(st.f * 100).toFixed(0)}% in) ↔`, slabX + slabMaxW * 0.5, cy);
+
+        const plotX = isNarrow ? 12 : w * 0.61;
+        const plotY = isNarrow ? h * 0.57 : 14;
+        const plotW = isNarrow ? w - 24 : w * 0.37;
+        const plotH = isNarrow ? h * 0.40 : h - 38;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; ctx.lineWidth = 1.2;
+        ctx.fillRect(plotX, plotY, plotW, plotH); ctx.strokeRect(plotX, plotY, plotW, plotH);
+
+        ctx.font = 'bold 11px "Inter", sans-serif';
+        ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left';
+        ctx.fillText('Dielectric Effects Summary', plotX + 14, plotY + 22);
+
+        const rows = [
+          ['Capacitance C', `${st.CpF.toFixed(1)} pF`, Math.min(1, st.CpF / 120), '#22d3ee'],
+          ['Plate Charge Q', `${st.QpC.toFixed(0)} pC`, Math.min(1, st.QpC / 4000), '#34d399'],
+          ['Voltage V', `${st.V.toFixed(1)} V`, Math.min(1, st.V / 120), '#fbbf24'],
+          ['Energy U = ½CV²', `${st.UnJ.toFixed(1)} nJ`, Math.min(1, st.UnJ / 250), '#c084fc']
+        ];
+        const barW = Math.max(60, plotW - 32);
+        const rowGap = plotH > 230 ? 44 : 33;
+        rows.forEach(([lbl, val, frac, col], idx) => {
+          const ry = plotY + 46 + idx * rowGap;
+          ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'left'; ctx.fillText(lbl, plotX + 14, ry);
+          ctx.textAlign = 'right'; ctx.fillStyle = col; ctx.fillText(val, plotX + plotW - 14, ry);
+          ctx.fillStyle = 'rgba(30, 41, 59, 0.9)'; ctx.fillRect(plotX + 14, ry + 5, barW, 7);
+          ctx.fillStyle = col; ctx.fillRect(plotX + 14, ry + 5, barW * Math.max(0.03, frac), 7);
+        });
+
+        const footBoxY = plotY + 46 + 4 * rowGap + 4;
+        if (plotY + plotH - footBoxY > 36) {
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+          ctx.fillRect(plotX + 12, footBoxY, plotW - 24, plotY + plotH - footBoxY - 10);
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+          ctx.strokeRect(plotX + 12, footBoxY, plotW - 24, plotY + plotH - footBoxY - 10);
+          ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#fbbf24'; ctx.textAlign = 'left';
+          ctx.fillText(this.batteryConn ? 'V=const ⇒ Q↑, C↑, U↑, E=V/d const' : 'Q=const ⇒ C↑, V↓, E↓, U=Q²/2C ↓', plotX + 18, footBoxY + 18);
+          if (plotY + plotH - footBoxY > 52) {
+            ctx.font = '9.5px "Inter", sans-serif'; ctx.fillStyle = '#cbd5e1';
+            ctx.fillText('C = ε₀A/d · [(1 − f) + κf]  (Drag slab ↔)', plotX + 18, footBoxY + 35);
+          }
+        }
+        ctx.restore();
+      },
       render() {
         const w = canvas.width / dpr, h = canvas.height / dpr;
+        if (this.mode === 'capacitor') {
+          this.renderCapacitorView(w, h);
+          return;
+        }
         const step = 52;
         // field vectors: large white arrows like reference, black UI background
         for (let gx = step / 2; gx < w; gx += step) {
@@ -3329,6 +3585,17 @@
         ctx.fillText(`r = ${r_cm}cm · F = k|q1 q2|/r² ≈ ${F.toExponential(2)} N`, 14, h - 14);
       },
       getMetrics() {
+        if (this.mode === 'capacitor') {
+          const st = this.capState();
+          return [
+            { label: "Battery State", val: this.batteryConn ? "Connected (V=const)" : "Disconnected (Q=const)" },
+            { label: "Capacitance C", val: `${st.CpF.toFixed(2)} pF (C₀=${st.C0pF.toFixed(1)})` },
+            { label: "Plate Charge Q", val: `${st.QpC.toFixed(1)} pC` },
+            { label: "Plate Voltage V", val: `${st.V.toFixed(1)} V` },
+            { label: "Electric Field E", val: `${(st.Em / 1000).toFixed(2)} kV/m` },
+            { label: "Stored Energy U", val: `${st.UnJ.toFixed(2)} nJ` }
+          ];
+        }
         const r_cm = this.separation / 20, r_m = r_cm / 100;
         if (!this.useQ2) return [
           { label: "Mode", val: "Single charge (q1 only)" },
@@ -3348,12 +3615,42 @@
         ];
       },
       presets: {
-        "Electric Dipole": { q1: 5, q2: -5, separation: 220 },
-        "Like Repulsion": { q1: 6, q2: 6, separation: 240 },
-        "Unequal Pair": { q1: 8, q2: -3, separation: 200 }
+        "Electric Dipole": { mode: 'charges', q1: 5, q2: -5, separation: 220 },
+        "Like Repulsion": { mode: 'charges', q1: 6, q2: 6, separation: 240 },
+        "Capacitor + Slab (Battery ON · V=const)": {
+          setup(sim) { sim.mode = 'capacitor'; sim.batteryConn = true; sim.kappa = 4.0; sim.slabInsert = 0.70; sim.plateDistMm = 20; sim.plateAreaCm2 = 200; sim.voltageV = 60; sim.syncIsolatedCharge(); }
+        },
+        "Capacitor + Slab (Battery OFF · Q=const)": {
+          setup(sim) { sim.mode = 'capacitor'; sim.batteryConn = true; sim.kappa = 4.0; sim.slabInsert = 0.0; sim.plateDistMm = 20; sim.plateAreaCm2 = 200; sim.voltageV = 60; sim.syncIsolatedCharge(); sim.batteryConn = false; sim.slabInsert = 0.75; }
+        }
       },
       buildControls() {
+        const isCap = this.mode === 'capacitor';
+        const modeBar = `
+          <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 mb-2 border-b border-slate-800/80">
+            <div class="flex flex-wrap items-center gap-1">
+              <button data-elec-mode="charges" class="elec-mode-btn px-2.5 py-1 rounded-lg font-semibold border transition ${!isCap ? 'bg-cyan-600 text-white border-cyan-500' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'}">Coulomb Field &amp; Dipole</button>
+              <button data-elec-mode="capacitor" class="elec-mode-btn px-2.5 py-1 rounded-lg font-semibold border transition ${isCap ? 'bg-cyan-600 text-white border-cyan-500' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'}">Parallel-Plate Capacitor (Dielectric)</button>
+            </div>
+            ${isCap ? `<button id="btnCapBat" class="px-2.5 py-1 rounded-lg border font-semibold transition ${this.batteryConn ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-amber-600 text-white border-amber-500'}">${this.batteryConn ? '🔋 Battery: ON (V=const)' : '🔌 Battery: OFF (Q=const)'}</button>` : ''}
+          </div>`;
+        if (isCap) {
+          return `<div class="space-y-1 text-xs">${modeBar}
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Slab Insert</span><span id="valCapIns" class="font-mono text-amber-400">${Math.round(this.slabInsert * 100)}%</span></div>
+              <input type="range" id="ctrlCapIns" min="0" max="1" step="0.02" value="${this.slabInsert}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Dielectric κ</span><span id="valCapKap" class="font-mono text-cyan-400">${this.kappa.toFixed(1)}</span></div>
+              <input type="range" id="ctrlCapKap" min="1.0" max="6.0" step="0.2" value="${this.kappa}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Gap d</span><span id="valCapD" class="font-mono text-purple-400">${this.plateDistMm} mm</span></div>
+              <input type="range" id="ctrlCapD" min="10" max="50" step="2" value="${this.plateDistMm}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Area A</span><span id="valCapA" class="font-mono text-emerald-400">${this.plateAreaCm2} cm²</span></div>
+              <input type="range" id="ctrlCapA" min="100" max="500" step="20" value="${this.plateAreaCm2}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Battery V₀</span><span id="valCapV" class="font-mono text-rose-400">${this.voltageV} V</span></div>
+              <input type="range" id="ctrlCapV" min="10" max="120" step="5" value="${this.voltageV}" class="w-full" ${this.batteryConn ? '' : 'disabled'}></div>
+            </div></div>`;
+        }
         return `
+          <div class="text-xs">${modeBar}
           <div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs">
             <div><div class="flex justify-between mb-1 text-slate-300"><span>Charge q1 (µC)</span><span id="valQ1" class="font-mono text-cyan-400">${this.q1}</span></div>
             <input type="range" id="ctrlQ1" min="-10" max="10" step="1" value="${this.q1}" class="w-full"></div>
@@ -3370,9 +3667,30 @@
             <input type="checkbox" id="ctrlEq" ${this.showEq ? 'checked' : ''} class="rounded border-slate-700 bg-slate-800 text-cyan-500 focus:ring-0">
             <span>Equipotential surfaces</span>
           </label>
-          <div class="mt-2 text-[11px] font-mono text-slate-400" id="forceSteps"></div>`;
+          <div class="mt-2 text-[11px] font-mono text-slate-400" id="forceSteps"></div></div>`;
       },
       bindControls() {
+        const refresh = () => {
+          controlsPanel.innerHTML = this.buildControls();
+          this.bindControls();
+        };
+        document.querySelectorAll('.elec-mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.mode = btn.dataset.elecMode;
+            if (this.mode === 'capacitor') this.syncIsolatedCharge();
+            refresh();
+          });
+        });
+        document.getElementById('btnCapBat')?.addEventListener('click', () => {
+          if (this.batteryConn) this.syncIsolatedCharge();
+          this.batteryConn = !this.batteryConn;
+          refresh();
+        });
+        document.getElementById('ctrlCapIns')?.addEventListener('input', (e) => { this.slabInsert = parseFloat(e.target.value); document.getElementById('valCapIns').textContent = `${Math.round(this.slabInsert * 100)}%`; });
+        document.getElementById('ctrlCapKap')?.addEventListener('input', (e) => { this.kappa = parseFloat(e.target.value); document.getElementById('valCapKap').textContent = this.kappa.toFixed(1); });
+        document.getElementById('ctrlCapD')?.addEventListener('input', (e) => { this.plateDistMm = parseFloat(e.target.value); document.getElementById('valCapD').textContent = `${this.plateDistMm} mm`; });
+        document.getElementById('ctrlCapA')?.addEventListener('input', (e) => { this.plateAreaCm2 = parseFloat(e.target.value); document.getElementById('valCapA').textContent = `${this.plateAreaCm2} cm²`; });
+        document.getElementById('ctrlCapV')?.addEventListener('input', (e) => { this.voltageV = parseFloat(e.target.value); document.getElementById('valCapV').textContent = `${this.voltageV} V`; this.syncIsolatedCharge(); });
         const steps = () => {
           const el = document.getElementById('forceSteps');
           if (!el) return;
@@ -3393,7 +3711,26 @@
           if (sr) sr.disabled = !this.useQ2;
           steps();
         });
-      }
+      },
+      onMouseDown(x, y) {
+        if (this.mode !== 'capacitor' || !this._capGeom) return;
+        const g = this._capGeom;
+        if (x >= g.hitX0 && x <= g.hitX1 && y >= g.topY - 25 && y <= g.botY + 25) {
+          this._draggingSlab = true;
+          this.onMouseMove(x, y);
+        }
+      },
+      onMouseMove(x, y) {
+        if (!this._draggingSlab || !this._capGeom) return;
+        const g = this._capGeom;
+        const raw = (g.pR - x) / Math.max(40, g.plateW);
+        this.slabInsert = Math.max(0, Math.min(1, Math.round(raw * 50) / 50));
+        const el = document.getElementById('ctrlCapIns');
+        const lbl = document.getElementById('valCapIns');
+        if (el) el.value = this.slabInsert;
+        if (lbl) lbl.textContent = `${Math.round(this.slabInsert * 100)}%`;
+      },
+      onMouseUp() { this._draggingSlab = false; }
     };
 
     /* ==========================================================
@@ -3673,14 +4010,27 @@
     };
 
     const circuitSim = {
-      name: "Current Electricity: DC Circuit Lab",
-      V: 12, R1: 10, R2: 20, mode: 'series',
+      name: "Current Electricity: DC & Meter Bridge · XII",
+      V: 12, R1: 10, R2: 20, mode: 'series', // 'series' | 'parallel' | 'meterbridge'
       resistorStyle: 'symbol', // 'symbol' | 'realistic'
+      jockeyCm: 55.0,          // Meter bridge jockey position l (2..98 cm)
+      _draggingJockey: false,
+      _bridgeGeom: null,
       phase: 0, phase1: 0, phase2: 0, glow: 0,
       init() { this.reset(); },
-      reset() { this.phase = 0; this.phase1 = 0; this.phase2 = 0; this.glow = 0; },
+      reset() { this.phase = 0; this.phase1 = 0; this.phase2 = 0; this.glow = 0; this._draggingJockey = false; },
       req() { return this.mode === 'series' ? this.R1 + this.R2 : (this.R1 * this.R2) / Math.max(1, this.R1 + this.R2); },
       current() { return this.V / Math.max(0.5, this.req()); },
+      bridgeState() {
+        const R = this.R1, X = this.R2, l = Math.max(2, Math.min(98, this.jockeyCm));
+        const rem = 100 - l;
+        const lNull = (100 * R) / (R + X);
+        const dvG = this.V * (X * l - R * rem) / (100 * (R + X));
+        const ig = dvG / 15; // scaled Galvanometer current (A, approx 15 ohm coil + wire)
+        const isNull = Math.abs(l - lNull) <= 0.8;
+        const xMeasured = (R * rem) / l;
+        return { R, X, l, rem, lNull, dvG, ig, isNull, xMeasured };
+      },
       update(dt) {
         const I = this.current();
         this.phase = (this.phase + dt * (0.2 + Math.min(4.5, I) * 0.35)) % 1;
@@ -3698,6 +4048,7 @@
         const cx = appW / 2, cy = appH / 2;
         const I = this.current();
         const isSeries = this.mode === 'series';
+        const isBridge = this.mode === 'meterbridge';
         const I1 = isSeries ? I : this.V / Math.max(0.5, this.R1);
         const I2 = isSeries ? I : this.V / Math.max(0.5, this.R2);
         const V1 = isSeries ? I * this.R1 : this.V;
@@ -3710,7 +4061,92 @@
         const xL = cx - rw / 2, xR = cx + rw / 2;
         const yT = cy - rh / 2, yB = cy + rh / 2;
 
-        if (isSeries) {
+        if (isBridge) {
+          const b = this.bridgeState();
+          const bW = Math.min(appW - 36, 440);
+          const bx0 = cx - bW * 0.5, bx1 = cx + bW * 0.5;
+          const wireY = cy + rh * 0.14;
+          const stripTopY = cy - rh * 0.42;
+          this._bridgeGeom = { bx0, bx1, bW, wireY, hitTop: wireY - 40, hitBot: wireY + 42 };
+
+          // Wooden apparatus baseplate & ruler
+          ctx.save();
+          ctx.fillStyle = 'rgba(30, 41, 59, 0.75)';
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; ctx.lineWidth = 1.4;
+          ctx.fillRect(bx0 - 14, stripTopY - 26, bW + 28, (wireY - stripTopY) + 74);
+          ctx.strokeRect(bx0 - 14, stripTopY - 26, bW + 28, (wireY - stripTopY) + 74);
+
+          // Thick Copper L-strips & center B strip
+          const gap1L = bx0 + bW * 0.18, gap1R = bx0 + bW * 0.42;
+          const gap2L = bx0 + bW * 0.58, gap2R = bx0 + bW * 0.82;
+          const midB = bx0 + bW * 0.50;
+          ctx.strokeStyle = '#d97706'; ctx.lineWidth = 6.5; ctx.lineCap = 'square';
+          ctx.beginPath();
+          ctx.moveTo(bx0, wireY); ctx.lineTo(bx0, stripTopY); ctx.lineTo(gap1L, stripTopY); // Left L-strip (A)
+          ctx.moveTo(gap1R, stripTopY); ctx.lineTo(gap2L, stripTopY);                      // Middle strip (B)
+          ctx.moveTo(gap2R, stripTopY); ctx.lineTo(bx1, stripTopY); ctx.lineTo(bx1, wireY); // Right L-strip (C)
+          ctx.stroke();
+
+          // Gap resistors R (Known Resistance Box) & X (Unknown)
+          circuitRenderHelpers.drawResistor((gap1L + gap1R) * 0.5, stripTopY, Math.max(54, gap1R - gap1L), b.R, 2, this.resistorStyle, `Known R = ${b.R} Ω`, '');
+          circuitRenderHelpers.drawResistor((gap2L + gap2R) * 0.5, stripTopY, Math.max(54, gap2R - gap2L), b.X, 2, this.resistorStyle, `Unknown X = ${b.X} Ω`, '');
+
+          // 100 cm uniform resistance wire A -> C & Scale
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(bx0, wireY); ctx.lineTo(bx1, wireY); ctx.stroke();
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(bx0, wireY + 8, bW, 18);
+          ctx.strokeStyle = '#475569'; ctx.lineWidth = 1; ctx.strokeRect(bx0, wireY + 8, bW, 18);
+          ctx.font = '8.5px "JetBrains Mono", monospace'; ctx.fillStyle = '#cbd5e1'; ctx.textAlign = 'center';
+          for (let cm = 0; cm <= 100; cm += 10) {
+            const tx = bx0 + (cm / 100) * bW;
+            ctx.beginPath(); ctx.moveTo(tx, wireY + 8); ctx.lineTo(tx, wireY + 13); ctx.stroke();
+            if (cm % 20 === 0) ctx.fillText(`${cm}`, tx, wireY + 23);
+          }
+
+          // Battery connected below wire across A and C
+          const batY = wireY + 62;
+          circuitRenderHelpers.drawWire(bx0, wireY, bx0, batY, '#f59e0b', 2.4);
+          circuitRenderHelpers.drawWire(bx0, batY, bx1, batY, '#0284c7', 2.4);
+          circuitRenderHelpers.drawWire(bx1, batY, bx1, wireY, '#0284c7', 2.4);
+          circuitRenderHelpers.drawBattery(cx, batY, this.V, false);
+
+          // Jockey J at l cm + Galvanometer branch B -> G -> J
+          const jx = bx0 + (b.l / 100) * bW;
+          const galvY = stripTopY + (wireY - stripTopY) * 0.45;
+          circuitRenderHelpers.drawWire(midB, stripTopY, midB, galvY, b.isNull ? '#34d399' : '#e2e8f0', 1.8);
+          circuitRenderHelpers.drawWire(midB, galvY, jx, galvY, b.isNull ? '#34d399' : '#e2e8f0', 1.8);
+          circuitRenderHelpers.drawWire(jx, galvY, jx, wireY - 4, b.isNull ? '#34d399' : '#e2e8f0', 1.8);
+          if (!b.isNull) {
+            const flowDir = b.ig > 0;
+            circuitRenderHelpers.drawFlowPulses(flowDir ? midB : jx, galvY, flowDir ? jx : midB, galvY, Math.abs(b.ig) * 2.5, this.phase, '#fb7185', 3);
+          }
+
+          // Center-Zero Galvanometer Dial
+          const deflect = Math.tanh((b.l - b.lNull) / 14);
+          const gCol = b.isNull ? '#34d399' : '#f43f5e';
+          ctx.fillStyle = '#090d16'; ctx.strokeStyle = gCol; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(midB, galvY, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          const nAng = -Math.PI / 2 + deflect * (Math.PI * 0.36);
+          ctx.strokeStyle = b.isNull ? '#34d399' : '#facc15'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(midB, galvY + 6); ctx.lineTo(midB + Math.cos(nAng) * 12, galvY + 6 + Math.sin(nAng) * 12); ctx.stroke();
+          ctx.font = 'bold 9.5px "JetBrains Mono", monospace'; ctx.fillStyle = gCol; ctx.textAlign = 'center';
+          ctx.fillText('G', midB, galvY - 4);
+          ctx.fillStyle = b.isNull ? '#34d399' : '#fda4af';
+          ctx.fillText(b.isNull ? 'I_g = 0 (NULL!)' : `I_g=${(b.ig * 1000).toFixed(0)}mA`, midB, galvY - 22);
+
+          // Draggable Jockey head at jx
+          ctx.fillStyle = b.isNull ? '#34d399' : '#22d3ee';
+          ctx.beginPath();
+          ctx.moveTo(jx - 6, wireY - 12); ctx.lineTo(jx + 6, wireY - 12); ctx.lineTo(jx, wireY); ctx.closePath();
+          ctx.fill();
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
+          ctx.fillText(`J (${b.l.toFixed(1)} cm)`, jx, wireY - 16);
+
+          ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.fillStyle = b.isNull ? '#34d399' : '#94a3b8';
+          ctx.fillText(b.isNull ? `BALANCED! l = ${b.l.toFixed(1)} cm → X = R(100−l)/l = ${b.xMeasured.toFixed(2)} Ω` : `Drag Jockey J along 0–100 cm wire toward Null (${b.lNull.toFixed(1)} cm)`, cx, Math.min(appH - 8, batY + 38));
+          ctx.restore();
+        } else if (isSeries) {
           // High-potential segment (+ terminal up to R1), mid drop wire (R1 -> R2), return 0V wire
           const r1x = cx - rw * 0.21;
           const r2x = cx + rw * 0.21;
@@ -3804,48 +4240,94 @@
         ctx.font = 'bold 11px "Inter", sans-serif';
         ctx.fillStyle = '#38bdf8';
         ctx.textAlign = 'left';
-        ctx.fillText(`${isSeries ? 'Series' : 'Parallel'} Circuit Breakdown (Req = ${this.req().toFixed(2)} Ω)`, plotX + 14, plotY + 22);
+        if (isBridge) {
+          const b = this.bridgeState();
+          ctx.fillText(`Meter Bridge (Wheatstone Null Balance)`, plotX + 14, plotY + 22);
+          const barW = Math.max(80, plotW - 36);
+          const drawBarRow = (yOff, label, valTxt, frac, col) => {
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'left';
+            ctx.fillText(label, plotX + 16, yOff);
+            ctx.textAlign = 'right'; ctx.fillStyle = col;
+            ctx.fillText(valTxt, plotX + plotW - 16, yOff);
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
+            ctx.fillRect(plotX + 16, yOff + 6, barW, 8);
+            ctx.fillStyle = col;
+            ctx.fillRect(plotX + 16, yOff + 6, barW * Math.min(1, Math.max(0.02, frac)), 8);
+          };
+          const rowGap = plotH > 220 ? 44 : 34;
+          drawBarRow(plotY + 48, `Left Arm l (0→J)`, `${b.l.toFixed(1)} cm  (R=${b.R}Ω)`, b.l / 100, '#fbbf24');
+          drawBarRow(plotY + 48 + rowGap, `Right Arm 100−l`, `${b.rem.toFixed(1)} cm  (X=${b.X}Ω)`, b.rem / 100, '#c084fc');
+          drawBarRow(plotY + 48 + rowGap * 2, `Balance Error |l − l₀|`, b.isNull ? '0.0 cm (NULL ⚡)' : `${Math.abs(b.l - b.lNull).toFixed(1)} cm (l₀=${b.lNull.toFixed(1)}cm)`, Math.min(1, Math.abs(b.l - b.lNull) / 50), b.isNull ? '#34d399' : '#f43f5e');
+          const eqY = plotY + 48 + rowGap * 3 + 6;
+          if (plotY + plotH - eqY > 38) {
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+            ctx.fillRect(plotX + 12, eqY, plotW - 24, plotY + plotH - eqY - 12);
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+            ctx.strokeRect(plotX + 12, eqY, plotW - 24, plotY + plotH - eqY - 12);
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#34d399'; ctx.textAlign = 'left';
+            ctx.fillText(`X = R·(100 − l)/l = ${b.xMeasured.toFixed(2)} Ω  (True X = ${b.X} Ω)`, plotX + 20, eqY + 17);
+            if (plotY + plotH - eqY > 54) {
+              ctx.font = '10px "Inter", sans-serif'; ctx.fillStyle = '#cbd5e1';
+              ctx.fillText(`Wheatstone null condition: R / l = X / (100 − l) ⇒ I_g = 0`, plotX + 20, eqY + 35);
+            }
+          }
+        } else {
+          ctx.fillText(`${isSeries ? 'Series' : 'Parallel'} Circuit Breakdown (Req = ${this.req().toFixed(2)} Ω)`, plotX + 14, plotY + 22);
 
-        const barW = Math.max(80, plotW - 36);
-        const maxP = Math.max(10, P1 + P2);
-        const drawBarRow = (yOff, label, valTxt, frac, col) => {
-          ctx.font = '10px "JetBrains Mono", monospace';
-          ctx.fillStyle = '#e2e8f0';
-          ctx.textAlign = 'left';
-          ctx.fillText(label, plotX + 16, yOff);
-          ctx.textAlign = 'right';
-          ctx.fillStyle = col;
-          ctx.fillText(valTxt, plotX + plotW - 16, yOff);
-          ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
-          ctx.fillRect(plotX + 16, yOff + 6, barW, 8);
-          ctx.fillStyle = col;
-          ctx.fillRect(plotX + 16, yOff + 6, barW * Math.min(1, Math.max(0.02, frac)), 8);
-        };
+          const barW = Math.max(80, plotW - 36);
+          const maxP = Math.max(10, P1 + P2);
+          const drawBarRow = (yOff, label, valTxt, frac, col) => {
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#e2e8f0';
+            ctx.textAlign = 'left';
+            ctx.fillText(label, plotX + 16, yOff);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = col;
+            ctx.fillText(valTxt, plotX + plotW - 16, yOff);
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
+            ctx.fillRect(plotX + 16, yOff + 6, barW, 8);
+            ctx.fillStyle = col;
+            ctx.fillRect(plotX + 16, yOff + 6, barW * Math.min(1, Math.max(0.02, frac)), 8);
+          };
 
-        const rowGap = plotH > 220 ? 44 : 34;
-        drawBarRow(plotY + 48, `R₁ (${this.R1} Ω)`, `${I1.toFixed(2)}A · ${V1.toFixed(1)}V · ${P1.toFixed(1)}W`, P1 / maxP, '#34d399');
-        drawBarRow(plotY + 48 + rowGap, `R₂ (${this.R2} Ω)`, `${I2.toFixed(2)}A · ${V2.toFixed(1)}V · ${P2.toFixed(1)}W`, P2 / maxP, '#c084fc');
-        drawBarRow(plotY + 48 + rowGap * 2, `Total Equivalent`, `${I.toFixed(2)}A · ${this.V}V · ${(this.V * I).toFixed(1)}W`, 1, '#38bdf8');
+          const rowGap = plotH > 220 ? 44 : 34;
+          drawBarRow(plotY + 48, `R₁ (${this.R1} Ω)`, `${I1.toFixed(2)}A · ${V1.toFixed(1)}V · ${P1.toFixed(1)}W`, P1 / maxP, '#34d399');
+          drawBarRow(plotY + 48 + rowGap, `R₂ (${this.R2} Ω)`, `${I2.toFixed(2)}A · ${V2.toFixed(1)}V · ${P2.toFixed(1)}W`, P2 / maxP, '#c084fc');
+          drawBarRow(plotY + 48 + rowGap * 2, `Total Equivalent`, `${I.toFixed(2)}A · ${this.V}V · ${(this.V * I).toFixed(1)}W`, 1, '#38bdf8');
 
-        const eqY = plotY + 48 + rowGap * 3 + 6;
-        if (plotY + plotH - eqY > 38) {
-          ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
-          ctx.fillRect(plotX + 12, eqY, plotW - 24, plotY + plotH - eqY - 12);
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.3)';
-          ctx.strokeRect(plotX + 12, eqY, plotW - 24, plotY + plotH - eqY - 12);
-          ctx.font = 'bold 10px "JetBrains Mono", monospace';
-          ctx.fillStyle = '#fbbf24';
-          ctx.textAlign = 'left';
-          ctx.fillText(isSeries ? 'Req = R₁ + R₂  |  I same, V splits' : '1/Req = 1/R₁ + 1/R₂  |  V same, I splits', plotX + 20, eqY + 17);
-          ctx.font = '10px "Inter", sans-serif';
-          ctx.fillStyle = '#cbd5e1';
-          if (plotY + plotH - eqY > 54) {
-            ctx.fillText(isSeries ? 'Higher R takes larger voltage drop V = I·R.' : 'Lower R draws faster branch current I = V/R.', plotX + 20, eqY + 35);
+          const eqY = plotY + 48 + rowGap * 3 + 6;
+          if (plotY + plotH - eqY > 38) {
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+            ctx.fillRect(plotX + 12, eqY, plotW - 24, plotY + plotH - eqY - 12);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.3)';
+            ctx.strokeRect(plotX + 12, eqY, plotW - 24, plotY + plotH - eqY - 12);
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#fbbf24';
+            ctx.textAlign = 'left';
+            ctx.fillText(isSeries ? 'Req = R₁ + R₂  |  I same, V splits' : '1/Req = 1/R₁ + 1/R₂  |  V same, I splits', plotX + 20, eqY + 17);
+            ctx.font = '10px "Inter", sans-serif';
+            ctx.fillStyle = '#cbd5e1';
+            if (plotY + plotH - eqY > 54) {
+              ctx.fillText(isSeries ? 'Higher R takes larger voltage drop V = I·R.' : 'Lower R draws faster branch current I = V/R.', plotX + 20, eqY + 35);
+            }
           }
         }
         ctx.restore();
       },
       getMetrics() {
+        if (this.mode === 'meterbridge') {
+          const b = this.bridgeState();
+          return [
+            { label: "Mode", val: "Meter Bridge (Wheatstone)" },
+            { label: "Known R / True X", val: `${b.R} Ω / ${b.X} Ω` },
+            { label: "Jockey Position l", val: `${b.l.toFixed(1)} cm` },
+            { label: "True Null Point l₀", val: `${b.lNull.toFixed(1)} cm` },
+            { label: "Galvanometer I_g", val: b.isNull ? "0.0 mA (NULL ⚡)" : `${(b.ig * 1000).toFixed(1)} mA` },
+            { label: "Formula X=R(100-l)/l", val: `${b.xMeasured.toFixed(2)} Ω` }
+          ];
+        }
         const I = this.current();
         return [
           { label: "EMF V", val: `${this.V} V` },
@@ -3858,33 +4340,82 @@
       presets: {
         "12V Series Symbol": { V: 12, R1: 10, R2: 20, mode: 'series', resistorStyle: 'symbol' },
         "Parallel Current Split": { V: 12, R1: 10, R2: 30, mode: 'parallel', resistorStyle: 'symbol' },
+        "Meter Bridge (Balanced Null l=40cm)": { V: 6, R1: 12, R2: 18, jockeyCm: 40.0, mode: 'meterbridge', resistorStyle: 'symbol' },
+        "Meter Bridge (Find Null Point)": { V: 6, R1: 15, R2: 25, jockeyCm: 62.0, mode: 'meterbridge', resistorStyle: 'symbol' },
         "Color-Band Carbon Resistors": { V: 12, R1: 22, R2: 47, mode: 'series', resistorStyle: 'realistic' }
       },
       buildControls() {
+        const isBridge = this.mode === 'meterbridge';
         return `
           <div class="space-y-2 text-xs">
-            <div class="grid grid-cols-2 md:grid-cols-5 gap-3 items-end">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1 border-b border-slate-800/80">
+              <div class="flex flex-wrap items-center gap-1">
+                ${[['series', 'Series (R₁+R₂)'], ['parallel', 'Parallel'], ['meterbridge', 'Meter Bridge (Wheatstone)']].map(([id, lbl]) => `
+                  <button data-ckt-mode="${id}" class="ckt-mode-btn px-2.5 py-1 rounded-lg font-semibold border transition ${this.mode === id ? 'bg-cyan-600 text-white border-cyan-500' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'}">${lbl}</button>
+                `).join('')}
+              </div>
+              <div class="flex items-center gap-1">
+                ${isBridge ? `<button id="btnCktSnapNull" class="px-2 py-1 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-white font-semibold">🎯 Snap Null</button>` : ''}
+                <button id="ctrlResStyle" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold rounded-lg border border-slate-700 transition">View: ${this.resistorStyle === 'symbol' ? 'Zig-Zag' : 'Color Bands'}</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 items-end">
               <div><div class="flex justify-between mb-1 text-slate-300"><span>Battery V</span><span id="valCV" class="font-mono text-cyan-400">${this.V}V</span></div>
               <input type="range" id="ctrlCV" min="1.5" max="24" step="0.5" value="${this.V}" class="w-full"></div>
-              <div><div class="flex justify-between mb-1 text-slate-300"><span>R1 (Ω)</span><span id="valR1" class="font-mono text-emerald-400">${this.R1} Ω</span></div>
-              <input type="range" id="ctrlR1" min="2" max="100" value="${this.R1}" class="w-full"></div>
-              <div><div class="flex justify-between mb-1 text-slate-300"><span>R2 (Ω)</span><span id="valR2" class="font-mono text-purple-400">${this.R2} Ω</span></div>
-              <input type="range" id="ctrlR2" min="2" max="100" value="${this.R2}" class="w-full"></div>
-              <div><button id="ctrlMode" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold rounded-lg border border-slate-700 transition">Mode: ${this.mode.toUpperCase()}</button></div>
-              <div><button id="ctrlResStyle" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold rounded-lg border border-slate-700 transition">View: ${this.resistorStyle === 'symbol' ? 'Zig-Zag Symbol' : 'Color Bands'}</button></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>${isBridge ? 'Known R (Ω)' : 'R1 (Ω)'}</span><span id="valR1" class="font-mono text-emerald-400">${this.R1} Ω</span></div>
+              <input type="range" id="ctrlR1" min="2" max="60" value="${this.R1}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>${isBridge ? 'Unknown X (Ω)' : 'R2 (Ω)'}</span><span id="valR2" class="font-mono text-purple-400">${this.R2} Ω</span></div>
+              <input type="range" id="ctrlR2" min="2" max="60" value="${this.R2}" class="w-full"></div>
+              ${isBridge ? `
+                <div><div class="flex justify-between mb-1 text-slate-300"><span>Jockey l (cm)</span><span id="valJock" class="font-mono text-cyan-400">${this.jockeyCm.toFixed(1)} cm</span></div>
+                <input type="range" id="ctrlJock" min="5" max="95" step="0.5" value="${this.jockeyCm}" class="w-full"></div>
+              ` : `
+                <div class="text-[11px] font-mono text-slate-400 pb-2">Req = ${this.req().toFixed(2)} Ω</div>
+              `}
             </div>
           </div>`;
       },
       bindControls() {
+        const refresh = () => {
+          controlsPanel.innerHTML = this.buildControls();
+          this.bindControls();
+        };
+        document.querySelectorAll('.ckt-mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => { this.mode = btn.dataset.cktMode; refresh(); });
+        });
         document.getElementById('ctrlCV')?.addEventListener('input', (e) => { this.V = parseFloat(e.target.value); document.getElementById('valCV').textContent = `${this.V}V`; });
         document.getElementById('ctrlR1')?.addEventListener('input', (e) => { this.R1 = parseFloat(e.target.value); document.getElementById('valR1').textContent = `${this.R1} Ω`; });
         document.getElementById('ctrlR2')?.addEventListener('input', (e) => { this.R2 = parseFloat(e.target.value); document.getElementById('valR2').textContent = `${this.R2} Ω`; });
-        document.getElementById('ctrlMode')?.addEventListener('click', (e) => { this.mode = this.mode === 'series' ? 'parallel' : 'series'; e.target.textContent = `Mode: ${this.mode.toUpperCase()}`; });
+        document.getElementById('ctrlJock')?.addEventListener('input', (e) => { this.jockeyCm = parseFloat(e.target.value); document.getElementById('valJock').textContent = `${this.jockeyCm.toFixed(1)} cm`; });
+        document.getElementById('btnCktSnapNull')?.addEventListener('click', () => {
+          this.jockeyCm = +this.bridgeState().lNull.toFixed(1);
+          refresh();
+          showToast(`Null point balanced at l = ${this.jockeyCm.toFixed(1)} cm (I_g = 0)`, 'success');
+        });
         document.getElementById('ctrlResStyle')?.addEventListener('click', (e) => {
           this.resistorStyle = this.resistorStyle === 'symbol' ? 'realistic' : 'symbol';
-          e.target.textContent = `View: ${this.resistorStyle === 'symbol' ? 'Zig-Zag Symbol' : 'Color Bands'}`;
+          e.target.textContent = `View: ${this.resistorStyle === 'symbol' ? 'Zig-Zag' : 'Color Bands'}`;
         });
-      }
+      },
+      onMouseDown(x, y) {
+        if (this.mode !== 'meterbridge' || !this._bridgeGeom) return;
+        const g = this._bridgeGeom;
+        if (x >= g.bx0 - 15 && x <= g.bx1 + 15 && y >= g.hitTop && y <= g.hitBot) {
+          this._draggingJockey = true;
+          this.onMouseMove(x, y);
+        }
+      },
+      onMouseMove(x, y) {
+        if (!this._draggingJockey || !this._bridgeGeom) return;
+        const g = this._bridgeGeom;
+        const raw = ((x - g.bx0) / g.bW) * 100;
+        this.jockeyCm = Math.max(2, Math.min(98, Math.round(raw * 2) / 2));
+        const el = document.getElementById('ctrlJock');
+        const lbl = document.getElementById('valJock');
+        if (el) el.value = this.jockeyCm;
+        if (lbl) lbl.textContent = `${this.jockeyCm.toFixed(1)} cm`;
+      },
+      onMouseUp() { this._draggingJockey = false; }
     };
 
     /* ==========================================================
@@ -13728,9 +14259,9 @@ const rutherfordSim = {
       } else if (simKey === 'projectile') {
         hudHintText.textContent = "Adjust launch angle & velocity, then hit Launch to hit the target!";
       } else if (simKey === 'electro') {
-        hudHintText.textContent = "CBSE XII Electrostatics: vary q1/q2 to see Coulomb field vectors reshape.";
+        hudHintText.textContent = "CBSE XII Electrostatics: vary q1/q2 or switch to Parallel-Plate Capacitor & drag dielectric slab (V=const vs Q=const)!";
       } else if (simKey === 'circuit') {
-        hudHintText.textContent = "CBSE XII Current Electricity: toggle series/parallel, watch I = V/Req.";
+        hudHintText.textContent = "CBSE XII Current Electricity: toggle Series, Parallel, or Meter Bridge — drag jockey J to find Wheatstone null (I_g = 0)!";
       } else if (simKey === 'magnet') {
         hudHintText.textContent = "CBSE XII Magnetism 3D: Drag chamber to orbit! Switch Undeviated (0°), Circular (90°) & Helical (60°); constant r, T, f, ω, Pitch & KE.";
       } else if (simKey === 'optics') {
