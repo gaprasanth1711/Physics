@@ -540,6 +540,26 @@ const SIMS = [
       ['Why does an astronomical telescope require an objective of large aperture and large focal length?', 'Large fo increases angular magnifying power M = -fo/fe, while large aperture collects more light from faint stars and improves resolving power.']
     ],
     related: ['lens', 'optics', 'ydse']
+  },
+  {
+    id: 'nuclei',
+    title: 'Nuclei: Mass Defect, BE/A, Nuclear Force, Decays & Fission/Fusion',
+    shortName: 'Nuclei: BE, Force & Decays',
+    level: 'Class XII Physics',
+    chapter: 'Nuclei',
+    chapterRef: '12-13',
+    summary: 'Explore Mass Defect Δm, Binding Energy per Nucleon curve (Fe-56 peak & saturation plateau), short-range Nuclear Force V(r), α/β⁻/β⁺/γ nuclear decays, Uranium-235 Fission, and D–T Fusion.',
+    formulas: [
+      '\\Delta m = [Z m_p + (A - Z) m_n] - M_{\\text{nuc}},\\quad BE = \\Delta m \\cdot 931.5\\text{ MeV}',
+      '{}^{A}_{Z}X \\xrightarrow{\\alpha} {}^{A-4}_{Z-2}Y + {}^{4}_{2}\\text{He},\\quad {}^{A}_{Z}X \\xrightarrow{\\beta^-} {}^{A}_{Z+1}Y + e^- + \\bar{\\nu}_e'
+    ],
+    variables: ['Nuclide (²H to ²³⁸U)', 'Separation r (fm)', 'Decay Type (α / β⁻ / β⁺ / γ)', 'Fission vs Fusion'],
+    examFocus: 'Core NCERT Ch. 13 questions: explain nuclear force saturation from BE/A constancy (30 < A < 170), sketch V(r) vs r, and explain energy release in Fission & Fusion.',
+    faqs: [
+      ['Why is binding energy per nucleon nearly constant for middle-mass nuclei?', 'Because nuclear forces are short-ranged (< 3 fm) and saturate: each nucleon interacts only with nearest neighbours.'],
+      ['Why do both heavy-nucleus fission and light-nucleus fusion release energy?', 'Products in both reactions have higher BE/A than reactants, reducing total mass and releasing Δm·c².']
+    ],
+    related: ['rutherford', 'photo', 'diode']
   }
 ];
 
@@ -565,6 +585,7 @@ const CHAPTER_TO_SIM = {
   '12-10': 'ydse',
   '12-11': 'photo',
   '12-12': 'rutherford',
+  '12-13': 'nuclei',
   '12-14': 'diode',
   '11-04': 'projectile',
   '11-05': 'circular',

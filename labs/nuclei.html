@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nuclei Simulation: Mass Defect, BE/A, Nuclear Force, Decays &amp; Fission/Fusion — Class 12 | Prasanth Physics</title>
+  <meta name="description" content="Interactive CBSE Class 12 Nuclei simulation: Mass Defect, Binding Energy per Nucleon curve (Fe-56 peak), Nuclear Force V(r), α/β⁻/β⁺/γ Decays, Uranium-235 Fission & D-T Fusion.">
+  <meta name="keywords" content="nuclei simulation, binding energy per nucleon curve, mass defect, nuclear force V(r), alpha beta gamma decay simulation, nuclear fission fusion, CBSE class 12 nuclei, Prasanth Physics">
+  <meta name="author" content="Prasanth Ganesan">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://physicsprasanth.vercel.app/labs/nuclei">
+  <link rel="icon" type="image/webp" href="/assets/prasanth-physics-logo.webp">
+  <link rel="apple-touch-icon" href="/assets/prasanth-physics-logo.webp">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#090d16">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Prasanth Physics">
+  <meta property="og:title" content="Nuclei: Mass Defect, BE/A, Nuclear Force &amp; Decays | Prasanth Physics">
+  <meta property="og:description" content="Explore Mass Defect Δm, Binding Energy per Nucleon (Fe-56 peak), Nuclear Force V(r), α/β/γ Decays & Fission/Fusion visually.">
+  <meta property="og:url" content="https://physicsprasanth.vercel.app/labs/nuclei">
+  <meta property="og:image" content="https://physicsprasanth.vercel.app/assets/og-simulations.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Nuclei Simulation — Class 12 Physics | Prasanth Physics">
+  <meta name="twitter:description" content="Mass Defect, Binding Energy per Nucleon, Nuclear Force V(r), α/β/γ Decays, Fission & Fusion.">
+  <meta name="twitter:image" content="https://physicsprasanth.vercel.app/assets/og-simulations.jpg">
+  <meta name="google-adsense-account" content="ca-pub-6928817668817115">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6928817668817115" crossorigin="anonymous"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Nuclei Simulation — Mass Defect, BE/A, Nuclear Force, Decays & Fission/Fusion","url":"https://physicsprasanth.vercel.app/labs/nuclei","educationalLevel":"Class XII Physics","isAccessibleForFree":true}</script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+  <style>
+    body { background: #05070d; color: #f1f5f9; font-family: Inter, system-ui, sans-serif; }
+    .glass-card { background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.16); backdrop-filter: blur(10px); }
+    .katex-display { margin: 0.4rem 0 !important; overflow-x: auto; overflow-y: hidden; }
+  </style>
+  <!-- Vercel Web Analytics & Speed Insights -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+  <script defer src="/assets/sim-count.js"></script>
+  <link rel="stylesheet" href="/assets/arch-light.css">
+</head>
+<body class="arch-light min-h-screen flex flex-col">
+<header class="sticky top-0 z-40 border-b border-slate-800/90 bg-[#090d16]/95 backdrop-blur-md px-4 py-2.5">
+  <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+    <a href="/" class="flex items-center gap-3 group">
+      <div class="w-10 h-10 rounded-xl bg-white p-0.5 flex items-center justify-center overflow-hidden shadow-md border border-cyan-500/40">
+        <img src="/assets/prasanth-physics-logo.webp" alt="Prasanth Physics Logo" class="w-full h-full object-contain group-hover:scale-105 transition-transform" />
+      </div>
+      <div>
+        <div class="font-extrabold text-sm md:text-base tracking-tight text-white group-hover:text-cyan-300 transition-colors">PRASANTH PHYSICS</div>
+        <div class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Mastery In Physics &bull; Classes XI &amp; XII</div>
+      </div>
+    </a>
+    <nav class="flex flex-wrap items-center gap-2">
+      <a href="/" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition"><span class="sim-count-number">26</span> Simulations</a>
+      <a href="/labs" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white">Lab Guides</a>
+      <a href="/formulas" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition">Formulas &amp; Derivations</a>
+      <a href="/presentations" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition">332 Presentations</a>
+      <a href="/class10-science.html" class="px-3 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition">Class 10</a>
+      <a href="/explore" class="px-3 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition">Explore</a>
+    </nav>
+  </div>
+</header>
+<main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 space-y-8">
+  <nav class="text-xs text-slate-400 flex items-center gap-2 font-mono">
+    <a href="/" class="hover:text-cyan-300">Home</a>
+    <span>/</span>
+    <a href="/labs" class="hover:text-cyan-300">Lab Guides</a>
+    <span>/</span>
+    <span class="text-cyan-300">Nuclei: Mass Defect, BE/A &amp; Decays</span>
+  </nav>
+
+  <section class="glass-card rounded-2xl p-6 md:p-8 border-cyan-500/25 space-y-5">
+    <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+      <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Class XII Physics</span>
+      <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Nuclei (NCERT Ch. 13)</span>
+    </div>
+    <h1 class="text-2xl md:text-4xl font-extrabold text-white tracking-tight">Nuclei: Mass Defect, Binding Energy, Nuclear Force, Decays &amp; Fission/Fusion</h1>
+    <p class="text-slate-300 text-sm md:text-base leading-relaxed">Visualize Mass Defect and the Binding Energy per Nucleon (BE/A) curve peaking at Iron-56, explore the short-range Nuclear Force V(r) potential well, animate α, β⁻, β⁺, and γ decays, and trace U-235 Fission and D–T Fusion.</p>
+    <div class="flex flex-wrap items-center gap-3 pt-2">
+      <a href="/?sim=nuclei" class="px-5 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm shadow-lg shadow-cyan-900/30 transition">
+        Launch Live Interactive Simulation &rarr;
+      </a>
+      <a href="/formulas#ch-12-13" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 transition">
+        Chapter Formulas &amp; Tips
+      </a>
+      <a href="/presentations" class="px-4 py-3 rounded-xl bg-indigo-950/60 hover:bg-indigo-900/60 text-indigo-200 font-semibold text-sm border border-indigo-700/40 transition">
+        Watch Animated Slides
+      </a>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <section class="glass-card rounded-2xl p-6 space-y-4">
+      <h2 class="text-lg font-bold text-cyan-300">Key Formulas &amp; Equations</h2>
+      <div class="space-y-3">
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-slate-100">$$\Delta m = \left[Z m_p + (A - Z) m_n\right] - M_{\text{nuc}},\quad BE = \Delta m \cdot 931.5\text{ MeV}$$</div>
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-slate-100">$$^{A}_{Z}X \xrightarrow{\;\alpha\;} {}^{A-4}_{Z-2}Y + {}^{4}_{2}\text{He},\qquad {}^{A}_{Z}X \xrightarrow{\;\beta^-\;} {}^{A}_{Z+1}Y + e^- + \bar{\nu}_e$$</div>
+      </div>
+    </section>
+
+    <section class="glass-card rounded-2xl p-6 space-y-4">
+      <h2 class="text-lg font-bold text-emerald-300">Interactive Modes in This Lab</h2>
+      <ul class="space-y-2 text-sm text-slate-300 list-disc list-inside">
+        <li>Mass Defect &amp; Binding Energy per Nucleon (BE/A vs A, Fe-56 peak &amp; saturation plateau)</li>
+        <li>Nuclear Force Potential Energy V(r) curve (repulsive core &lt; 0.8 fm, short-range well)</li>
+        <li>Animated α, β⁻, β⁺, and γ Nuclear Decays with Z &amp; A conservation</li>
+        <li>Uranium-235 Fission (~200 MeV) &amp; Deuterium-Tritium Fusion (17.6 MeV)</li>
+      </ul>
+      <div class="p-4 rounded-xl bg-amber-950/30 border border-amber-700/40 text-xs text-amber-200 leading-relaxed">
+        <strong>CBSE / Exam Focus:</strong> Core NCERT Ch. 13 questions: explain the saturation of nuclear force using the constancy of BE/A for 30 &lt; A &lt; 170, sketch V(r) vs r, and explain energy release in Fission &amp; Fusion from the BE/A curve.
+      </div>
+    </section>
+  </div>
+
+  <section class="glass-card rounded-2xl p-6 space-y-4">
+    <h2 class="text-lg font-bold text-white">Frequently Asked Viva &amp; Exam Questions</h2>
+    <div class="space-y-3">
+      <div class="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
+        <div class="font-semibold text-sm text-cyan-200">Q: Why is the binding energy per nucleon nearly constant (~8.5 MeV) for 30 &lt; A &lt; 170?</div>
+        <div class="text-xs text-slate-300 mt-1.5 leading-relaxed">Because nuclear forces are short-ranged (&lt; 3 fm) and exhibit saturation: a nucleon interacts only with its immediate neighbours, so adding more nucleons increases total BE linearly with A.</div>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
+        <div class="font-semibold text-sm text-cyan-200">Q: Why does energy release occur in both fission of heavy nuclei and fusion of light nuclei?</div>
+        <div class="text-xs text-slate-300 mt-1.5 leading-relaxed">In both processes, the product nuclei have a higher Binding Energy per Nucleon (BE/A) than the reactants, so total mass decreases and Δm·c² is released as kinetic energy.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="text-lg font-bold text-white">Related Simulations</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <a href="/labs/rutherford" class="glass-card p-4 rounded-xl hover:border-cyan-500/50 transition block">
+        <div class="text-[11px] font-mono text-cyan-400">Class XII Physics</div>
+        <div class="font-bold text-sm text-white mt-0.5">Rutherford α-Scattering</div>
+        <div class="text-xs text-slate-400 mt-1 line-clamp-2">Nucleus Discovery &amp; Impact Parameter</div>
+      </a>
+      <a href="/labs/photo" class="glass-card p-4 rounded-xl hover:border-cyan-500/50 transition block">
+        <div class="text-[11px] font-mono text-cyan-400">Class XII Physics</div>
+        <div class="font-bold text-sm text-white mt-0.5">Photoelectric Effect</div>
+        <div class="text-xs text-slate-400 mt-1 line-clamp-2">Dual Nature &amp; Photons</div>
+      </a>
+      <a href="/labs/diode" class="glass-card p-4 rounded-xl hover:border-cyan-500/50 transition block">
+        <div class="text-[11px] font-mono text-cyan-400">Class XII Physics</div>
+        <div class="font-bold text-sm text-white mt-0.5">Diode Biasing &amp; Rectifiers</div>
+        <div class="text-xs text-slate-400 mt-1 line-clamp-2">Semiconductors &amp; Circuits</div>
+      </a>
+    </div>
+  </section>
+</main>
+<footer class="border-t border-slate-800/80 bg-[#090d16] py-8 px-4 mt-12">
+  <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+    <div class="flex items-center gap-3">
+      <img src="/assets/prasanth-educator.jpg" alt="Prasanth Ganesan" class="w-9 h-9 rounded-full object-cover border border-cyan-500/40" />
+      <div>
+        <div class="font-semibold text-white">Prasanth Ganesan &mdash; Physics Educator</div>
+        <div class="text-[11px] text-slate-400">Free CBSE Class XI &amp; XII Simulations, Derivations &amp; Presentations</div>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-4">
+      <a href="/" class="hover:text-cyan-300">Simulations Lab</a>
+      <a href="/labs" class="hover:text-cyan-300"><span class="sim-count-number">26</span> Lab Guides</a>
+      <a href="/formulas" class="hover:text-emerald-300">Formulas &amp; Derivations</a>
+      <a href="/presentations" class="hover:text-indigo-300">Presentations</a>
+      <a href="https://whatsapp.com/channel/0029Vb81ejl35fM0U1ujrP2y" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 font-medium">WhatsApp Channel</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

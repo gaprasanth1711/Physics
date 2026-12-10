@@ -8,7 +8,9 @@
     if (!html) return 0;
     const dataSimMatches = html.match(/data-sim=["']([^"']+)["']/g) || [];
     const uniqueDataSims = new Set(
-      dataSimMatches.map((s) => s.replace(/data-sim=["']/, '').replace(/["']/, ''))
+      dataSimMatches
+        .map((s) => s.replace(/data-sim=["']/, '').replace(/["']/, ''))
+        .filter((id) => id && !id.includes('$') && !id.includes('{'))
     );
     let keysCount = 0;
     const objMatch = html.match(/const\s+simulations\s*=\s*\{([\s\S]*?)\};/);

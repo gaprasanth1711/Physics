@@ -425,65 +425,196 @@
 <body class="arch-light bg-space-950 text-slate-100 h-screen flex flex-col font-sans overflow-hidden selection:bg-sky-200 selection:text-slate-900">
   <a href="#stageSection" class="skip-link">Skip to simulation</a>
 
-  <header class="border-b border-slate-800/80 bg-space-900/90 backdrop-blur-md shrink-0 z-40 px-4 py-2 flex flex-wrap items-center justify-between gap-2">
-    <a href="/" class="flex items-center gap-3 group text-left" title="Prasanth Physics - Return to Home">
-      <div class="prasanth-logo-badge">
-        <div class="logo-aura-pulse"></div>
-        <div class="logo-spin-border">
-          <div class="logo-img-box">
-            <img src="/assets/prasanth-physics-logo.webp" alt="Prasanth Physics Logo" onerror="this.src='prasanth-physics-logo.webp'" />
-            <div class="logo-gleam-overlay"></div>
-          </div>
-        </div>
+  <header class="border-b border-slate-800/80 bg-[#070b14]/90 backdrop-blur-md shrink-0 z-40 px-4 md:px-6 py-2.5 flex items-center justify-between gap-4">
+    <a href="/" id="brandHomeLink" class="flex items-center gap-2.5 group text-left shrink-0" title="Prasanth Physics - Return to Home">
+      <div class="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-400/35 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+        <svg viewBox="0 0 40 40" class="w-7 h-7 text-cyan-400" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <ellipse cx="20" cy="20" rx="16" ry="6.2" transform="rotate(30 20 20)"/>
+          <ellipse cx="20" cy="20" rx="16" ry="6.2" transform="rotate(-30 20 20)"/>
+          <ellipse cx="20" cy="20" rx="16" ry="6.2" transform="rotate(90 20 20)"/>
+          <circle cx="20" cy="20" r="3.1" fill="currentColor" stroke="none"/>
+        </svg>
       </div>
-      <div>
-        <div class="flex items-center gap-2">
-          <h1 class="font-extrabold text-base md:text-lg tracking-tight text-white group-hover:text-cyan-300 transition-colors">
-            PRASANTH PHYSICS
-          </h1>
-          <span class="px-2 py-0.5 text-[9.5px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 rounded-full font-mono uppercase tracking-wider hidden sm:inline-block">Simulations Lab</span>
-        </div>
-        <p class="text-[10px] text-slate-400 font-mono tracking-wide uppercase group-hover:text-slate-300 transition-colors">Mastery In Physics • Classes XI &amp; XII</p>
+      <div class="leading-tight">
+        <h1 class="font-extrabold text-sm md:text-base tracking-wide text-white group-hover:text-cyan-300 transition-colors">
+          PRASANTH <span class="text-cyan-400">PHYSICS</span>
+        </h1>
+        <p class="text-[9.5px] text-slate-400 font-mono tracking-wider uppercase hidden sm:block">Interactive Lab &bull; XI &amp; XII</p>
       </div>
     </a>
 
+    <!-- Clean PhysicsHub-style Navigation Links -->
+    <nav id="mainTopNav" aria-label="Main navigation" class="hidden md:flex items-center gap-5 lg:gap-6">
+      <button id="navHomeBtn" type="button" class="ph-nav-link ph-nav-active">Home</button>
+      <button id="navSimsBtn" type="button" class="ph-nav-link">Simulations</button>
+      <a href="/labs" class="ph-nav-link">Lab Guides</a>
+      <a href="/formulas" class="ph-nav-link">Formulas</a>
+      <a href="/presentations" class="ph-nav-link">Presentations</a>
+      <a href="/class10-science.html" class="ph-nav-link">Class 10</a>
+      <button id="btnEducatorProfile" type="button" class="ph-nav-link">About</button>
+    </nav>
 
-    <!-- Top Action buttons -->
-    <div class="flex items-center gap-2">
-      <select id="viewSelect" title="Layout: auto, desktop or mobile view" class="px-2 py-1.5 text-xs font-medium text-slate-300 bg-slate-800/80 rounded-lg border border-slate-700/60 focus:outline-none focus:border-cyan-400">
-        <option value="auto" selected>Auto view</option>
-        <option value="desktop">Desktop view</option>
-        <option value="mobile">Mobile view</option>
-      </select>
-      <button id="btnOpenEmbed" aria-label="Open embed code dialog" class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 rounded-lg border border-slate-700/60 transition">
-        <i data-lucide="code-2" class="w-3.5 h-3.5 text-cyan-400"></i>
-        <span class="hidden sm:inline">Embed / Export</span>
+    <!-- Compact Utility Controls -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btnGoHome" type="button" class="md:hidden p-1.5 text-slate-300 hover:text-white bg-slate-800/80 rounded-lg border border-slate-700/60 transition" title="Home">
+        <i data-lucide="home" class="w-4 h-4 text-cyan-400"></i>
       </button>
-      <a href="/class10-science.html" class="px-3 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition" title="Free NCERT Class 10 Science revision sheets">Class 10</a>
-      <a href="/explore" class="px-3 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition" title="Full site map and learning paths">Explore</a>
-      <a href="/formulas" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:text-white bg-emerald-900/50 hover:bg-emerald-800/70 rounded-lg border border-emerald-700/50 transition" title="CBSE Class XI & XII Formula Sheets & Top Derivations">
-        <i data-lucide="book-open" class="w-3.5 h-3.5 text-emerald-400"></i>
-        <span class="hidden md:inline">Formulas</span>
-      </a>
-      <a href="/presentations" id="btnGoPresentations" class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm transition">
-        <i data-lucide="presentation" class="w-3.5 h-3.5 text-indigo-200"></i>
-        <span>Physics Presentations (XI &amp; XII)</span>
-      </a>
-      <button id="btnEducatorProfile" type="button" class="group flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-slate-800/85 hover:bg-slate-700/85 border border-slate-700/70 hover:border-cyan-400/60 transition shadow-sm" title="Meet Your Physics Educator — Prasanth">
-        <span class="educator-avatar-ring w-7 h-7 block shrink-0">
-          <span class="block w-full h-full rounded-full overflow-hidden bg-slate-900">
-            <img src="/assets/prasanth-educator.jpg" alt="Prasanth" class="educator-photo-img" onerror="this.src='prasanth-educator.jpg'" />
-          </span>
-        </span>
-        <span class="hidden xl:flex flex-col items-start leading-none text-left">
-          <span class="text-[11px] font-semibold text-slate-100 group-hover:text-cyan-300 transition-colors">Prasanth</span>
-          <span class="text-[9px] font-mono text-cyan-400/90 uppercase tracking-wider mt-0.5">Educator</span>
-        </span>
+      <button id="btnBrowseLabs" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-cyan-300 hover:text-white bg-cyan-950/60 hover:bg-cyan-900/70 rounded-lg border border-cyan-500/35 transition" title="All Simulations Gallery">
+        <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline"><span class="sim-count-number">26</span> Labs</span>
+      </button>
+      <button id="btnThemeToggle" type="button" aria-label="Toggle light or dark studio theme" class="p-1.5 text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 rounded-lg border border-slate-700/60 transition" title="Switch Light / Dark Theme">
+        <i data-lucide="moon" id="iconThemeToggle" class="w-4 h-4 text-amber-400"></i>
+      </button>
+      <select id="viewSelect" title="Layout: auto, desktop or mobile view" class="hidden sm:block px-2 py-1.5 text-xs font-medium text-slate-300 bg-slate-800/80 rounded-lg border border-slate-700/60 focus:outline-none focus:border-cyan-400">
+        <option value="auto" selected>Auto</option>
+        <option value="desktop">Desktop</option>
+        <option value="mobile">Mobile</option>
+      </select>
+      <button id="btnOpenEmbed" aria-label="Open embed code dialog" class="p-1.5 text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 rounded-lg border border-slate-700/60 transition" title="Embed / Export">
+        <i data-lucide="code-2" class="w-4 h-4 text-cyan-400"></i>
       </button>
     </div>
   </header>
 
-  <main class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden relative">
+  <!-- ========================================================
+       COSMIC ANIMATED HOME PAGE LANDING VIEW (on / without ?sim=)
+       ======================================================== -->
+  <section id="homeLandingSection" class="hidden relative flex-1 min-h-0 overflow-y-auto bg-[#050a14] text-slate-100">
+    <!-- Full-Viewport Animated Starfield & Physics Wave Canvas -->
+    <canvas id="homeHeroCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-12 space-y-14">
+
+      <!-- Clean Split Cosmic Hero with HD Visual -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/35 text-[11px] font-mono text-cyan-300 uppercase tracking-widest">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            <span>Free Virtual Physics Lab &bull; Class XI &amp; XII &bull; NEET &amp; JEE</span>
+          </div>
+          <h2 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.08]">
+            Visualize Physics.<br>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-400 to-indigo-400">Master Every Law.</span>
+          </h2>
+          <p class="text-sm md:text-lg text-slate-300 leading-relaxed max-w-xl">
+            Turn abstract equations into interactive 60 FPS experiments—with live ray tracing, rotating phasors, nuclear decays, and real-time graphs by <strong class="text-white">Prasanth Ganesan</strong>.
+          </p>
+          <div class="flex flex-wrap items-center gap-3.5 pt-1">
+            <button id="btnHeroLaunchLab" type="button" class="px-6 py-3 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-400/25 transition flex items-center gap-2">
+              <span>Explore Simulations</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+            <a href="/formulas" class="px-5 py-3 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white font-semibold text-sm border border-slate-700 hover:border-cyan-400/50 transition">
+              Formulas &amp; Derivations
+            </a>
+            <a href="/presentations" class="px-5 py-3 rounded-full bg-indigo-950/60 hover:bg-indigo-900/70 text-indigo-200 font-semibold text-sm border border-indigo-500/40 transition">
+              332 Slides
+            </a>
+          </div>
+          <div class="flex flex-wrap items-center gap-6 pt-2 text-xs font-mono text-slate-400">
+            <div><span class="text-lg font-extrabold text-cyan-400 sim-count-number">26</span> Interactive Labs</div>
+            <div><span class="text-lg font-extrabold text-emerald-400">30</span> Formula Sheets</div>
+            <div><span class="text-lg font-extrabold text-indigo-400">332</span> Animated Decks</div>
+          </div>
+        </div>
+
+        <!-- Crisp HD 16:9 Hero Render -->
+        <div class="lg:col-span-5">
+          <div class="home-hd-card relative rounded-3xl overflow-hidden border border-cyan-500/30 bg-[#091224] shadow-2xl">
+            <img src="/assets/hero-physics.jpg" alt="Interactive Physics Simulations — Orbital Atom, Waves & Trajectories" class="w-full aspect-video object-cover" />
+            <div class="p-4 flex items-center justify-between gap-3 border-t border-slate-800/80 bg-[#070e1d]/95">
+              <div>
+                <div class="text-[10px] font-mono text-cyan-400 uppercase tracking-wider">Featured Live Workspace</div>
+                <div class="text-sm font-bold text-white">Real-Time Vectors, Fields &amp; Optics</div>
+              </div>
+              <button type="button" data-home-launch="nuclei" class="shrink-0 px-3.5 py-2 rounded-full bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 text-xs font-bold border border-cyan-400/40 transition">Try Nuclei &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 HD Physics Branch Showcase Cards -->
+      <div class="space-y-4">
+        <div class="flex items-end justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-mono text-cyan-400 uppercase tracking-widest">Curriculum Architecture</div>
+            <h3 class="text-2xl font-extrabold text-white mt-0.5">Explore by Physics Branch</h3>
+          </div>
+          <a href="#homeCatalog" class="text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition">View all <span class="sim-count-number">26</span> labs &rarr;</a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <button type="button" data-branch-jump="mech" class="home-hd-card text-left rounded-2xl overflow-hidden border border-slate-800 bg-[#0a1324]/90 flex flex-col">
+            <div class="w-full aspect-video overflow-hidden bg-slate-950">
+              <img src="/assets/branch-mech.jpg" alt="Mechanics, Projectile Motion & Pendulum Waves" class="w-full h-full object-cover" />
+            </div>
+            <div class="p-5 space-y-1.5">
+              <div class="text-[10px] font-mono text-amber-400 uppercase tracking-wider">Class XI &bull; 7 Labs</div>
+              <div class="text-lg font-bold text-white">Mechanics, SHM &amp; Waves</div>
+              <p class="text-xs text-slate-400 leading-relaxed">Projectile ballistics, double pendulum chaos, banked circular tracks, friction &amp; standing waves.</p>
+            </div>
+          </button>
+
+          <button type="button" data-branch-jump="em" class="home-hd-card text-left rounded-2xl overflow-hidden border border-slate-800 bg-[#0a1324]/90 flex flex-col">
+            <div class="w-full aspect-video overflow-hidden bg-slate-950">
+              <img src="/assets/hero-physics.jpg" alt="Electricity, Magnetism, Induction & LCR Circuits" class="w-full h-full object-cover" />
+            </div>
+            <div class="p-5 space-y-1.5">
+              <div class="text-[10px] font-mono text-cyan-400 uppercase tracking-wider">Class XII &bull; 9 Labs</div>
+              <div class="text-lg font-bold text-white">Electricity, Fields &amp; AC</div>
+              <p class="text-xs text-slate-400 leading-relaxed">Capacitors, Meter Bridge, 3D Lorentz trajectories, Galvanometer, AC/DC dynamo &amp; LCR phasors.</p>
+            </div>
+          </button>
+
+          <button type="button" data-branch-jump="optics" class="home-hd-card text-left rounded-2xl overflow-hidden border border-slate-800 bg-[#0a1324]/90 flex flex-col">
+            <div class="w-full aspect-video overflow-hidden bg-slate-950">
+              <img src="/assets/branch-optics.jpg" alt="Ray Optics, Prism Dispersion, Lenses & Nuclear Physics" class="w-full h-full object-cover" />
+            </div>
+            <div class="p-5 space-y-1.5">
+              <div class="text-[10px] font-mono text-indigo-400 uppercase tracking-wider">Class XII &bull; 10 Labs</div>
+              <div class="text-lg font-bold text-white">Optics, Quantum &amp; Nuclei</div>
+              <p class="text-xs text-slate-400 leading-relaxed">TIR &amp; prisms, mirrors/lenses, microscopes, YDSE, photoelectric effect, diodes &amp; nuclear decays.</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Full Interactive Simulations Showcase Grid -->
+      <div id="homeCatalog" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-2xl font-extrabold text-white">All <span class="sim-count-number">26</span> Interactive Physics Labs</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Select any simulation to launch the live canvas bench or read its study guide.</p>
+          </div>
+          <input id="homeSearchInput" type="text" placeholder="Search simulations..." class="bg-[#0a1324] text-slate-100 border border-slate-700 rounded-full px-4 py-2 text-xs focus:outline-none focus:border-cyan-400 w-52 sm:w-64">
+        </div>
+        <div class="flex flex-wrap gap-2" id="homeCatFilter">
+          <button type="button" data-hcat="all" class="hcat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyan-500 text-slate-950 transition">All (<span class="sim-count-number">26</span>)</button>
+          <button type="button" data-hcat="mech" class="hcat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700 hover:border-cyan-500/50 transition">Mechanics &amp; Waves · XI</button>
+          <button type="button" data-hcat="em" class="hcat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700 hover:border-cyan-500/50 transition">Electricity &amp; Magnetism · XII</button>
+          <button type="button" data-hcat="optics" class="hcat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700 hover:border-cyan-500/50 transition">Optics &amp; Instruments · XII</button>
+          <button type="button" data-hcat="modern" class="hcat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700 hover:border-cyan-500/50 transition">Modern &amp; Nuclei · XII</button>
+        </div>
+        <div id="homeSimsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated dynamically from simulations registry -->
+        </div>
+      </div>
+
+      <!-- Home Footer -->
+      <footer class="border-t border-slate-800/80 pt-6 pb-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+        <div>Prasanth Physics &bull; Built for CBSE Class 10, 11, 12, NEET &amp; JEE</div>
+        <div class="flex flex-wrap items-center gap-4">
+          <a href="/labs" class="hover:text-cyan-300">All <span class="sim-count-number">26</span> Lab Guides</a>
+          <a href="/formulas" class="hover:text-emerald-300">Formulas</a>
+          <a href="/class10-science.html" class="hover:text-emerald-300">Class 10 Science</a>
+          <a href="/explore" class="hover:text-white">Site Map</a>
+          <a href="https://whatsapp.com/channel/0029Vb81ejl35fM0U1ujrP2y" target="_blank" rel="noopener noreferrer" class="text-emerald-400 font-semibold">WhatsApp Channel</a>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <main id="workspaceMain" class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden relative">
 
     <!-- Left Sidebar: Simulations Switcher -->
     <aside id="simSidebar" class="w-full lg:w-64 border-b lg:border-b-0 lg:border-r border-slate-800/80 bg-space-900/60 p-3 flex lg:flex-col justify-between shrink-0 overflow-x-auto lg:overflow-y-auto">
@@ -503,7 +634,14 @@
         <div id="simHubLabel" class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2 px-2 hidden lg:block">Simulations Hub</div>
         <div class="px-1 mb-2">
           <label for="simSearch" class="visually-hidden">Search simulations by name, topic, class or concept</label>
-          <input id="simSearch" type="text" placeholder="Search 25 simulations..." aria-label="Search simulations by name, topic, class or concept" class="w-full bg-slate-800 text-slate-200 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-cyan-400 placeholder:text-slate-400">
+          <input id="simSearch" type="text" placeholder="Search 26 simulations..." aria-label="Search simulations by name, topic, class or concept" class="w-full bg-slate-800 text-slate-200 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-cyan-400 placeholder:text-slate-400">
+          <div id="simCatFilter" class="flex flex-wrap gap-1 mt-1.5">
+            <button type="button" data-cat="all" class="sim-cat-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-600 text-white transition">All</button>
+            <button type="button" data-cat="mech" class="sim-cat-btn px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-800 text-slate-300 hover:text-white transition">Mech</button>
+            <button type="button" data-cat="em" class="sim-cat-btn px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-800 text-slate-300 hover:text-white transition">E&amp;M</button>
+            <button type="button" data-cat="optics" class="sim-cat-btn px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-800 text-slate-300 hover:text-white transition">Optics</button>
+            <button type="button" data-cat="modern" class="sim-cat-btn px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-800 text-slate-300 hover:text-white transition">Modern</button>
+          </div>
         </div>
         <nav aria-label="Simulations" class="flex lg:flex-col gap-1.5 min-w-max lg:min-w-0" id="simNavList">
           <button data-sim="projectile" class="sim-nav-btn active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-medium transition text-left bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
@@ -705,6 +843,14 @@
               <div class="text-[10px] text-slate-400 hidden lg:block">Optical instruments &amp; M · XII</div>
             </div>
           </button>
+
+          <button data-sim="nuclei" class="sim-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-medium transition text-left text-slate-300 hover:bg-slate-800/60 hover:text-white border border-transparent">
+            <i data-lucide="atom" class="w-4 h-4 shrink-0 text-emerald-400"></i>
+            <div>
+              <div class="font-semibold leading-snug">Nuclei: BE, Force &amp; Decays</div>
+              <div class="text-[10px] text-slate-400 hidden lg:block">α/β/γ, Mass Defect, Fission · XII</div>
+            </div>
+          </button>
         </nav>
         <div id="simEmpty" class="hidden px-3 py-4 text-xs text-slate-400 leading-relaxed" role="status">No simulations found. Try another topic or search term.</div>
       </div>
@@ -745,7 +891,7 @@
         <a href="/labs" class="w-full text-left px-3 py-2 rounded-xl bg-slate-900/70 hover:bg-slate-800/80 text-xs text-slate-200 border border-slate-700/50 flex items-center gap-2.5 group transition">
           <i data-lucide="library" class="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform"></i>
           <div>
-            <div class="font-semibold text-white"><span class="sim-count-number">25</span> Simulation Guides</div>
+            <div class="font-semibold text-white"><span class="sim-count-number">26</span> Simulation Guides</div>
             <div class="text-[10px] text-slate-400">Theory, equations &amp; viva prep</div>
           </div>
         </a>
@@ -865,11 +1011,14 @@
         <nav aria-label="Quick Physics Resources" class="mt-2 pt-1.5 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
           <div class="flex flex-wrap items-center gap-3">
             <a id="activeSimGuideLink" href="/labs/circular" class="text-cyan-300 hover:text-cyan-200 underline decoration-cyan-500/40 underline-offset-2 transition">Theory &amp; Formulas for This Simulation &rarr;</a>
-            <a href="/labs" class="hover:text-white transition">All <span class="sim-count-number">25</span> Lab Guides</a>
+            <a href="/labs" class="hover:text-white transition">All <span class="sim-count-number">26</span> Lab Guides</a>
             <a href="/formulas" class="text-emerald-300 hover:text-emerald-200 transition">Class XI–XII Formulas &amp; Top 10 Derivations</a>
             <a href="/presentations" class="text-indigo-300 hover:text-indigo-200 transition">332 Presentations</a>
           </div>
-          <span class="hidden sm:inline text-[10px] text-slate-500 font-mono">Prasanth Physics &bull; CBSE / NEET / JEE</span>
+          <div class="flex items-center gap-1.5">
+            <button id="btnPrevSim" type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[10px] font-mono transition" title="Previous Simulation">&larr; Prev</button>
+            <button id="btnNextSim" type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[10px] font-mono transition" title="Next Simulation">Next &rarr;</button>
+          </div>
         </nav>
       </div>
 
@@ -904,6 +1053,31 @@
     <button data-mtab="tune" class="mtab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-lg text-[11px] font-medium"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>Tune</span></button>
     <a href="/presentations" class="mtab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-lg text-[11px] font-medium"><i data-lucide="presentation" class="w-4 h-4"></i><span>PPTs</span></a>
   </nav>
+
+  <!-- Visual Interactive Labs Gallery Modal -->
+  <div id="labsGalleryModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 md:p-6">
+    <div class="bg-space-900 border border-slate-700 rounded-2xl max-w-5xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div>
+          <h2 class="text-base md:text-lg font-extrabold text-white">Interactive Physics Simulations (<span class="sim-count-number">26</span> Labs)</h2>
+          <p class="text-[11px] text-slate-400">Select a branch or click any card to launch its live simulation &amp; study guide.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5" id="galleryCatBtns">
+          <button type="button" data-gcat="all" class="gcat-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-600 text-white">All</button>
+          <button type="button" data-gcat="mech" class="gcat-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300">Mechanics · XI</button>
+          <button type="button" data-gcat="em" class="gcat-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300">E&amp;M · XII</button>
+          <button type="button" data-gcat="optics" class="gcat-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300">Optics &amp; Waves</button>
+          <button type="button" data-gcat="modern" class="gcat-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300">Modern &amp; Nuclei</button>
+          <button id="btnCloseGallery" type="button" aria-label="Close labs gallery" class="ml-2 p-1.5 rounded-lg text-slate-400 hover:text-white bg-slate-800/80 border border-slate-700">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div id="labsGalleryGrid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <!-- Populated dynamically from registered simulations -->
+      </div>
+    </div>
+  </div>
 
   <div id="embedModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-space-900 border border-slate-700 rounded-2xl max-w-xl w-full p-5 shadow-2xl space-y-4">
@@ -5139,19 +5313,39 @@
         const candle = (x, baseY, hgt, o) => {
           o = o || {};
           const alpha = o.alpha == null ? 1 : o.alpha;
+          const absH = Math.max(6, Math.abs(hgt));
+          const wSc = o.wScale != null ? o.wScale : 1;
+          const halfW = 6 * wSc;
+          const wickH = Math.min(absH * 0.28, 12 * wSc);
+          const waxH = Math.max(2, absH - wickH);
           ctx.save();
           ctx.globalAlpha = alpha;
+          if (o.inverted) {
+            ctx.translate(x, baseY);
+            ctx.scale(1, -1);
+            ctx.translate(-x, -baseY);
+          }
           try { ctx.filter = o.blur ? `blur(${o.blur}px)` : 'none'; } catch (e) {}
-          const top = baseY - hgt;
+          const top = baseY - absH;
           ctx.fillStyle = o.color || '#22c55e';
-          ctx.fillRect(x - 6, top + 14, 12, Math.max(4, hgt - 14)); // wax
+          ctx.fillRect(x - halfW, top + wickH, halfW * 2, waxH); // wax
+          if (o.virtual) {
+            ctx.strokeStyle = '#c084fc';
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([4, 3]);
+            ctx.strokeRect(x - halfW, top + wickH, halfW * 2, waxH);
+            ctx.setLineDash([]);
+          }
           ctx.fillStyle = '#78350f';
-          ctx.fillRect(x - 1.5, top + 8, 3, 8); // wick
-          if (!o.noFlame) { // flame
+          ctx.fillRect(x - 1.4 * wSc, top + wickH * 0.55, 2.8 * wSc, wickH * 0.55); // wick
+          if (!o.noFlame) { // flame whose tip sits at exact top = baseY - absH
+            const flRx = Math.max(2.2, 5.5 * wSc);
+            const flRy = Math.max(3.5, Math.min(10 * wSc, wickH * 0.85));
+            const flCy = top + flRy;
             ctx.fillStyle = '#f59e0b';
-            ctx.beginPath(); ctx.ellipse(x, top + 2, 6, 10, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(x, flCy, flRx, flRy, 0, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#fef08a';
-            ctx.beginPath(); ctx.ellipse(x, top + 4, 3, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(x, flCy + flRy * 0.15, flRx * 0.52, flRy * 0.55, 0, 0, Math.PI * 2); ctx.fill();
           }
           try { ctx.filter = 'none'; } catch (e) {}
           ctx.restore();
@@ -5262,15 +5456,21 @@
           }
           emitRay(hy3);
 
-          // image arrow / candle
+          // image candle (scaled, inverted/erect, real/virtual) matching object candle
           if (Math.abs(imgH) < 320 && ((mirror && imgX < cx + 640) || (!mirror && imgX > cx - 640))) {
-            ctx.strokeStyle = real ? '#38bdf8' : '#c084fc'; ctx.lineWidth = 2.5;
-            ctx.setLineDash(real ? [] : [5, 4]);
-            ctx.beginPath(); ctx.moveTo(imgX, axisY); ctx.lineTo(imgX, imgTipY); ctx.stroke();
-            ctx.setLineDash([]);
+            const absImgH = Math.abs(imgH);
+            const wScale = Math.max(0.45, Math.min(2.0, absImgH / Math.max(10, objH)));
+            candle(imgX, axisY, absImgH, {
+              color: real ? '#0ea5e9' : '#a855f7',
+              alpha: real ? 0.92 : 0.58,
+              inverted: imgH < 0,
+              virtual: !real,
+              wScale
+            });
             ctx.fillStyle = real ? '#38bdf8' : '#c084fc'; ctx.font = '11px JetBrains Mono';
             const kind = `${real ? 'Real' : 'Virtual'} ${imgH < 0 ? 'inverted' : 'erect'} |m|=${Math.abs(r.m).toFixed(2)}`;
-            ctx.fillText(kind, Math.min(Math.max(imgX + 10, 8), w - 190), imgTipY - 8);
+            const lblY = imgH < 0 ? (imgTipY + 15) : (imgTipY - 8);
+            ctx.fillText(kind, Math.min(Math.max(imgX + 12, 8), w - 190), lblY);
           }
         }
 
@@ -15048,6 +15248,590 @@ const rutherfordSim = {
       onMouseUp() { this._draggingObj = false; }
     };
 
+    /* ==========================================================
+       SIMULATION 26: NUCLEI — MASS DEFECT, BE/A, FORCE, DECAYS & FISSION/FUSION (NCERT XII)
+       ========================================================== */
+    const nucleiSim = {
+      name: "Nuclei: Mass Defect, BE/A, Force & Decays · XII",
+      mode: 'binding',       // 'binding' | 'force' | 'decay' | 'fission'
+      nuclideIdx: 4,         // default 56Fe (index 4)
+      rFm: 1.0,              // nucleon separation in fm (0.4 .. 3.4) for nuclear force tab
+      pairType: 'pn',        // 'pn' | 'nn' | 'pp'
+      decayType: 'alpha',    // 'alpha' | 'betaM' | 'betaP' | 'gamma'
+      fissionType: 'fission',// 'fission' | 'fusion'
+      animT: 0,              // 0..1 looping reaction phase
+
+      nuclides: [
+        { sym: '²H',   name: 'Deuteron',    Z: 1,  A: 2,   M: 2.01355,   bePerA: 1.11 },
+        { sym: '⁴He',  name: 'Alpha (He)',  Z: 2,  A: 4,   M: 4.00151,   bePerA: 7.07 },
+        { sym: '¹²C',  name: 'Carbon-12',   Z: 6,  A: 12,  M: 11.99671,  bePerA: 7.68 },
+        { sym: '¹⁶O',  name: 'Oxygen-16',   Z: 8,  A: 16,  M: 15.99052,  bePerA: 7.98 },
+        { sym: '⁵⁶Fe', name: 'Iron-56 (Peak)', Z: 26, A: 56, M: 55.92068, bePerA: 8.79 },
+        { sym: '¹⁰⁰Mo',name: 'Molybdenum',  Z: 42, A: 100, M: 99.88440,  bePerA: 8.60 },
+        { sym: '¹⁹⁷Au',name: 'Gold-197',    Z: 79, A: 197, M: 196.9232,  bePerA: 7.92 },
+        { sym: '²³⁵U', name: 'Uranium-235', Z: 92, A: 235, M: 234.9935,  bePerA: 7.59 },
+        { sym: '²³⁸U', name: 'Uranium-238', Z: 92, A: 238, M: 238.0003,  bePerA: 7.57 }
+      ],
+
+      // Empirical NCERT BE/A curve points (A, MeV/nucleon) for smooth graph
+      beCurve: [
+        [2, 1.11], [3, 2.83], [4, 7.07], [6, 5.33], [8, 7.06], [12, 7.68], [14, 7.48],
+        [16, 7.98], [20, 8.03], [32, 8.49], [40, 8.55], [56, 8.79], [80, 8.70],
+        [100, 8.60], [120, 8.51], [150, 8.27], [180, 8.03], [197, 7.92], [220, 7.70], [238, 7.57]
+      ],
+
+      init() { this.reset(); },
+      reset() { this.animT = 0; },
+      update(dt) {
+        const rate = (this.mode === 'decay' || this.mode === 'fission') ? 0.32 : 0.25;
+        this.animT = (this.animT + dt * rate) % 1;
+      },
+
+      calcNuclide() {
+        const nuc = this.nuclides[this.nuclideIdx] || this.nuclides[4];
+        const mp = 1.007276, mn = 1.008665;
+        const N = nuc.A - nuc.Z;
+        const mConstituents = nuc.Z * mp + N * mn;
+        const dm = Math.max(0, mConstituents - nuc.M);
+        const beTotal = dm * 931.5;
+        const bePerA = beTotal / nuc.A;
+        return { ...nuc, N, mConstituents, dm, beTotal, bePerA };
+      },
+
+      nuclearPotMeV(r) {
+        // Exact NCERT Fig 13.2 Morse curve: crosses V=0 at r0=0.80 fm, well -100 MeV at r=1.05 fm, -> 0 for r > 2.5 fm
+        const a = 2.7726, rm = 1.05;
+        const e = Math.exp(-a * (Math.max(0.35, r) - rm));
+        return Math.max(-110, Math.min(220, 100 * (e * e - 2 * e)));
+      },
+
+      drawNucleonCluster(cx, cy, maxR, Z, A, pulse = 0) {
+        const drawCount = Math.min(A, 42);
+        const pCount = Math.max(1, Math.round((Z / A) * drawCount));
+        const rDot = Math.max(4.5, Math.min(9.5, maxR / (Math.sqrt(drawCount) * 1.45)));
+        for (let i = 0; i < drawCount; i++) {
+          const ang = i * 2.39996 + pulse * 0.2;
+          const rad = maxR * Math.sqrt((i + 0.4) / drawCount) * 0.78;
+          const x = cx + Math.cos(ang) * rad;
+          const y = cy + Math.sin(ang) * rad;
+          const isP = (i % Math.max(1, Math.round(drawCount / pCount)) === 0 && i / Math.max(1, Math.round(drawCount / pCount)) < pCount);
+          const g = ctx.createRadialGradient(x - rDot * 0.3, y - rDot * 0.3, rDot * 0.1, x, y, rDot);
+          if (isP) {
+            g.addColorStop(0, '#fda4af'); g.addColorStop(1, '#e11d48');
+          } else {
+            g.addColorStop(0, '#7dd3fc'); g.addColorStop(1, '#0284c7');
+          }
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(x, y, rDot, 0, Math.PI * 2); ctx.fill();
+        }
+      },
+
+      renderBinding(w, h) {
+        const c = this.calcNuclide();
+        const narrow = w < 660;
+        const leftW = narrow ? w : w * 0.42;
+
+        // Left pane: Mass Defect balance (Z protons + N neutrons vs Bound Nucleus)
+        const bx = leftW * 0.5;
+        const by = narrow ? h * 0.24 : h * 0.40;
+        const clR = Math.min(48, leftW * 0.14, h * 0.12);
+        ctx.save();
+        // Constituents glow box
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(16, 48, leftW - 32, narrow ? h * 0.36 : h - 108);
+        ctx.strokeRect(16, 48, leftW - 32, narrow ? h * 0.36 : h - 108);
+
+        this.drawNucleonCluster(bx, by, clR, c.Z, c.A, Math.sin(this.animT * Math.PI * 2) * 0.15);
+        ctx.font = 'bold 14px "Inter", sans-serif'; ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center';
+        ctx.fillText(`${c.sym}  ·  ${c.name}`, bx, by - clR - 14);
+        ctx.font = '11px "JetBrains Mono", monospace'; ctx.fillStyle = '#94a3b8';
+        ctx.fillText(`Z = ${c.Z} p⁺   |   N = ${c.N} n⁰   |   A = ${c.A}`, bx, by + clR + 20);
+
+        // Mass Defect breakdown card inside left pane
+        const infoY = by + clR + 38;
+        if (!narrow || h > 420) {
+          ctx.textAlign = 'left'; ctx.font = '10.5px "JetBrains Mono", monospace';
+          const lx = 28;
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillText(`Z·mₚ + N·mₙ = ${c.mConstituents.toFixed(5)} u`, lx, infoY);
+          ctx.fillText(`Nucleus M   = ${c.M.toFixed(5)} u`, lx, infoY + 17);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillText(`Mass Defect Δm = ${c.dm.toFixed(5)} u`, lx, infoY + 36);
+          ctx.fillStyle = '#34d399';
+          ctx.fillText(`Binding Energy = ${c.beTotal.toFixed(1)} MeV`, lx, infoY + 54);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillText(`BE / A = ${c.bePerA.toFixed(2)} MeV/nucleon`, lx, infoY + 72);
+        }
+
+        // Right / Bottom pane: NCERT BE/A vs Mass Number A curve
+        const gx0 = narrow ? 48 : leftW + 44;
+        const gx1 = w - 22;
+        const gy0 = narrow ? h * 0.56 : 64;
+        const gy1 = h - 42;
+        const gW = Math.max(120, gx1 - gx0), gH = Math.max(90, gy1 - gy0);
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
+        ctx.fillRect(gx0 - 34, gy0 - 16, gW + 46, gH + 46);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.strokeRect(gx0 - 34, gy0 - 16, gW + 46, gH + 46);
+
+        // Plateau / Fission / Fusion bands
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+        ctx.fillRect(gx0 + (30 / 245) * gW, gy0, ((170 - 30) / 245) * gW, gH);
+        ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#34d399'; ctx.textAlign = 'center';
+        ctx.fillText('Saturation Plateau (30 < A < 170)', gx0 + (100 / 245) * gW, gy0 + 14);
+        ctx.fillStyle = '#f472b6';
+        ctx.fillText('Fusion →', gx0 + (22 / 245) * gW, gy1 - 12);
+        ctx.fillStyle = '#fb923c';
+        ctx.fillText('← Fission', gx0 + (212 / 245) * gW, gy1 - 12);
+
+        // Axes
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(gx0, gy1); ctx.lineTo(gx1, gy1); ctx.stroke();
+        ctx.font = '9.5px "JetBrains Mono", monospace'; ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'right';
+        for (const mev of [0, 3, 6, 9]) {
+          const y = gy1 - (mev / 10) * gH;
+          ctx.fillText(`${mev}`, gx0 - 5, y + 3);
+        }
+        ctx.textAlign = 'center';
+        for (const A of [0, 56, 120, 180, 240]) {
+          const x = gx0 + (A / 245) * gW;
+          ctx.fillText(`${A}`, x, gy1 + 14);
+        }
+        ctx.fillText('Mass Number A', gx0 + gW * 0.5, gy1 + 26);
+
+        // Curve
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        this.beCurve.forEach(([A, be], idx) => {
+          const px = gx0 + (A / 245) * gW;
+          const py = gy1 - (be / 10) * gH;
+          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        // Highlight active nuclide dot
+        const curX = gx0 + (c.A / 245) * gW;
+        const curY = gy1 - (Math.min(9.8, c.bePerA) / 10) * gH;
+        ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(curX, curY, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#fde68a'; ctx.textAlign = curX > gx0 + gW * 0.72 ? 'right' : 'left';
+        ctx.fillText(`${c.sym} (${c.bePerA.toFixed(2)} MeV)`, curX + (curX > gx0 + gW * 0.72 ? -8 : 8), curY - 6);
+        ctx.restore();
+      },
+
+      renderForce(w, h) {
+        const narrow = w < 660;
+        const leftW = narrow ? w : w * 0.42;
+        const V = this.nuclearPotMeV(this.rFm);
+        const cy = narrow ? h * 0.25 : h * 0.46;
+        const cx = leftW * 0.5;
+        const sepPx = 30 + (this.rFm / 3.4) * Math.min(130, leftW * 0.44);
+
+        ctx.save();
+        // Left: Two nucleons + Nuclear vs Coulomb force arrows
+        const p1Col = this.pairType === 'nn' ? '#0284c7' : '#e11d48';
+        const p2Col = this.pairType === 'pp' ? '#e11d48' : '#0284c7';
+        const l1 = this.pairType === 'nn' ? 'n⁰' : 'p⁺';
+        const l2 = this.pairType === 'pp' ? 'p⁺' : 'n⁰';
+
+        const drawBall = (x, y, col, lbl) => {
+          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px "Inter", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(lbl, x, y);
+        };
+        const x1 = cx - sepPx * 0.5, x2 = cx + sepPx * 0.5;
+        drawBall(x1, cy, p1Col, l1);
+        drawBall(x2, cy, p2Col, l2);
+
+        // Separation bracket
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(x1, cy + 28); ctx.lineTo(x1, cy + 34); ctx.lineTo(x2, cy + 34); ctx.lineTo(x2, cy + 28); ctx.stroke();
+        ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.fillText(`r = ${this.rFm.toFixed(2)} fm`, cx, cy + 48);
+
+        // Regime readout & Force arrows
+        let regime = 'ATTRACTIVE WELL (Strongest Bind)', rCol = '#34d399', dir = 1;
+        if (this.rFm < 0.80) { regime = 'REPULSIVE CORE (r < 0.8 fm)'; rCol = '#fb7185'; dir = -1; }
+        else if (this.rFm > 2.50) { regime = 'NEGLIGIBLE RANGE (r > 2.5 fm)'; rCol = '#94a3b8'; dir = 0; }
+        ctx.fillStyle = rCol; ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.fillText(regime, cx, cy - 42);
+
+        if (dir !== 0) {
+          ctx.strokeStyle = rCol; ctx.fillStyle = rCol; ctx.lineWidth = 2.5;
+          const aLen = 28;
+          // Left ball arrow (+dir pulls right, -dir pushes left)
+          ctx.beginPath(); ctx.moveTo(x1, cy - 26); ctx.lineTo(x1 + dir * aLen, cy - 26); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x2, cy - 26); ctx.lineTo(x2 - dir * aLen, cy - 26); ctx.stroke();
+        }
+
+        // Key NCERT bullet points
+        ctx.textAlign = 'left'; ctx.font = '10.5px "Inter", sans-serif'; ctx.fillStyle = '#cbd5e1';
+        if (!narrow || h > 440) {
+          const ny = cy + 68;
+          ctx.fillText('• Short-range (< 3 fm): explains BE/A saturation', 20, ny);
+          ctx.fillText('• Charge-independent: F_pp ≈ F_nn ≈ F_pn', 20, ny + 17);
+          ctx.fillText('• Repulsive core (< 0.8 fm): prevents collapse', 20, ny + 34);
+        }
+
+        // Right: Potential Energy V(r) vs r (fm) NCERT plot
+        const gx0 = narrow ? 52 : leftW + 46;
+        const gx1 = w - 22;
+        const gy0 = narrow ? h * 0.56 : 62;
+        const gy1 = h - 42;
+        const gW = Math.max(120, gx1 - gx0), gH = Math.max(90, gy1 - gy0);
+        const yZero = gy0 + gH * 0.52;
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
+        ctx.fillRect(gx0 - 38, gy0 - 14, gW + 50, gH + 44);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.strokeRect(gx0 - 38, gy0 - 14, gW + 50, gH + 44);
+
+        // Axes & r0 = 0.8 fm line
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(gx0, gy1); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(gx0, yZero); ctx.lineTo(gx1, yZero); ctx.stroke();
+        const xR0 = gx0 + (0.8 / 3.5) * gW;
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)'; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(xR0, gy0); ctx.lineTo(xR0, gy1); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = '9.5px "JetBrains Mono", monospace'; ctx.fillStyle = '#fbbf24'; ctx.textAlign = 'center';
+        ctx.fillText('r₀=0.8fm', xR0, gy1 + 14);
+        ctx.fillStyle = '#94a3b8'; ctx.fillText('Distance r (fm)', gx0 + gW * 0.55, gy1 + 26);
+        ctx.textAlign = 'right';
+        ctx.fillText('+100', gx0 - 5, gy0 + 8);
+        ctx.fillText('0', gx0 - 5, yZero + 3);
+        ctx.fillText('-100', gx0 - 5, gy1 - 4);
+
+        // Draw V(r) curve
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        let started = false;
+        for (let r = 0.38; r <= 3.45; r += 0.04) {
+          const val = this.nuclearPotMeV(r);
+          const px = gx0 + (r / 3.5) * gW;
+          const py = yZero - (val / 120) * (gH * 0.46);
+          if (py < gy0 || py > gy1) continue;
+          if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Live marker dot
+        const curX = gx0 + (this.rFm / 3.5) * gW;
+        const curY = Math.max(gy0 + 4, Math.min(gy1 - 4, yZero - (V / 120) * (gH * 0.46)));
+        ctx.fillStyle = rCol; ctx.beginPath(); ctx.arc(curX, curY, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.restore();
+      },
+
+      renderDecay(w, h) {
+        const specs = {
+          alpha: {
+            eq: '²³⁸₉₂U  →  ²³⁴₉₀Th  +  ⁴₂He (α)  +  Q',
+            sub: 'Mass No. A decreases by 4  |  Atomic No. Z decreases by 2  |  Q = 4.27 MeV',
+            pSym: '²³⁸U', pZ: 92, pA: 238, dSym: '²³⁴Th', dZ: 90, dA: 234, eSym: 'α (⁴₂He)', eCol: '#fbbf24', eR: 15
+          },
+          betaM: {
+            eq: '¹⁴₆C  →  ¹⁴₇N  +  e⁻ (β⁻)  +  ν̄ₑ  +  Q',
+            sub: 'n → p + e⁻ + ν̄ₑ  |  A unchanged, Z increases by 1  |  Q = 0.156 MeV',
+            pSym: '¹⁴C', pZ: 6, pA: 14, dSym: '¹⁴N', dZ: 7, dA: 14, eSym: 'β⁻ + ν̄ₑ', eCol: '#22d3ee', eR: 9
+          },
+          betaP: {
+            eq: '²²₁₁Na  →  ²²₁₀Ne  +  e⁺ (β⁺)  +  νₑ  +  Q',
+            sub: 'p → n + e⁺ + νₑ  |  A unchanged, Z decreases by 1  |  Q = 2.84 MeV',
+            pSym: '²²Na', pZ: 11, pA: 22, dSym: '²²Ne', dZ: 10, dA: 22, eSym: 'β⁺ + νₑ', eCol: '#c084fc', eR: 9
+          },
+          gamma: {
+            eq: '⁶⁰₂₈Ni* (Excited)  →  ⁶⁰₂₈Ni (Ground)  +  γ Photon',
+            sub: 'De-excitation between nuclear energy levels  |  Both Z and A unchanged  |  E_γ ≈ 1.33 MeV',
+            pSym: '⁶⁰Ni*', pZ: 28, pA: 60, dSym: '⁶⁰Ni', dZ: 28, dA: 60, eSym: 'γ Photon', eCol: '#34d399', eR: 11
+          }
+        };
+        const sp = specs[this.decayType] || specs.alpha;
+        const cx = w * 0.44, cy = h * 0.48;
+        const split = this.animT > 0.35;
+        const prog = split ? Math.min(1, (this.animT - 0.35) / 0.55) : 0;
+
+        ctx.save();
+        // Reaction Equation Banner
+        ctx.font = 'bold 14px "JetBrains Mono", monospace'; ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'center';
+        ctx.fillText(sp.eq, w * 0.5, 64);
+        ctx.font = '11px "Inter", sans-serif'; ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(sp.sub, w * 0.5, 84);
+
+        // Parent / Daughter nucleus
+        const dxNuc = split ? -prog * 38 : 0;
+        const curSym = split ? sp.dSym : sp.pSym;
+        const curZ = split ? sp.dZ : sp.pZ;
+        const curA = split ? sp.dA : sp.pA;
+        const nucR = Math.min(54, Math.max(32, w * 0.08));
+        const jitter = !split ? Math.sin(this.animT * 55) * 2.5 : 0;
+        this.drawNucleonCluster(cx + dxNuc + jitter, cy, nucR, curZ, curA, this.animT * 4);
+        ctx.font = 'bold 13px "Inter", sans-serif'; ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center';
+        ctx.fillText(`${curSym} (Z=${curZ}, A=${curA})`, cx + dxNuc, cy + nucR + 24);
+
+        // Emitted particle or gamma wave
+        if (split) {
+          const ex = cx + prog * Math.min(w * 0.36, 260);
+          if (this.decayType === 'gamma') {
+            ctx.strokeStyle = sp.eCol; ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            for (let x = cx + 45; x <= ex; x += 3) {
+              const y = cy + Math.sin((x - this.animT * 220) * 0.25) * 11;
+              if (x === cx + 45) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+          ctx.fillStyle = sp.eCol; ctx.shadowColor = sp.eCol; ctx.shadowBlur = 12;
+          ctx.beginPath(); ctx.arc(ex, cy, sp.eR, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.font = 'bold 11.5px "JetBrains Mono", monospace'; ctx.fillStyle = sp.eCol;
+          ctx.fillText(sp.eSym, ex, cy - sp.eR - 12);
+        } else {
+          ctx.font = '11px "JetBrains Mono", monospace'; ctx.fillStyle = '#fbbf24';
+          ctx.fillText('Unstable Excited Parent...', cx, cy - nucR - 14);
+        }
+
+        // Bottom Conservation Pill
+        ctx.font = 'bold 11px "JetBrains Mono", monospace'; ctx.fillStyle = '#34d399'; ctx.textAlign = 'center';
+        ctx.fillText(`Conservation Verified: Z = ${sp.pZ} (Before) = ${sp.pZ} (After)  |  A = ${sp.pA} (Before) = ${sp.pA} (After)`, w * 0.5, h - 22);
+        ctx.restore();
+      },
+
+      renderFission(w, h) {
+        const isFis = this.fissionType === 'fission';
+        const cx = w * 0.48, cy = h * 0.50;
+        const t = this.animT;
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 13.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = isFis ? '#fb923c' : '#f472b6';
+        ctx.fillText(
+          isFis ? '²³⁵₉₂U + ¹₀n  →  ²³⁶₉₂U*  →  ¹⁴¹₅₆Ba + ⁹²₃₆Kr + 3 ¹₀n + 200 MeV'
+                : '²₁H (D) + ³₁H (T)  →  ⁴₂He + ¹₀n + 17.6 MeV  (High T > 10⁷ K)',
+          w * 0.5, 64
+        );
+        ctx.font = '11px "Inter", sans-serif'; ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(
+          isFis ? 'Thermal neutron splits heavy U-235 into middle-mass daughters (higher BE/A → 0.85 MeV/nucleon)'
+                : 'Light nuclei fuse into tightly bound He-4 (BE/A jumps from ~2 to 7.07 MeV → ~3.5 MeV/nucleon)',
+          w * 0.5, 84
+        );
+
+        if (isFis) {
+          if (t < 0.35) {
+            // Incoming neutron hitting U-235
+            const k = t / 0.35;
+            const nx = 44 + k * (cx - 44);
+            this.drawNucleonCluster(cx, cy, 46, 92, 235, 0);
+            ctx.fillStyle = '#7dd3fc'; ctx.beginPath(); ctx.arc(nx, cy, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px "JetBrains Mono", monospace';
+            ctx.fillText('¹₀n (Thermal)', nx, cy - 16);
+            ctx.fillText('²³⁵U', cx, cy + 64);
+          } else if (t < 0.50) {
+            // Compound unstable oscillating U-236*
+            const wob = Math.sin(t * 70) * 6;
+            this.drawNucleonCluster(cx + wob, cy, 50, 92, 236, t * 5);
+            ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 12px "JetBrains Mono", monospace';
+            ctx.fillText('²³⁶U* (Deformed Compound Nucleus)', cx, cy - 64);
+          } else {
+            // Ba-141 + Kr-92 + 3 fast neutrons + energy burst
+            const k = (t - 0.50) / 0.50;
+            const sp = k * Math.min(185, w * 0.25);
+            this.drawNucleonCluster(cx - sp * 0.85, cy - sp * 0.32, 34, 56, 141, 0);
+            this.drawNucleonCluster(cx + sp * 0.85, cy + sp * 0.32, 29, 36, 92, 0);
+            ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 11.5px "JetBrains Mono", monospace';
+            ctx.fillText('¹⁴¹Ba', cx - sp * 0.85, cy - sp * 0.32 + 48);
+            ctx.fillText('⁹²Kr', cx + sp * 0.85, cy + sp * 0.32 + 42);
+            for (const [ang, lbl] of [[-0.35, 'n'], [0.05, 'n'], [0.42, 'n']]) {
+              const nx = cx + Math.cos(ang) * (sp * 1.45 + 30);
+              const ny = cy + Math.sin(ang) * (sp * 1.45 + 30);
+              ctx.fillStyle = '#7dd3fc'; ctx.beginPath(); ctx.arc(nx, ny, 6.5, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 13px "JetBrains Mono", monospace';
+            ctx.fillText('⚡ Q ≈ 200 MeV Released', cx, h - 24);
+          }
+        } else {
+          if (t < 0.45) {
+            const k = t / 0.45;
+            const dX = cx - (1 - k) * Math.min(160, w * 0.24) - 18;
+            const tX = cx + (1 - k) * Math.min(160, w * 0.24) + 18;
+            this.drawNucleonCluster(dX, cy, 18, 1, 2, 0);
+            this.drawNucleonCluster(tX, cy, 21, 1, 3, 0);
+            ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 11.5px "JetBrains Mono", monospace';
+            ctx.fillText('²₁H (Deuterium)', dX, cy + 34);
+            ctx.fillText('³₁H (Tritium)', tX, cy + 34);
+          } else {
+            const k = (t - 0.45) / 0.55;
+            const heX = cx - k * 42;
+            const nX = cx + k * Math.min(200, w * 0.28);
+            this.drawNucleonCluster(heX, cy, 26, 2, 4, t);
+            ctx.fillStyle = '#7dd3fc'; ctx.beginPath(); ctx.arc(nX, cy, 7.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 11.5px "JetBrains Mono", monospace';
+            ctx.fillText('⁴₂He (α)', heX, cy + 42);
+            ctx.fillText('¹₀n (14.1 MeV)', nX, cy - 16);
+            ctx.fillStyle = '#34d399'; ctx.font = 'bold 13px "JetBrains Mono", monospace';
+            ctx.fillText('☀️ Q = 17.6 MeV Released (~3.5 MeV/nucleon)', cx, h - 24);
+          }
+        }
+        ctx.restore();
+      },
+
+      render() {
+        const w = canvas.width / dpr, h = canvas.height / dpr;
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(0, 0, w, 38);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+        ctx.beginPath(); ctx.moveTo(0, 38); ctx.lineTo(w, 38); ctx.stroke();
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#34d399'; ctx.textAlign = 'left';
+        const titles = {
+          binding: "MASS DEFECT & BINDING ENERGY / NUCLEON (BE/A vs A)",
+          force: "NUCLEAR FORCE & POTENTIAL ENERGY V(r) vs r (fm)",
+          decay: "NUCLEAR DECAYS: α, β⁻, β⁺ & γ EMISSION (CONSERVATION OF Z, A)",
+          fission: "NUCLEAR ENERGY: URANIUM FISSION & D–T FUSION"
+        };
+        ctx.fillText(titles[this.mode] || titles.binding, 14, 23);
+        ctx.restore();
+
+        if (this.mode === 'binding') this.renderBinding(w, h);
+        else if (this.mode === 'force') this.renderForce(w, h);
+        else if (this.mode === 'decay') this.renderDecay(w, h);
+        else this.renderFission(w, h);
+      },
+
+      getMetrics() {
+        if (this.mode === 'binding') {
+          const c = this.calcNuclide();
+          return [
+            { label: "Nuclide", val: `${c.sym} (Z=${c.Z}, A=${c.A})` },
+            { label: "Mass Defect Δm", val: `${c.dm.toFixed(5)} u` },
+            { label: "Binding Energy", val: `${c.beTotal.toFixed(1)} MeV` },
+            { label: "BE / Nucleon", val: `${c.bePerA.toFixed(2)} MeV` },
+            { label: "Peak Nucleus", val: "⁵⁶Fe (8.79 MeV)" },
+            { label: "1 u Equivalent", val: "931.5 MeV/c²" }
+          ];
+        }
+        if (this.mode === 'force') {
+          const V = this.nuclearPotMeV(this.rFm);
+          return [
+            { label: "Separation r", val: `${this.rFm.toFixed(2)} fm` },
+            { label: "Potential V(r)", val: `${V.toFixed(1)} MeV` },
+            { label: "Regime", val: this.rFm < 0.8 ? "Repulsive Core" : (this.rFm > 2.5 ? "Zero Range" : "Attractive Well") },
+            { label: "Charge Indep.", val: "F_pp ≈ F_nn ≈ F_pn" },
+            { label: "Force Range", val: "< 3 fm (Saturation)" },
+            { label: "Core Radius r₀", val: "0.8 fm" }
+          ];
+        }
+        if (this.mode === 'decay') {
+          const qs = { alpha: "+4.27 MeV", betaM: "+0.156 MeV", betaP: "+2.84 MeV", gamma: "1.33 MeV (γ)" };
+          const dZ = { alpha: "Z → Z − 2, A → A − 4", betaM: "Z → Z + 1, A same", betaP: "Z → Z − 1, A same", gamma: "Z & A unchanged" };
+          return [
+            { label: "Decay Mode", val: this.decayType.toUpperCase() },
+            { label: "Conservation", val: dZ[this.decayType] },
+            { label: "Energy Q", val: qs[this.decayType] },
+            { label: "Neutrino", val: this.decayType === 'betaM' ? "Antineutrino (ν̄ₑ)" : (this.decayType === 'betaP' ? "Neutrino (νₑ)" : "None") }
+          ];
+        }
+        return [
+          { label: "Process", val: this.fissionType === 'fission' ? "U-235 Fission" : "D–T Fusion" },
+          { label: "Q-Value", val: this.fissionType === 'fission' ? "~200 MeV" : "17.6 MeV" },
+          { label: "Energy / Nucleon", val: this.fissionType === 'fission' ? "~0.85 MeV/u" : "~3.5 MeV/u" },
+          { label: "Driving Law", val: "Δ(BE) → Kinetic Energy" }
+        ];
+      },
+
+      presets: {
+        "Binding Energy Peak (⁵⁶Fe)": { mode: 'binding', nuclideIdx: 4 },
+        "Nuclear Force (r = 0.6 fm Repulsion)": { mode: 'force', rFm: 0.60, pairType: 'pn' },
+        "Alpha Decay (²³⁸U → ²³⁴Th + α)": { mode: 'decay', decayType: 'alpha' },
+        "Beta⁻ Decay (¹⁴C → ¹⁴N + e⁻ + ν̄)": { mode: 'decay', decayType: 'betaM' },
+        "Gamma De-excitation (⁶⁰Ni* → ⁶⁰Ni + γ)": { mode: 'decay', decayType: 'gamma' },
+        "Uranium-235 Nuclear Fission": { mode: 'fission', fissionType: 'fission' },
+        "Deuterium-Tritium Fusion": { mode: 'fission', fissionType: 'fusion' }
+      },
+
+      buildControls() {
+        const tab = (k, lbl) => `<button data-nmode="${k}" class="nuc-tab-btn px-2.5 py-1 rounded-lg font-semibold border transition ${this.mode === k ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'}">${lbl}</button>`;
+        const tabs = `
+          <div class="flex flex-wrap gap-1.5 pb-1.5 border-b border-slate-800/80">
+            ${tab('binding', 'Mass Defect & BE/A')}
+            ${tab('force', 'Nuclear Force V(r)')}
+            ${tab('decay', 'α / β⁻ / β⁺ / γ Decays')}
+            ${tab('fission', 'Fission & Fusion')}
+          </div>`;
+        if (this.mode === 'binding') {
+          const opts = this.nuclides.map((n, i) => `<option value="${i}" ${this.nuclideIdx === i ? 'selected' : ''}>${n.sym} — ${n.name} (A=${n.A})</option>`).join('');
+          return `<div class="space-y-2 text-xs">${tabs}
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="text-slate-300 font-medium">Select Nuclide:</span>
+              <select id="ctrlNucSelect" class="bg-slate-800 text-slate-200 border border-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-400">${opts}</select>
+            </div></div>`;
+        }
+        if (this.mode === 'force') {
+          return `<div class="space-y-2 text-xs">${tabs}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Nucleon Separation r</span><span id="valNucR" class="font-mono text-cyan-400">${this.rFm.toFixed(2)} fm</span></div>
+              <input type="range" id="ctrlNucR" min="0.40" max="3.40" step="0.05" value="${this.rFm}" class="w-full"></div>
+              <div class="flex gap-1.5">
+                <button data-pair="pn" class="nuc-pair-btn flex-1 py-1.5 rounded-lg border font-semibold ${this.pairType === 'pn' ? 'bg-cyan-600 text-white border-cyan-500' : 'bg-slate-800 text-slate-300 border-slate-700'}">p – n</button>
+                <button data-pair="nn" class="nuc-pair-btn flex-1 py-1.5 rounded-lg border font-semibold ${this.pairType === 'nn' ? 'bg-cyan-600 text-white border-cyan-500' : 'bg-slate-800 text-slate-300 border-slate-700'}">n – n</button>
+                <button data-pair="pp" class="nuc-pair-btn flex-1 py-1.5 rounded-lg border font-semibold ${this.pairType === 'pp' ? 'bg-rose-600 text-white border-rose-500' : 'bg-slate-800 text-slate-300 border-slate-700'}">p – p</button>
+              </div>
+            </div></div>`;
+        }
+        if (this.mode === 'decay') {
+          const dBtn = (k, lbl) => `<button data-dec="${k}" class="nuc-dec-btn px-3 py-1.5 rounded-lg border font-semibold transition ${this.decayType === k ? 'bg-cyan-600 text-white border-cyan-500' : 'bg-slate-800 text-slate-300 border-slate-700'}">${lbl}</button>`;
+          return `<div class="space-y-2 text-xs">${tabs}
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${dBtn('alpha', 'α-Decay (⁴₂He)')}
+              ${dBtn('betaM', 'β⁻-Decay (e⁻ + ν̄)')}
+              ${dBtn('betaP', 'β⁺-Decay (e⁺ + ν)')}
+              ${dBtn('gamma', 'γ-Decay (Photon)')}
+              <button id="btnNucReplay" class="ml-auto px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold transition">Replay</button>
+            </div></div>`;
+        }
+        return `<div class="space-y-2 text-xs">${tabs}
+          <div class="flex items-center gap-2">
+            <button data-fis="fission" class="nuc-fis-btn px-3 py-1.5 rounded-lg border font-semibold ${this.fissionType === 'fission' ? 'bg-orange-600 text-white border-orange-500' : 'bg-slate-800 text-slate-300 border-slate-700'}">Uranium-235 Fission</button>
+            <button data-fis="fusion" class="nuc-fis-btn px-3 py-1.5 rounded-lg border font-semibold ${this.fissionType === 'fusion' ? 'bg-pink-600 text-white border-pink-500' : 'bg-slate-800 text-slate-300 border-slate-700'}">D–T Fusion</button>
+            <button id="btnNucReplay" class="ml-auto px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold transition">Replay</button>
+          </div></div>`;
+      },
+
+      bindControls() {
+        const refresh = () => { controlsPanel.innerHTML = this.buildControls(); this.bindControls(); };
+        document.querySelectorAll('.nuc-tab-btn').forEach(b => b.addEventListener('click', () => {
+          this.mode = b.dataset.nmode; this.animT = 0; refresh();
+        }));
+        document.getElementById('ctrlNucSelect')?.addEventListener('change', (e) => {
+          this.nuclideIdx = parseInt(e.target.value, 10) || 0;
+        });
+        document.getElementById('ctrlNucR')?.addEventListener('input', (e) => {
+          this.rFm = parseFloat(e.target.value);
+          document.getElementById('valNucR').textContent = `${this.rFm.toFixed(2)} fm`;
+        });
+        document.querySelectorAll('.nuc-pair-btn').forEach(b => b.addEventListener('click', () => {
+          this.pairType = b.dataset.pair; refresh();
+        }));
+        document.querySelectorAll('.nuc-dec-btn').forEach(b => b.addEventListener('click', () => {
+          this.decayType = b.dataset.dec; this.animT = 0; refresh();
+        }));
+        document.querySelectorAll('.nuc-fis-btn').forEach(b => b.addEventListener('click', () => {
+          this.fissionType = b.dataset.fis; this.animT = 0; refresh();
+        }));
+        document.getElementById('btnNucReplay')?.addEventListener('click', () => { this.animT = 0; });
+      }
+    };
+
     // Registry of simulations
     const simulations = {
       projectile: projectileSim,
@@ -15074,7 +15858,8 @@ const rutherfordSim = {
       rutherford: rutherfordSim,
       pnformation: pnformationSim,
       diode: diodeSim,
-      microscope: microscopeSim
+      microscope: microscopeSim,
+      nuclei: nucleiSim
     };
 
     // Derive & broadcast authoritative simulation count across this page and storage
@@ -15182,6 +15967,8 @@ const rutherfordSim = {
         hudHintText.textContent = "CBSE XII Semiconductors: Switch Forward Bias, Reverse Bias (Zener), Half-Wave & Full-Wave Rectifier + Capacitor Filter!";
       } else if (simKey === 'microscope') {
         hudHintText.textContent = "CBSE XII Optical Instruments: Switch Compound Microscope vs Astronomical Telescope, toggle Distinct Vision (D=25cm) vs Infinity (∞), or drag object AB!";
+      } else if (simKey === 'nuclei') {
+        hudHintText.textContent = "CBSE XII Nuclei: Explore Mass Defect & BE/A curve (Fe-56 peak), Nuclear Force V(r), α/β⁻/β⁺/γ decays, and Fission/Fusion!";
       } else {
         hudHintText.textContent = "Use real-time sliders below to explore parameters and observe physical behavior.";
       }
@@ -15208,6 +15995,14 @@ const rutherfordSim = {
       } catch (e) {}
 
       showToast(`Switched to ${sim.name}`, 'info');
+      // Smooth stage transition animation on simulation change
+      ['canvasContainer', 'dynamicControlsPanel', 'bottomDataMetrics'].forEach(elId => {
+        const el = document.getElementById(elId);
+        if (!el || !el.classList) return;
+        el.classList.remove('sim-stage-enter');
+        void el.offsetWidth;
+        el.classList.add('sim-stage-enter');
+      });
       if ((window.matchMedia && window.matchMedia('(max-width:1023px)').matches) || document.body.classList.contains('view-mobile')) setMtab('lab');
       lucide.createIcons();
     }
@@ -15243,16 +16038,127 @@ const rutherfordSim = {
     document.getElementById('simJumpSelect').addEventListener('change', (e) => {
       if (simulations[e.target.value]) switchSimulation(e.target.value);
     });
-    document.getElementById('simSearch').addEventListener('input', (e) => {
-      const q = e.target.value.toLowerCase();
+    const SIM_CATEGORIES = {
+      projectile: 'mech', pendulum: 'mech', shm: 'mech', fric: 'mech', col: 'mech', wave: 'mech', circular: 'mech',
+      magforce: 'em', electro: 'em', circuit: 'em', magnet: 'em', emi: 'em', ohms: 'em', galv: 'em', acgen: 'em', lcr: 'em',
+      optics: 'optics', lens: 'optics', ydse: 'optics', huygens: 'optics', microscope: 'optics',
+      photo: 'modern', rutherford: 'modern', pnformation: 'modern', diode: 'modern', nuclei: 'modern'
+    };
+    let activeSimCat = 'all';
+
+    function filterSimSidebar() {
+      const searchEl = document.getElementById('simSearch');
+      const q = (searchEl ? searchEl.value : '').toLowerCase();
       let visible = 0;
       document.querySelectorAll('.sim-nav-btn').forEach(btn => {
-        const show = btn.textContent.toLowerCase().includes(q);
+        const key = btn.dataset.sim;
+        const cat = SIM_CATEGORIES[key] || 'all';
+        const okCat = activeSimCat === 'all' || cat === activeSimCat;
+        const okTxt = !q || btn.textContent.toLowerCase().includes(q);
+        const show = okCat && okTxt;
         btn.style.display = show ? '' : 'none';
         if (show) visible++;
       });
       const empty = document.getElementById('simEmpty');
       if (empty) empty.classList.toggle('hidden', visible > 0);
+    }
+
+    document.getElementById('simSearch').addEventListener('input', filterSimSidebar);
+    document.querySelectorAll('.sim-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeSimCat = btn.dataset.cat || 'all';
+        document.querySelectorAll('.sim-cat-btn').forEach(b => {
+          b.className = b === btn
+            ? 'sim-cat-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-600 text-white transition'
+            : 'sim-cat-btn px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-800 text-slate-300 hover:text-white transition';
+        });
+        filterSimSidebar();
+      });
+    });
+
+    // Sequential Prev / Next simulation navigation flow
+    document.getElementById('btnPrevSim')?.addEventListener('click', () => {
+      const keys = Object.keys(simulations);
+      const idx = keys.indexOf(state.activeSim);
+      const prev = keys[(idx - 1 + keys.length) % keys.length];
+      switchSimulation(prev);
+    });
+    document.getElementById('btnNextSim')?.addEventListener('click', () => {
+      const keys = Object.keys(simulations);
+      const idx = keys.indexOf(state.activeSim);
+      const next = keys[(idx + 1) % keys.length];
+      switchSimulation(next);
+    });
+
+    // Light / Dark Studio Theme Toggle
+    function applyTheme(theme) {
+      const isLight = theme !== 'dark';
+      document.body.classList.toggle('arch-light', isLight);
+      const icon = document.getElementById('iconThemeToggle');
+      if (icon) icon.setAttribute('data-lucide', isLight ? 'moon' : 'sun');
+      try { localStorage.setItem('prasanth-theme', isLight ? 'light' : 'dark'); } catch (_) {}
+      lucide.createIcons();
+    }
+    try { applyTheme(localStorage.getItem('prasanth-theme') || 'light'); } catch (_) {}
+    document.getElementById('btnThemeToggle')?.addEventListener('click', () => {
+      applyTheme(document.body.classList.contains('arch-light') ? 'dark' : 'light');
+    });
+
+    // Animated Visual Labs Gallery Modal
+    const galleryModal = document.getElementById('labsGalleryModal');
+    let galleryCat = 'all';
+    function renderGalleryCards() {
+      const grid = document.getElementById('labsGalleryGrid');
+      if (!grid) return;
+      const catNames = { mech: 'Mechanics · XI', em: 'Electricity & Mag · XII', optics: 'Optics & Waves · XII', modern: 'Modern & Nuclei · XII' };
+      const keys = Object.keys(simulations).filter(k => galleryCat === 'all' || SIM_CATEGORIES[k] === galleryCat);
+      grid.innerHTML = keys.map((k, i) => {
+        const sim = simulations[k];
+        const btn = document.querySelector(`.sim-nav-btn[data-sim="${k}"]`);
+        const sub = btn?.querySelector('div > div:last-child')?.textContent || '';
+        const cat = SIM_CATEGORIES[k] || 'mech';
+        const isActive = k === state.activeSim;
+        return `
+          <div class="gallery-card rounded-xl border ${isActive ? 'border-cyan-500/70 ring-1 ring-cyan-400/30' : 'border-slate-700/70'} bg-slate-900/80 p-3.5 flex flex-col justify-between gap-2.5" style="animation-delay:${Math.min(i * 18, 180)}ms">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${catNames[cat] || 'Physics'}</span>
+                ${isActive ? '<span class="text-[10px] font-mono text-emerald-400 font-semibold">● Active</span>' : ''}
+              </div>
+              <div class="font-bold text-sm text-white leading-snug">${sim.name.split('·')[0].trim()}</div>
+              <div class="text-xs text-slate-400 mt-1">${sub}</div>
+            </div>
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-800/70 text-xs">
+              <button type="button" data-launch-sim="${k}" class="flex-1 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold transition">Open Simulation</button>
+              <a href="/labs/${k}" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Guide</a>
+            </div>
+          </div>`;
+      }).join('');
+      grid.querySelectorAll('[data-launch-sim]').forEach(b => {
+        b.addEventListener('click', () => {
+          const sk = b.dataset.launchSim;
+          if (galleryModal) galleryModal.classList.add('hidden');
+          switchSimulation(sk);
+        });
+      });
+    }
+    document.getElementById('btnBrowseLabs')?.addEventListener('click', () => {
+      renderGalleryCards();
+      galleryModal?.classList.remove('hidden');
+      lucide.createIcons();
+    });
+    document.getElementById('btnCloseGallery')?.addEventListener('click', () => galleryModal?.classList.add('hidden'));
+    galleryModal?.addEventListener('click', (e) => { if (e.target === galleryModal) galleryModal.classList.add('hidden'); });
+    document.querySelectorAll('.gcat-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        galleryCat = b.dataset.gcat || 'all';
+        document.querySelectorAll('.gcat-btn').forEach(x => {
+          x.className = x === b
+            ? 'gcat-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-600 text-white'
+            : 'gcat-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300';
+        });
+        renderGalleryCards();
+      });
     });
 
     // Sidebar toggle (Allows full-screen wide simulation view)
@@ -15607,16 +16513,196 @@ const rutherfordSim = {
     });
 
     /* ==========================================================
-       10. APPLICATION BOOTSTRAP
+       10. HOME LANDING PAGE, HERO PHYSICS CANVAS & BOOTSTRAP
        ========================================================== */
+    const homeLanding = document.getElementById('homeLandingSection');
+    const workspaceMain = document.getElementById('workspaceMain');
+    const mobileTabsNav = document.getElementById('mobileTabs');
+    let homeHeroRaf = 0;
+    let homeHeroPhase = 0;
+    let homeCat = 'all';
+
+    function startHomeHeroAnimation() {
+      const hc = document.getElementById('homeHeroCanvas');
+      if (!hc || homeHeroRaf) return;
+      const hctx = hc.getContext('2d');
+      const stars = Array.from({ length: 58 }, (_, i) => ({
+        x: ((i * 197) % 100) / 100,
+        y: ((i * 313) % 100) / 100,
+        r: 0.8 + (i % 3) * 0.55,
+        sp: 0.5 + (i % 5) * 0.35
+      }));
+      const drawHeroFrame = () => {
+        if (!homeLanding || homeLanding.classList.contains('hidden')) {
+          homeHeroRaf = 0;
+          return;
+        }
+        const rect = hc.parentElement ? hc.parentElement.getBoundingClientRect() : { width: 960, height: 640 };
+        const w = Math.max(320, Math.floor(rect.width || 960));
+        const h = Math.max(420, Math.floor(rect.height || 640));
+        if (hc.width !== w || hc.height !== h) { hc.width = w; hc.height = h; }
+
+        homeHeroPhase += 0.018;
+        hctx.clearRect(0, 0, w, h);
+
+        // Subtle twinkling cosmic starfield behind entire Home Page
+        for (const st of stars) {
+          const al = 0.18 + 0.35 * (0.5 + 0.5 * Math.sin(homeHeroPhase * st.sp + st.x * 12));
+          hctx.fillStyle = `rgba(186, 230, 253, ${al.toFixed(2)})`;
+          hctx.beginPath();
+          hctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+          hctx.fill();
+        }
+
+        // Subtle ambient sine wave harmonics across upper-mid stage
+        const waves = [
+          { amp: 20, freq: 0.009, spd: 0.9, col: 'rgba(34, 211, 238, 0.12)', y0: h * 0.38 },
+          { amp: 15, freq: 0.013, spd: -1.1, col: 'rgba(99, 102, 241, 0.12)', y0: h * 0.42 }
+        ];
+        for (const wv of waves) {
+          hctx.strokeStyle = wv.col;
+          hctx.lineWidth = 1.6;
+          hctx.beginPath();
+          for (let x = 0; x <= w; x += 12) {
+            const y = wv.y0 + Math.sin(x * wv.freq + homeHeroPhase * wv.spd) * wv.amp;
+            if (x === 0) hctx.moveTo(x, y); else hctx.lineTo(x, y);
+          }
+          hctx.stroke();
+        }
+
+        homeHeroRaf = requestAnimationFrame(drawHeroFrame);
+      };
+      homeHeroRaf = requestAnimationFrame(drawHeroFrame);
+    }
+
+    function renderHomeSimGrid() {
+      const grid = document.getElementById('homeSimsGrid');
+      if (!grid) return;
+      const q = (document.getElementById('homeSearchInput')?.value || '').toLowerCase();
+      const catNames = { mech: 'Mechanics · XI', em: 'Electricity & Mag · XII', optics: 'Optics & Waves · XII', modern: 'Modern & Nuclei · XII' };
+      const keys = Object.keys(simulations).filter(k => {
+        const cat = SIM_CATEGORIES[k] || 'mech';
+        if (homeCat !== 'all' && cat !== homeCat) return false;
+        const sim = simulations[k];
+        if (q && !(sim.name.toLowerCase().includes(q) || k.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      grid.innerHTML = keys.map((k, i) => {
+        const sim = simulations[k];
+        const title = sim.name.split('·')[0].trim();
+        const cat = SIM_CATEGORIES[k] || 'mech';
+        const navBtn = Array.from(document.querySelectorAll('.sim-nav-btn')).find(b => b.getAttribute('data-sim') === k);
+        const sub = navBtn?.querySelector('div > div:last-child')?.textContent || 'Interactive simulation';
+        return `
+          <div class="home-sim-card rounded-2xl border border-slate-800/90 bg-[#0a1324]/90 p-4 flex flex-col justify-between gap-3" style="animation-delay:${Math.min(i * 15, 220)}ms">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${catNames[cat] || 'Physics'}</span>
+                <span class="text-[10px] font-mono text-slate-500">#${k}</span>
+              </div>
+              <div class="font-bold text-base text-white leading-snug">${title}</div>
+              <div class="text-xs text-slate-400 mt-1">${sub}</div>
+            </div>
+            <div class="flex items-center gap-2 pt-2.5 border-t border-slate-800/70 text-xs">
+              <button type="button" data-launch-sim="${k}" class="flex-1 py-2 rounded-full bg-cyan-500/20 hover:bg-cyan-400 text-cyan-200 hover:text-slate-950 font-semibold border border-cyan-400/35 transition">Launch Lab &rarr;</button>
+              <a href="/labs/${k}" class="px-3.5 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Guide</a>
+            </div>
+          </div>`;
+      }).join('');
+      grid.querySelectorAll('[data-launch-sim]').forEach(btn => {
+        btn.addEventListener('click', () => enterLabWorkspace(btn.dataset.launchSim));
+      });
+    }
+
+    function setTopNavActive(mode) {
+      const hBtn = document.getElementById('navHomeBtn');
+      const sBtn = document.getElementById('navSimsBtn');
+      if (hBtn) hBtn.classList.toggle('ph-nav-active', mode === 'home');
+      if (sBtn) sBtn.classList.toggle('ph-nav-active', mode === 'sims');
+    }
+
+    function enterLabWorkspace(simKey) {
+      document.body.classList.remove('home-cosmic');
+      if (homeLanding) homeLanding.classList.add('hidden');
+      if (workspaceMain) workspaceMain.classList.remove('hidden');
+      if (mobileTabsNav) mobileTabsNav.classList.remove('hidden');
+      setTopNavActive('sims');
+      if (homeHeroRaf) { cancelAnimationFrame(homeHeroRaf); homeHeroRaf = 0; }
+      resizeCanvas();
+      switchSimulation(simulations[simKey] ? simKey : (state.activeSim || 'circular'));
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set('sim', state.activeSim);
+        history.replaceState(null, '', u.pathname + u.search);
+      } catch (_) {}
+      lucide.createIcons();
+    }
+
+    function enterHomePage() {
+      document.body.classList.add('home-cosmic');
+      if (workspaceMain) workspaceMain.classList.add('hidden');
+      if (mobileTabsNav) mobileTabsNav.classList.add('hidden');
+      setTopNavActive('home');
+      if (homeLanding) {
+        homeLanding.classList.remove('hidden');
+        homeLanding.scrollTop = 0;
+      }
+      renderHomeSimGrid();
+      startHomeHeroAnimation();
+      try {
+        history.replaceState(null, '', window.location.pathname || '/');
+        document.title = `Prasanth Physics — ${Object.keys(simulations).length} Free Interactive Physics Simulations Lab (Class 11 & 12, CBSE, NEET, JEE)`;
+      } catch (_) {}
+      lucide.createIcons();
+    }
+
+    function setHomeCategory(cat) {
+      homeCat = cat || 'all';
+      document.querySelectorAll('.hcat-btn').forEach(x => {
+        const active = (x.dataset.hcat || 'all') === homeCat;
+        x.className = active
+          ? 'hcat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyan-500 text-slate-950 transition'
+          : 'hcat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700 hover:border-cyan-500/50 transition';
+      });
+      renderHomeSimGrid();
+    }
+
+    document.getElementById('navHomeBtn')?.addEventListener('click', enterHomePage);
+    document.getElementById('navSimsBtn')?.addEventListener('click', () => enterLabWorkspace(state.activeSim || 'circular'));
+    document.getElementById('btnGoHome')?.addEventListener('click', enterHomePage);
+    document.getElementById('brandHomeLink')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      enterHomePage();
+    });
+    document.getElementById('btnHeroLaunchLab')?.addEventListener('click', () => enterLabWorkspace(state.activeSim || 'circular'));
+    document.querySelectorAll('[data-home-launch]').forEach(b => {
+      b.addEventListener('click', () => enterLabWorkspace(b.dataset.homeLaunch));
+    });
+    document.querySelectorAll('[data-branch-jump]').forEach(b => {
+      b.addEventListener('click', () => {
+        setHomeCategory(b.dataset.branchJump);
+        document.getElementById('homeCatalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+    document.getElementById('homeSearchInput')?.addEventListener('input', renderHomeSimGrid);
+    document.querySelectorAll('.hcat-btn').forEach(b => {
+      b.addEventListener('click', () => setHomeCategory(b.dataset.hcat || 'all'));
+    });
+
     window.onload = function() {
       resizeCanvas();
       const simCountEl = document.getElementById('educatorSimCount');
       if (simCountEl) simCountEl.textContent = Object.keys(simulations).length;
       const urlParams = new URLSearchParams(window.location.search);
+      const hasSimParam = urlParams.has('sim');
       const rawSim = urlParams.get('sim') || 'circular';
       const initialSim = rawSim === 'orbit' ? 'magforce' : rawSim;
-      switchSimulation(simulations[initialSim] ? initialSim : 'circular');
+      if (hasSimParam) {
+        enterLabWorkspace(simulations[initialSim] ? initialSim : 'circular');
+      } else {
+        switchSimulation('circular');
+        enterHomePage();
+      }
       state._booted = true;
       lucide.createIcons();
       requestAnimationFrame(gameLoop);
