@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compound Microscope &amp; Astronomical Telescope Simulation — Class XII Physics | Prasanth Physics</title>
+  <meta name="description" content="Explore ray diagrams, intermediate image formation, tube length L, and angular magnifying power M for both a Compound Microscope and an Astronomical Refracting Telescope in Distinct Vision (D = 25 cm) and Normal Adjustment (infinity).">
+  <meta name="keywords" content="Compound Microscope simulation, Astronomical Telescope ray diagram, Optical Instruments Class XII, CBSE Physics lab, Prasanth Physics, NEET JEE">
+  <meta name="author" content="Prasanth Ganesan">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://physicsprasanth.vercel.app/labs/microscope">
+  <link rel="icon" type="image/webp" href="/assets/prasanth-physics-logo.webp">
+  <link rel="apple-touch-icon" href="/assets/prasanth-physics-logo.webp">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#090d16">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Prasanth Physics">
+  <meta property="og:title" content="Compound Microscope &amp; Astronomical Telescope Simulation — Class XII Physics | Prasanth Physics">
+  <meta property="og:description" content="Interactive ray diagrams and magnifying power calculations for Compound Microscope &amp; Astronomical Telescope in Normal Adjustment and Near Point (D = 25 cm).">
+  <meta property="og:url" content="https://physicsprasanth.vercel.app/labs/microscope">
+  <meta property="og:image" content="https://physicsprasanth.vercel.app/assets/og-simulations.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="670">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Compound Microscope &amp; Astronomical Telescope Simulation — Class XII Physics | Prasanth Physics">
+  <meta name="twitter:description" content="Interactive ray diagrams and magnifying power calculations for Compound Microscope &amp; Astronomical Telescope in Normal Adjustment and Near Point (D = 25 cm).">
+  <meta name="twitter:image" content="https://physicsprasanth.vercel.app/assets/og-simulations.jpg">
+  <meta name="google-adsense-account" content="ca-pub-6928817668817115">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6928817668817115" crossorigin="anonymous"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Compound Microscope & Astronomical Telescope Simulation","url":"https://physicsprasanth.vercel.app/labs/microscope","description":"Explore ray diagrams, intermediate image formation, tube length L, and magnifying power M for Compound Microscope and Astronomical Telescope.","educationalLevel":["Class XII Physics","JEE","NEET"],"learningResourceType":"Interactive Simulation Guide","isAccessibleForFree":true,"author":{"@type":"Person","name":"Prasanth Ganesan"},"isPartOf":{"@type":"WebSite","name":"Prasanth Physics","url":"https://physicsprasanth.vercel.app"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Simulations Lab","item":"https://physicsprasanth.vercel.app/"},{"@type":"ListItem","position":2,"name":"Lab Guides","item":"https://physicsprasanth.vercel.app/labs"},{"@type":"ListItem","position":3,"name":"Microscope & Telescope","item":"https://physicsprasanth.vercel.app/labs/microscope"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why must both objective and eyepiece focal lengths be small in a compound microscope?","acceptedAnswer":{"@type":"Answer","text":"Total magnifying power M = -(L/fo)*(D/fe) is inversely proportional to fo and fe, so short focal lengths give much larger magnification."}},{"@type":"Question","name":"Why does an astronomical telescope require an objective of large aperture and large focal length?","acceptedAnswer":{"@type":"Answer","text":"Large fo increases angular magnifying power M = -fo/fe, while large aperture collects more light from faint stars and improves resolving power."}}]}]}</script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+  <style>
+    body { background: #05070d; color: #f1f5f9; font-family: Inter, system-ui, sans-serif; }
+    .glass-card { background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.16); backdrop-filter: blur(10px); }
+    .katex-display { margin: 0.4rem 0 !important; overflow-x: auto; overflow-y: hidden; }
+  </style>
+  <!-- Vercel Web Analytics & Speed Insights -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+  <link rel="stylesheet" href="/assets/arch-light.css">
+  <script defer src="/assets/sim-count.js"></script>
+</head>
+<body class="arch-light min-h-screen flex flex-col">
+<header class="sticky top-0 z-40 border-b border-slate-800/90 bg-[#090d16]/95 backdrop-blur-md px-4 py-2.5">
+  <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+    <a href="/" class="flex items-center gap-3 group">
+      <div class="w-10 h-10 rounded-xl bg-white p-0.5 flex items-center justify-center overflow-hidden shadow-md border border-cyan-500/40">
+        <img src="/assets/prasanth-physics-logo.webp" alt="Prasanth Physics Logo" class="w-full h-full object-contain group-hover:scale-105 transition-transform" />
+      </div>
+      <div>
+        <div class="font-extrabold text-sm md:text-base tracking-tight text-white group-hover:text-cyan-300 transition-colors">PRASANTH PHYSICS</div>
+        <div class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Mastery In Physics &bull; Classes XI &amp; XII</div>
+      </div>
+    </a>
+    <nav class="flex flex-wrap items-center gap-2">
+      <a href="/" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition"><span class="sim-count-number">25</span> Simulations</a>
+      <a href="/labs" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white">Lab Guides</a>
+      <a href="/formulas" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition">Formulas &amp; Derivations</a>
+      <a href="/presentations" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition">332 Presentations</a>
+      <a href="/class10-science.html" class="px-3 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition" title="Free NCERT Class 10 Science revision sheets">Class 10</a>
+      <a href="/explore" class="px-3 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition" title="Full site map and learning paths">Explore</a>
+    </nav>
+  </div>
+</header>
+<main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 space-y-8">
+  <nav class="text-xs text-slate-400 flex items-center gap-2 font-mono">
+    <a href="/" class="hover:text-cyan-300">Home</a>
+    <span>/</span>
+    <a href="/labs" class="hover:text-cyan-300">Lab Guides</a>
+    <span>/</span>
+    <span class="text-cyan-300">Microscope &amp; Telescope</span>
+  </nav>
+
+  <section class="glass-card rounded-2xl p-6 md:p-8 border-cyan-500/25 space-y-5">
+    <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+      <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Class XII Physics</span>
+      <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Ray Optics &amp; Optical Instruments</span>
+    </div>
+    <h1 class="text-2xl md:text-4xl font-extrabold text-white tracking-tight">Compound Microscope &amp; Astronomical Telescope Simulation</h1>
+    <p class="text-slate-300 text-sm md:text-base leading-relaxed">Switch between a Compound Microscope and an Astronomical Refracting Telescope, toggle Distinct Vision (D = 25 cm) vs Normal Adjustment (infinity), and vary objective and eyepiece focal lengths to trace every light ray and magnification formula.</p>
+    <div class="flex flex-wrap items-center gap-3 pt-2">
+      <a href="/?sim=microscope" class="px-5 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm shadow-lg shadow-cyan-900/30 transition">
+        Launch Live Interactive Simulation &rarr;
+      </a>
+      <a href="/formulas#ch-12-09" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 transition">
+        Chapter Formulas &amp; Tips
+      </a>
+      <a href="/presentations" class="px-4 py-3 rounded-xl bg-indigo-950/60 hover:bg-indigo-900/60 text-indigo-200 font-semibold text-sm border border-indigo-700/40 transition">
+        Watch Animated Slides
+      </a>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <section class="glass-card rounded-2xl p-6 space-y-4">
+      <h2 class="text-lg font-bold text-cyan-300">Key Formulas &amp; Equations</h2>
+      <div class="space-y-3">
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-slate-100">$$M_{\text{microscope}} = \frac{v_o}{u_o}\left(1 + \frac{D}{f_e}\right) \;\;(\text{Near Pt}),\quad \frac{L}{f_o}\frac{D}{f_e} \;\;(\infty)$$</div>
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-slate-100">$$M_{\text{telescope}} = -\frac{f_o}{f_e} \;\;(\infty,\; L = f_o + f_e),\quad -\frac{f_o}{f_e}\left(1 + \frac{f_e}{D}\right) \;\;(D)$$</div>
+      </div>
+    </section>
+
+    <section class="glass-card rounded-2xl p-6 space-y-4">
+      <h2 class="text-lg font-bold text-emerald-300">Interactive Controls in This Lab</h2>
+      <ul class="space-y-2 text-sm text-slate-300 list-disc list-inside">
+        <li>Instrument Switcher: Compound Microscope vs Astronomical Telescope</li>
+        <li>Viewing Mode: Distinct Vision (D = 25 cm) vs Normal Adjustment (∞)</li>
+        <li>Objective Focal Length (f_o), Eyepiece Focal Length (f_e) &amp; Object Distance (u_o)</li>
+        <li>Draggable Object Arrow AB &amp; Field Angle (alpha)</li>
+      </ul>
+      <div class="p-4 rounded-xl bg-amber-950/30 border border-amber-700/40 text-xs text-amber-200 leading-relaxed">
+        <strong>CBSE / Exam Focus:</strong> Core 5-mark Class 12 Ray Optics derivation: draw labeled ray diagrams for final image at D = 25 cm and at infinity, derive total angular magnification M, and calculate tube length L.
+      </div>
+    </section>
+  </div>
+
+  <div class="glass-card rounded-2xl p-3 border-slate-800/80 text-center">
+    <div class="text-[9px] font-mono uppercase tracking-widest text-slate-500 mb-1">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6928817668817115" data-ad-slot="5804625781" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <section class="glass-card rounded-2xl p-6 space-y-4">
+    <h2 class="text-lg font-bold text-white">Frequently Asked Conceptual &amp; Viva Questions</h2>
+    <div class="space-y-4">
+      <div class="border-b border-slate-800/80 pb-3 last:border-b-0 last:pb-0">
+        <h3 class="font-semibold text-sm text-cyan-300">Why must both objective and eyepiece focal lengths be small in a compound microscope?</h3>
+        <p class="text-sm text-slate-300 mt-1">Total magnifying power M = -(L/fo)*(D/fe) is inversely proportional to fo and fe, so short focal lengths give much larger magnification.</p>
+      </div>
+      <div class="border-b border-slate-800/80 pb-3 last:border-b-0 last:pb-0">
+        <h3 class="font-semibold text-sm text-cyan-300">Why does an astronomical telescope require an objective of large aperture and large focal length?</h3>
+        <p class="text-sm text-slate-300 mt-1">Large fo increases angular magnifying power M = -fo/fe, while large aperture collects more light from faint stars and improves resolving power.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="text-base font-bold text-slate-200">Related Physics Simulations</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <a href="/labs/lens" class="glass-card p-4 rounded-xl hover:border-cyan-500/50 transition block">
+        <div class="text-[11px] font-mono text-cyan-400">Class XII Physics</div>
+        <div class="font-bold text-sm text-white mt-0.5">Mirrors &amp; Lenses</div>
+        <div class="text-xs text-slate-400 mt-1 line-clamp-2">All CBSE Thin Lens &amp; Mirror Cases</div>
+      </a>
+      <a href="/labs/optics" class="glass-card p-4 rounded-xl hover:border-cyan-500/50 transition block">
+        <div class="text-[11px] font-mono text-cyan-400">Class XII Physics</div>
+        <div class="font-bold text-sm text-white mt-0.5">Refraction &amp; TIR</div>
+        <div class="text-xs text-slate-400 mt-1 line-clamp-2">Slab, Lenses, Prisms &amp; Optical Fiber</div>
+      </a>
+      <a href="/labs/ydse" class="glass-card p-4 rounded-xl hover:border-cyan-500/50 transition block">
+        <div class="text-[11px] font-mono text-cyan-400">Class XII Physics</div>
+        <div class="font-bold text-sm text-white mt-0.5">Double-Slit YDSE</div>
+        <div class="text-xs text-slate-400 mt-1 line-clamp-2">Interference &amp; Resolving Power</div>
+      </a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

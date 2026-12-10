@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prasanth Physics — 24 Free Interactive Physics Simulations Lab (Class 11 &amp; 12, CBSE, NEET, JEE)</title>
-  <meta name="description" content="Explore 24 free interactive Class 11 and Class 12 physics simulations by Prasanth Ganesan: Projectile Motion, YDSE Double Slit, Photoelectric Effect, LCR Resonance, AC Generator, Rutherford Scattering, P-N Junction Formation, Diode Biasing &amp; Rectifiers, Ray Optics &amp; more for CBSE, JEE &amp; NEET.">
+  <title>Prasanth Physics — 25 Free Interactive Physics Simulations Lab (Class 11 &amp; 12, CBSE, NEET, JEE)</title>
+  <meta name="description" content="Explore 25 free interactive Class 11 and Class 12 physics simulations by Prasanth Ganesan: Compound Microscope &amp; Telescope, Projectile Motion, YDSE Double Slit, Photoelectric Effect, LCR Resonance, Meter Bridge, P-N Junction &amp; Rectifiers, Ray Optics &amp; more.">
   <meta name="keywords" content="Prasanth Physics, interactive physics simulations, CBSE Class 12 physics lab, Class 11 physics simulation, YDSE simulation, photoelectric effect simulation, LCR resonance simulation, projectile motion, JEE physics lab, NEET physics">
   <meta name="author" content="Prasanth Ganesan">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
@@ -15,14 +15,14 @@
   <meta name="theme-color" content="#090d16">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Prasanth Physics">
-  <meta property="og:title" content="Prasanth Physics — 24 Free Interactive Physics Simulations Lab (CBSE XI &amp; XII, NEET, JEE)">
-  <meta property="og:description" content="Master Class 11 &amp; 12 Physics visually with 24 real-time interactive simulations, live sliders, telemetry readings, formula guides, and 332 animated presentations.">
+  <meta property="og:title" content="Prasanth Physics — 25 Free Interactive Physics Simulations Lab (CBSE XI &amp; XII, NEET, JEE)">
+  <meta property="og:description" content="Master Class 11 &amp; 12 Physics visually with 25 real-time interactive simulations, live sliders, telemetry readings, formula guides, and 332 animated presentations.">
   <meta property="og:url" content="https://physicsprasanth.vercel.app/">
   <meta property="og:image" content="https://physicsprasanth.vercel.app/assets/og-simulations.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="670">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Prasanth Physics — 24 Interactive Physics Simulations Lab">
+  <meta name="twitter:title" content="Prasanth Physics — 25 Interactive Physics Simulations Lab">
   <meta name="twitter:description" content="Free virtual physics experiments for CBSE Classes 11 &amp; 12, NEET &amp; JEE with live parameter sliders.">
   <meta name="twitter:image" content="https://physicsprasanth.vercel.app/assets/og-simulations.jpg">
   <meta name="google-adsense-account" content="ca-pub-6928817668817115">
@@ -60,7 +60,7 @@
         "operatingSystem": "All",
         "isAccessibleForFree": true,
         "educationalLevel": ["CBSE Class 11", "CBSE Class 12", "JEE", "NEET"],
-        "description": "22 interactive physics simulations including Projectile Motion, Double Pendulum, Circular Motion, SHM, Electrostatics, Ohm's Law, Moving Coil Galvanometer, AC Generator, LCR Resonance, YDSE, Huygens Principle, Photoelectric Effect and Rutherford Scattering.",
+        "description": "25 interactive physics simulations including Compound Microscope & Telescope, Projectile Motion, Double Pendulum, Circular Motion, SHM, Electrostatics, Ohm's Law, Moving Coil Galvanometer, AC/DC Generator, LCR Resonance, YDSE, Huygens Principle, Photoelectric Effect, P-N Junction & Rectifiers, and Rutherford Scattering.",
         "provider": { "@id": "https://physicsprasanth.vercel.app/#org" }
       }
     ]
@@ -74,6 +74,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <script defer src="/assets/sim-count.js"></script>
   
   <script>
     tailwind.config = {
@@ -502,7 +503,7 @@
         <div id="simHubLabel" class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2 px-2 hidden lg:block">Simulations Hub</div>
         <div class="px-1 mb-2">
           <label for="simSearch" class="visually-hidden">Search simulations by name, topic, class or concept</label>
-          <input id="simSearch" type="text" placeholder="Search 22 simulations..." aria-label="Search simulations by name, topic, class or concept" class="w-full bg-slate-800 text-slate-200 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-cyan-400 placeholder:text-slate-400">
+          <input id="simSearch" type="text" placeholder="Search 25 simulations..." aria-label="Search simulations by name, topic, class or concept" class="w-full bg-slate-800 text-slate-200 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-cyan-400 placeholder:text-slate-400">
         </div>
         <nav aria-label="Simulations" class="flex lg:flex-col gap-1.5 min-w-max lg:min-w-0" id="simNavList">
           <button data-sim="projectile" class="sim-nav-btn active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-medium transition text-left bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
@@ -696,6 +697,14 @@
               <div class="text-[10px] text-slate-400 hidden lg:block">Forward, Reverse, HW &amp; FW · XII</div>
             </div>
           </button>
+
+          <button data-sim="microscope" class="sim-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-medium transition text-left text-slate-300 hover:bg-slate-800/60 hover:text-white border border-transparent">
+            <i data-lucide="microscope" class="w-4 h-4 shrink-0 text-amber-400"></i>
+            <div>
+              <div class="font-semibold leading-snug">Microscope &amp; Telescope</div>
+              <div class="text-[10px] text-slate-400 hidden lg:block">Optical instruments &amp; M · XII</div>
+            </div>
+          </button>
         </nav>
         <div id="simEmpty" class="hidden px-3 py-4 text-xs text-slate-400 leading-relaxed" role="status">No simulations found. Try another topic or search term.</div>
       </div>
@@ -736,7 +745,7 @@
         <a href="/labs" class="w-full text-left px-3 py-2 rounded-xl bg-slate-900/70 hover:bg-slate-800/80 text-xs text-slate-200 border border-slate-700/50 flex items-center gap-2.5 group transition">
           <i data-lucide="library" class="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform"></i>
           <div>
-            <div class="font-semibold text-white">24 Simulation Guides</div>
+            <div class="font-semibold text-white"><span class="sim-count-number">25</span> Simulation Guides</div>
             <div class="text-[10px] text-slate-400">Theory, equations &amp; viva prep</div>
           </div>
         </a>
@@ -768,6 +777,9 @@
           </button>
           <button id="btnFullscreen" aria-label="Toggle fullscreen simulation view" class="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 transition" title="Fullscreen simulation (classroom display)">
             <i data-lucide="maximize" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+          <button id="btnSavePng" aria-label="Save diagram as PNG" class="p-1.5 bg-slate-800 hover:bg-slate-700 text-cyan-300 rounded-lg border border-slate-700 transition" title="Save Diagram PNG">
+            <i data-lucide="camera" class="w-4 h-4" aria-hidden="true"></i>
           </button>
         </div>
 
@@ -853,7 +865,7 @@
         <nav aria-label="Quick Physics Resources" class="mt-2 pt-1.5 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
           <div class="flex flex-wrap items-center gap-3">
             <a id="activeSimGuideLink" href="/labs/circular" class="text-cyan-300 hover:text-cyan-200 underline decoration-cyan-500/40 underline-offset-2 transition">Theory &amp; Formulas for This Simulation &rarr;</a>
-            <a href="/labs" class="hover:text-white transition">All 22 Lab Guides</a>
+            <a href="/labs" class="hover:text-white transition">All <span class="sim-count-number">25</span> Lab Guides</a>
             <a href="/formulas" class="text-emerald-300 hover:text-emerald-200 transition">Class XI–XII Formulas &amp; Top 10 Derivations</a>
             <a href="/presentations" class="text-indigo-300 hover:text-indigo-200 transition">332 Presentations</a>
           </div>
@@ -4912,22 +4924,52 @@
        5e. GRADE-12 CBSE: RAY OPTICS (thin lens image)
        ========================================================== */
     const lensSim = {
-      name: "Ray Optics: Mirrors & Lenses · XII",
-      device: 'convexLens', // convexLens | concaveLens | concaveMirror | convexMirror
+      name: "Ray Optics: Mirrors, Lenses, Maker & Combo · XII",
+      device: 'convexLens', // convexLens | concaveLens | concaveMirror | convexMirror | lensMaker | combo
       f: 120,
       objDist: 300,
       screenDist: 300,
       autoScreen: true,
+      // Lens Maker's Formula params: 1/f = (nLens/nMed - 1)(1/r1Cm - 1/r2Cm)
+      nLens: 1.50,
+      nMed: 1.00,
+      r1Cm: 12,     // +cm or 0=Flat(∞)
+      r2Cm: -12,    // -cm, +cm, or 0=Flat(∞)
+      // Two Thin Lenses in Contact params: 1/F = 1/f1 + 1/f2
+      f1Cm: 10.0,
+      f2Cm: 15.0,
       init() { this.reset(); },
       reset() {},
       isMirror() { return this.device === 'concaveMirror' || this.device === 'convexMirror'; },
+      makerFocalCm() {
+        const invR1 = Math.abs(this.r1Cm) < 5 ? 0 : (1 / this.r1Cm);
+        const invR2 = Math.abs(this.r2Cm) < 5 ? 0 : (1 / this.r2Cm);
+        const pCm = (this.nLens / this.nMed - 1) * (invR1 - invR2);
+        return Math.abs(pCm) < 1e-4 ? 1e6 : (1 / pCm);
+      },
+      comboFocalCm() {
+        const pCm = (1 / this.f1Cm) + (1 / this.f2Cm);
+        return Math.abs(pCm) < 1e-4 ? 1e6 : (1 / pCm);
+      },
       signedF() {
+        if (this.device === 'lensMaker') {
+          const fc = this.makerFocalCm();
+          return isFinite(fc) && Math.abs(fc) < 1e5 ? fc * 12 : (fc >= 0 ? 1e7 : -1e7);
+        }
+        if (this.device === 'combo') {
+          const fc = this.comboFocalCm();
+          return isFinite(fc) && Math.abs(fc) < 1e5 ? fc * 12 : (fc >= 0 ? 1e7 : -1e7);
+        }
         const a = Math.abs(this.f);
         return (this.device === 'convexLens' || this.device === 'concaveMirror') ? a : -a;
       },
       img() {
         const f = this.signedF();
         const inf = this.objDist > 900;
+        if (Math.abs(f) > 5e5) {
+          // Zero optical power (nLens == nMed or f1 == -f2): undeviated rays!
+          return { v: inf ? 1e9 : -this.objDist, m: 1, inf, zeroPower: true };
+        }
         if (this.isMirror()) {
           const Do = inf ? 1e9 : this.objDist;
           const di = 1 / (1 / f - 1 / Do);
@@ -4940,6 +4982,14 @@
       finite(v) { return isFinite(v) && Math.abs(v) < 1500; },
       isReal(r) { return this.finite(r.v) && r.v > 0; },
       cases() {
+        if (this.device === 'lensMaker' || this.device === 'combo') {
+          const sf = this.signedF();
+          const fa = Math.min(240, Math.max(50, Math.abs(sf)));
+          const R = (m) => Math.max(60, Math.round(m * fa / 10) * 10);
+          return sf > 0 && sf < 5e5
+            ? [["Object at infinity", 4000], ["Beyond 2F", R(3)], ["At 2F", R(2)], ["Between F and 2F", R(1.4)], ["Inside F (O–F)", R(0.6)]]
+            : [["Object at infinity", 4000], ["Finite object", 280]];
+        }
         const fa = Math.max(50, Math.abs(this.f));
         const R = (m) => Math.max(60, Math.round(m * fa / 10) * 10);
         if (this.device === 'convexLens') return [
@@ -4954,7 +5004,14 @@
         return [["Object at infinity", 4000], ["Finite object", 300]];
       },
       deviceLabel() {
-        return { convexLens: 'Convex lens', concaveLens: 'Concave lens', concaveMirror: 'Concave mirror', convexMirror: 'Convex mirror' }[this.device];
+        return {
+          convexLens: 'Convex lens',
+          concaveLens: 'Concave lens',
+          concaveMirror: 'Concave mirror',
+          convexMirror: 'Convex mirror',
+          lensMaker: "Lens Maker's Formula",
+          combo: 'Two Lenses in Contact'
+        }[this.device];
       },
       rayT: 0,
       update(dt) { this.rayT = ((this.rayT || 0) + dt * 0.45) % 1; },
@@ -4992,6 +5049,44 @@
           // thin centre, thick edges: edges at ±18, bow inward to centre
           ctx.moveTo(cx - 18, axisY - 130); ctx.quadraticCurveTo(cx + 18, axisY, cx - 18, axisY + 130);
           ctx.moveTo(cx + 18, axisY - 130); ctx.quadraticCurveTo(cx - 18, axisY, cx + 18, axisY + 130);
+        } else if (this.device === 'lensMaker') {
+          // Surrounding medium background tint when nMed > 1.02
+          if (this.nMed > 1.02) {
+            ctx.save();
+            ctx.fillStyle = `rgba(14, 165, 233, ${Math.min(0.20, (this.nMed - 1) * 0.20)})`;
+            ctx.fillRect(0, 0, w, h);
+            ctx.restore();
+          }
+          // Left surface (r1Cm) & Right surface (r2Cm): 0=Flat, +ve=bulges toward object/right
+          const sagL = Math.abs(this.r1Cm) < 5 ? 0 : Math.sign(this.r1Cm) * Math.min(34, 240 / Math.abs(this.r1Cm));
+          const sagR = Math.abs(this.r2Cm) < 5 ? 0 : -Math.sign(this.r2Cm) * Math.min(34, 240 / Math.abs(this.r2Cm));
+          const gapH = 14;
+          ctx.moveTo(cx - gapH, axisY - 125);
+          ctx.quadraticCurveTo(cx - gapH - sagL, axisY, cx - gapH, axisY + 125);
+          ctx.lineTo(cx + gapH, axisY + 125);
+          ctx.quadraticCurveTo(cx + gapH + sagR, axisY, cx + gapH, axisY - 125);
+          ctx.closePath();
+          if (Math.abs(this.nLens - this.nMed) < 0.04) ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        } else if (this.device === 'combo') {
+          const drawHalf = (lx, fc, col) => {
+            ctx.save();
+            ctx.strokeStyle = col; ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            if (fc >= 0) {
+              ctx.moveTo(lx, axisY - 125); ctx.quadraticCurveTo(lx + 18, axisY, lx, axisY + 125);
+              ctx.moveTo(lx, axisY - 125); ctx.quadraticCurveTo(lx - 18, axisY, lx, axisY + 125);
+            } else {
+              ctx.moveTo(lx - 11, axisY - 125); ctx.quadraticCurveTo(lx + 8, axisY, lx - 11, axisY + 125);
+              ctx.moveTo(lx + 11, axisY - 125); ctx.quadraticCurveTo(lx - 8, axisY, lx + 11, axisY + 125);
+            }
+            ctx.stroke();
+            ctx.restore();
+          };
+          drawHalf(cx - 10, this.f1Cm, '#22d3ee');
+          drawHalf(cx + 10, this.f2Cm, '#a855f7');
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#22d3ee'; ctx.fillText(`L₁(${this.f1Cm > 0 ? '+' : ''}${this.f1Cm}cm)`, cx - 64, axisY - 134);
+          ctx.fillStyle = '#c084fc'; ctx.fillText(`L₂(${this.f2Cm > 0 ? '+' : ''}${this.f2Cm}cm)`, cx + 14, axisY - 134);
         } else if (this.device === 'concaveMirror') {
           const mc = needMirrorCurve();
           ctx.arc(cx - mc.R, axisY, mc.R, -mc.half, mc.half);
@@ -5070,7 +5165,17 @@
         };
         const startY = r.inf ? axisY - objH : tipY;
         const startX = r.inf ? Math.max(14, objX) : objX;
-        if (r.inf) { // parallel bundle in, image at focal point
+        if (r.zeroPower) {
+          // Lens invisible (nLens = nMed) or net power P1 + P2 = 0: rays pass undeviated
+          if (r.inf) {
+            for (const dy of [0, 26, 52]) ray([[14, axisY - objH + dy], [w - 14, axisY - objH + dy]], '#38bdf8', false, 1.8);
+          } else {
+            ray([[startX, startY], [w - 14, startY]], '#38bdf8', false, 1.8);
+            ray([[startX, startY], [w - 14, axisY + (axisY - startY) * ((w - 14 - startX) / Math.max(1, cx - startX))]], '#22d3ee', false, 1.5);
+          }
+          ctx.fillStyle = '#facc15'; ctx.font = 'bold 11px JetBrains Mono';
+          ctx.fillText(this.device === 'lensMaker' ? 'Zero Power (n_lens = n_med): Undeviated' : 'Zero Net Power (P₁ + P₂ = 0): Undeviated', cx + 18, axisY - 110);
+        } else if (r.inf) { // parallel bundle in, image at focal point
           const focX = mirror ? cx - f : cx + f;
           for (const dy of [0, 26, 52]) {
             ray([[14, axisY - objH + dy], [cx, axisY - objH + dy]], '#f472b6', false, 1.4);
@@ -5210,10 +5315,34 @@
       },
       getMetrics() {
         const r = this.img();
-        const nat = !this.finite(r.v) ? 'at ∞' : (r.v > 0 ? `Real ${r.m < 0 ? 'inverted' : 'erect'}` : 'Virtual erect');
+        const nat = r.zeroPower ? 'No Deviation (P=0 D)' : (!this.finite(r.v) ? 'at ∞' : (r.v > 0 ? `Real ${r.m < 0 ? 'inverted' : 'erect'}` : 'Virtual erect'));
         const s = this.autoScreen ? (this.finite(r.v) && r.v > 0 ? r.v : NaN) : this.screenDist;
         const focus = (this.finite(r.v) && r.v > 0) ? Math.max(0, 1 - Math.abs(s - r.v) / 300) : 0;
         const toCm = (px) => (px / 20).toFixed(1) + 'cm';
+        if (this.device === 'lensMaker') {
+          const fc = this.makerFocalCm();
+          const pD = Math.abs(fc) > 1e5 ? 0 : (100 / fc);
+          return [
+            { label: "Mode", val: "Lens Maker's Formula" },
+            { label: "n_lens / n_med", val: `${this.nLens.toFixed(2)} / ${this.nMed.toFixed(2)}` },
+            { label: "Radii R₁ / R₂", val: `${Math.abs(this.r1Cm) < 5 ? '∞' : this.r1Cm + 'cm'} / ${Math.abs(this.r2Cm) < 5 ? '∞' : this.r2Cm + 'cm'}` },
+            { label: "Focal Length f", val: Math.abs(fc) > 1e5 ? '∞ (P = 0)' : `${fc.toFixed(1)} cm` },
+            { label: "Power P = 1/f", val: `${pD.toFixed(2)} D` },
+            { label: "Image Nature", val: nat }
+          ];
+        }
+        if (this.device === 'combo') {
+          const fc = this.comboFocalCm();
+          const pD = (100 / this.f1Cm) + (100 / this.f2Cm);
+          return [
+            { label: "Mode", val: "Two Lenses in Contact" },
+            { label: "f₁ / f₂", val: `${this.f1Cm.toFixed(1)}cm / ${this.f2Cm.toFixed(1)}cm` },
+            { label: "P = P₁ + P₂", val: `${pD.toFixed(2)} D` },
+            { label: "Combined F", val: Math.abs(fc) > 1e5 ? '∞ (Plane)' : `${fc.toFixed(1)} cm` },
+            { label: "Image v / m", val: r.zeroPower ? 'No Focus' : (!this.finite(r.v) ? '∞' : `${(r.v / 12).toFixed(1)}cm / ${r.m.toFixed(2)}`) },
+            { label: "Nature", val: nat }
+          ];
+        }
         return [
           { label: "Device", val: this.deviceLabel() },
           { label: "Object u", val: r.inf ? "∞" : toCm(this.objDist) },
@@ -5228,19 +5357,51 @@
         "Convex lens: beyond 2F": { device: 'convexLens', f: 120, objDist: 360 },
         "Concave mirror: at C": { device: 'concaveMirror', f: 120, objDist: 240 },
         "Concave lens demo": { device: 'concaveLens', f: 120, objDist: 300 },
-        "Convex mirror demo": { device: 'convexMirror', f: 120, objDist: 300 }
+        "Convex mirror demo": { device: 'convexMirror', f: 120, objDist: 300 },
+        "Lens Maker: Biconvex in Air": { device: 'lensMaker', nLens: 1.50, nMed: 1.00, r1Cm: 12, r2Cm: -12, objDist: 300 },
+        "Lens Maker: Lens Disappears (n=n_med)": { device: 'lensMaker', nLens: 1.50, nMed: 1.50, r1Cm: 12, r2Cm: -12, objDist: 300 },
+        "Lenses in Contact (+10cm & −15cm)": { device: 'combo', f1Cm: 10, f2Cm: -15, objDist: 320 }
       },
       refresh() { controlsPanel.innerHTML = this.buildControls(); this.bindControls(); },
       buildControls() {
         const devBtn = (k, label) => `<button data-dev="${k}" class="rayDevBtn px-2.5 py-1.5 rounded-lg border text-xs font-medium transition ${this.device === k ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40' : 'bg-slate-800 text-slate-300 border-slate-700'}">${label}</button>`;
         const posOpts = this.cases().map(c => `<option value="${c[1]}" ${this.objDist === c[1] ? 'selected' : ''}>${c[0]}</option>`).join('');
-        return `
+        const devBar = `
           <div class="flex flex-wrap gap-1.5 mb-2.5">
             ${devBtn('convexLens', 'Convex lens')}
             ${devBtn('concaveLens', 'Concave lens')}
             ${devBtn('concaveMirror', 'Concave mirror')}
             ${devBtn('convexMirror', 'Convex mirror')}
-          </div>
+            ${devBtn('lensMaker', "Lens Maker (n, R₁, R₂)")}
+            ${devBtn('combo', 'Lenses in Contact (f₁+f₂)')}
+          </div>`;
+        if (this.device === 'lensMaker') {
+          return `${devBar}
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5 text-xs">
+            <div><div class="flex justify-between mb-1 text-slate-300"><span>Lens n</span><span id="valMkNl" class="font-mono text-cyan-400">${this.nLens.toFixed(2)}</span></div>
+            <input type="range" id="ctrlMkNl" min="1.20" max="2.40" step="0.05" value="${this.nLens}" class="w-full"></div>
+            <div><div class="flex justify-between mb-1 text-slate-300"><span>Medium n₀</span><span id="valMkNm" class="font-mono text-purple-400">${this.nMed.toFixed(2)}</span></div>
+            <input type="range" id="ctrlMkNm" min="1.00" max="1.80" step="0.05" value="${this.nMed}" class="w-full"></div>
+            <div><div class="flex justify-between mb-1 text-slate-300"><span>Radius R₁</span><span id="valMkR1" class="font-mono text-amber-400">${Math.abs(this.r1Cm) < 5 ? '∞ (Flat)' : this.r1Cm + 'cm'}</span></div>
+            <input type="range" id="ctrlMkR1" min="-24" max="24" step="2" value="${this.r1Cm}" class="w-full"></div>
+            <div><div class="flex justify-between mb-1 text-slate-300"><span>Radius R₂</span><span id="valMkR2" class="font-mono text-emerald-400">${Math.abs(this.r2Cm) < 5 ? '∞ (Flat)' : this.r2Cm + 'cm'}</span></div>
+            <input type="range" id="ctrlMkR2" min="-24" max="24" step="2" value="${this.r2Cm}" class="w-full"></div>
+            <div><div class="flex justify-between mb-1 text-slate-300"><span>Object u</span><span id="valRayObj" class="font-mono text-cyan-400">${(this.objDist/20).toFixed(1)}cm</span></div>
+            <input type="range" id="ctrlRayObj" min="80" max="480" step="10" value="${Math.min(this.objDist, 480)}" class="w-full"></div>
+          </div>`;
+        }
+        if (this.device === 'combo') {
+          return `${devBar}
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div><div class="flex justify-between mb-1 text-slate-300"><span>Lens 1 f₁</span><span id="valCbF1" class="font-mono text-cyan-400">${this.f1Cm.toFixed(1)} cm</span></div>
+            <input type="range" id="ctrlCbF1" min="-25" max="25" step="1" value="${this.f1Cm}" class="w-full"></div>
+            <div><div class="flex justify-between mb-1 text-slate-300"><span>Lens 2 f₂</span><span id="valCbF2" class="font-mono text-purple-400">${this.f2Cm.toFixed(1)} cm</span></div>
+            <input type="range" id="ctrlCbF2" min="-25" max="25" step="1" value="${this.f2Cm}" class="w-full"></div>
+            <div><div class="flex justify-between mb-1 text-slate-300"><span>Object u</span><span id="valRayObj" class="font-mono text-amber-400">${(this.objDist/20).toFixed(1)}cm</span></div>
+            <input type="range" id="ctrlRayObj" min="80" max="480" step="10" value="${Math.min(this.objDist, 480)}" class="w-full"></div>
+          </div>`;
+        }
+        return `${devBar}
           <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
             <div>
               <div class="flex justify-between mb-1 text-slate-300"><span>Position case</span></div>
@@ -5260,10 +5421,22 @@
       bindControls() {
         document.querySelectorAll('.rayDevBtn').forEach(b => b.addEventListener('click', () => {
           this.device = b.dataset.dev;
-          this.objDist = this.device === 'convexLens' || this.device === 'concaveMirror' ? 300 : 300;
+          this.objDist = 300;
           this.refresh();
           showToast(`Switched to ${this.deviceLabel()}`, 'info');
         }));
+        document.getElementById('ctrlMkNl')?.addEventListener('input', (e) => { this.nLens = parseFloat(e.target.value); document.getElementById('valMkNl').textContent = this.nLens.toFixed(2); });
+        document.getElementById('ctrlMkNm')?.addEventListener('input', (e) => { this.nMed = parseFloat(e.target.value); document.getElementById('valMkNm').textContent = this.nMed.toFixed(2); });
+        document.getElementById('ctrlMkR1')?.addEventListener('input', (e) => { this.r1Cm = parseFloat(e.target.value); document.getElementById('valMkR1').textContent = Math.abs(this.r1Cm) < 5 ? '∞ (Flat)' : this.r1Cm + 'cm'; });
+        document.getElementById('ctrlMkR2')?.addEventListener('input', (e) => { this.r2Cm = parseFloat(e.target.value); document.getElementById('valMkR2').textContent = Math.abs(this.r2Cm) < 5 ? '∞ (Flat)' : this.r2Cm + 'cm'; });
+        document.getElementById('ctrlCbF1')?.addEventListener('input', (e) => {
+          let v = parseFloat(e.target.value); if (Math.abs(v) < 4) v = v >= 0 ? 4 : -4;
+          this.f1Cm = v; document.getElementById('valCbF1').textContent = `${this.f1Cm.toFixed(1)} cm`;
+        });
+        document.getElementById('ctrlCbF2')?.addEventListener('input', (e) => {
+          let v = parseFloat(e.target.value); if (Math.abs(v) < 4) v = v >= 0 ? 4 : -4;
+          this.f2Cm = v; document.getElementById('valCbF2').textContent = `${this.f2Cm.toFixed(1)} cm`;
+        });
         document.getElementById('ctrlRayPos')?.addEventListener('change', (e) => {
           this.objDist = parseFloat(e.target.value);
           this.refresh();
@@ -8014,16 +8187,18 @@ const waveSim = {
 
 const ohmsSim = {
   name: "Ohm's Law Simple · XII",
-  V: 12, R: 10,
+  V: 12, R: 10, rInt: 0,
   resistorStyle: 'symbol', // 'symbol' | 'realistic'
   graphMode: 'IV',         // 'IV' (I vs V, slope=1/R) | 'VI' (V vs I, slope=R)
   switchClosed: true,
+  readings: [],
   phase: 0, glow: 0,
   _switchRect: null,
-  init() { this.reset(); },
-  reset() { this.phase = 0; this.glow = 0; },
-  current() { return this.switchClosed ? (this.V / Math.max(0.5, this.R)) : 0; },
-  power() { return this.V * this.current(); },
+  init() { this.readings = []; this.reset(); },
+  reset() { this.phase = 0; this.glow = 0; this.readings = []; },
+  current() { return this.switchClosed ? (this.V / Math.max(0.5, this.R + (this.rInt || 0))) : 0; },
+  termV() { return this.switchClosed ? (this.current() * this.R) : 0; },
+  power() { return this.termV() * this.current(); },
   update(dt) {
     const I = this.current();
     if (I > 0.01) {
@@ -8063,14 +8238,15 @@ const ohmsSim = {
     ctx.fillStyle = '#38bdf8';
     ctx.beginPath(); ctx.arc(vTapL, yT, 3.5, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(vTapR, yT, 3.5, 0, Math.PI * 2); ctx.fill();
-    // Draw Voltmeter dial without bottom reading collision, then place V reading cleanly to its right
-    circuitRenderHelpers.drawMeter(cx, vY, 'V', '', this.switchClosed ? this.V / 24 : 0, '#fbbf24');
+    // Draw Voltmeter dial without bottom reading collision, then place terminal V reading cleanly to its right
+    const vt = this.termV();
+    circuitRenderHelpers.drawMeter(cx, vY, 'V', '', this.switchClosed ? vt / 24 : 0, '#fbbf24');
     ctx.save();
     ctx.font = 'bold 10px "JetBrains Mono", monospace';
     ctx.fillStyle = '#fbbf24';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`V = ${this.switchClosed ? this.V.toFixed(1) : '0.0'} V`, cx + 22, vY - 11);
+    ctx.fillText(`V = ${vt.toFixed(1)} V`, cx + 22, vY - 11);
     ctx.restore();
 
     // Animated directional current pulses (+ -> R -> A -> K -> -)
@@ -8081,6 +8257,19 @@ const ohmsSim = {
 
     // Circuit Symbols & Components
     circuitRenderHelpers.drawBattery(xL, cy, this.V, true);
+    if ((this.rInt || 0) > 0.05) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251, 113, 133, 0.72)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeRect(xL - 30, cy - 42, 60, 86);
+      ctx.setLineDash([]);
+      ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#fda4af';
+      ctx.textAlign = 'center';
+      ctx.fillText(`r = ${this.rInt.toFixed(1)}Ω`, xL, cy + 54);
+      ctx.restore();
+    }
     circuitRenderHelpers.drawResistor(cx, yT, 92, this.R, P, this.resistorStyle, `R = ${this.R} Ω`, `P = ${P.toFixed(1)} W`);
     circuitRenderHelpers.drawMeter(xR, cy, 'A', '', Math.min(1, I / 6), '#34d399');
     ctx.save();
@@ -8116,7 +8305,12 @@ const ohmsSim = {
     ctx.fillStyle = '#94a3b8';
     ctx.textAlign = 'center';
     const footY = Math.min(appH - 8, yB + 44);
-    ctx.fillText(this.switchClosed ? `OHM'S LAW: V = I·R → ${this.V.toFixed(1)} = ${I.toFixed(2)} × ${this.R}` : `SWITCH OPEN (K): I = 0.00 A (Click Switch K to close)`, cx, footY);
+    const caption = !this.switchClosed
+      ? `SWITCH OPEN (K): I = 0.00 A (Click Switch K to close)`
+      : (this.rInt > 0.05
+          ? `V = E − I·r = ${this.V.toFixed(1)} − ${I.toFixed(2)}×${this.rInt.toFixed(1)} = ${vt.toFixed(2)} V`
+          : `OHM'S LAW: V = I·R → ${vt.toFixed(1)} = ${I.toFixed(2)} × ${this.R}`);
+    ctx.fillText(caption, cx, footY);
     ctx.restore();
 
     // Right / Bottom Live Characteristic Graph (Fixed Scale so slope visibly tilts with R!)
@@ -8194,8 +8388,38 @@ const ohmsSim = {
     ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(endPxX, endPxY); ctx.stroke();
 
+    // Optional Cell Terminal Voltage Load-Line (V = E - I·r) when rInt > 0
+    if ((this.rInt || 0) > 0.05) {
+      const iAtZero = Math.min(maxI, this.V / this.rInt);
+      const vAtMaxI = Math.max(0, this.V - iAtZero * this.rInt);
+      const x1 = gx0 + ((isVI ? 0 : (this.V / maxV)) * gW);
+      const y1 = gy0 - ((isVI ? (this.V / maxV) : 0) * gH);
+      const x2 = gx0 + ((isVI ? (iAtZero / maxI) : (vAtMaxI / maxV)) * gW);
+      const y2 = gy0 - ((isVI ? (vAtMaxI / maxV) : (iAtZero / maxI)) * gH);
+      ctx.strokeStyle = 'rgba(251, 113, 133, 0.8)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Logged Lab Readings plotted on graph
+    if (Array.isArray(this.readings) && this.readings.length > 0) {
+      for (const pt of this.readings) {
+        const px = gx0 + ((isVI ? (Math.min(maxI, pt.I) / maxI) : (Math.min(maxV, pt.V) / maxV)) * gW);
+        const py = gy0 - ((isVI ? (Math.min(maxV, pt.V) / maxV) : (Math.min(maxI, pt.I) / maxI)) * gH);
+        ctx.fillStyle = '#22d3ee';
+        ctx.beginPath(); ctx.arc(px, py, 4.1, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1; ctx.stroke();
+      }
+      ctx.font = 'bold 9px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#22d3ee';
+      ctx.textAlign = 'right';
+      ctx.fillText(`Logged: ${this.readings.length} pt${this.readings.length > 1 ? 's' : ''}`, plotX + plotW - 14, plotY + 21);
+    }
+
     // Live Operating Point (clamped visually inside box if I > 6 A with indicator)
-    const activeV = this.switchClosed ? this.V : 0;
+    const activeV = vt;
     const dispV = Math.min(maxV, activeV);
     const dispI = Math.min(maxI, I);
     const ptX = gx0 + ((isVI ? (dispI / maxI) : (dispV / maxV)) * gW);
@@ -8225,43 +8449,55 @@ const ohmsSim = {
       if (cardH > 46) {
         ctx.font = '10px "Inter", sans-serif';
         ctx.fillStyle = '#cbd5e1';
-        ctx.fillText(`Power P = V·I = ${P.toFixed(2)} W${I > maxI ? '  (I clipped at 6A scale)' : ''}`, plotX + 20, cardY + 34);
+        const subText = this.rInt > 0.05
+          ? `V_term = ${vt.toFixed(2)}V  |  Drop Ir = ${(this.V - vt).toFixed(2)}V`
+          : `Power P = V·I = ${P.toFixed(2)} W${I > maxI ? '  (I clipped at 6A scale)' : ''}`;
+        ctx.fillText(subText, plotX + 20, cardY + 34);
       }
     }
     ctx.restore();
   },
   getMetrics() {
     const I = this.current();
+    const vt = this.termV();
     return [
-      { label: "EMF V", val: `${this.V} V` },
-      { label: "Resistance R", val: `${this.R} Ω` },
-      { label: "Current I=V/R", val: `${I.toFixed(2)} A` },
+      { label: "Cell EMF E", val: `${this.V.toFixed(1)} V` },
+      { label: "Terminal V", val: `${vt.toFixed(2)} V` },
+      { label: "Load / Int r", val: `${this.R} Ω / ${(this.rInt || 0).toFixed(1)} Ω` },
+      { label: "Current I", val: `${I.toFixed(2)} A` },
       { label: "Power P=VI", val: `${this.power().toFixed(1)} W` },
-      { label: "Switch Key K", val: this.switchClosed ? "CLOSED (ON)" : "OPEN (OFF)" },
-      { label: "Graph / Slope", val: this.graphMode === 'VI' ? `V vs I (R=${this.R}Ω)` : `I vs V (1/R=${(1/this.R).toFixed(3)}S)` }
+      { label: "Logged Pts", val: `${(this.readings || []).length} (${this.graphMode === 'VI' ? 'V-I' : 'I-V'})` }
     ];
   },
   presets: {
-    "Lab 12V Symbol (I–V)": { V: 12, R: 10, resistorStyle: 'symbol', graphMode: 'IV', switchClosed: true },
-    "CBSE Prac: V vs I (Slope = R)": { V: 12, R: 12, resistorStyle: 'symbol', graphMode: 'VI', switchClosed: true },
-    "Color-Band Carbon Resistor": { V: 12, R: 22, resistorStyle: 'realistic', graphMode: 'IV', switchClosed: true },
-    "Low-R Steep Slope (4 Ω)": { V: 12, R: 4, resistorStyle: 'symbol', graphMode: 'IV', switchClosed: true }
+    "Lab 12V Symbol (I–V)": { V: 12, R: 10, rInt: 0, resistorStyle: 'symbol', graphMode: 'IV', switchClosed: true },
+    "CBSE Prac: V vs I (Slope = R)": { V: 12, R: 12, rInt: 0, resistorStyle: 'symbol', graphMode: 'VI', switchClosed: true },
+    "Cell Internal Resistance (r = 2Ω)": { V: 12, R: 10, rInt: 2.0, resistorStyle: 'symbol', graphMode: 'VI', switchClosed: true },
+    "Color-Band Carbon Resistor": { V: 12, R: 22, rInt: 0, resistorStyle: 'realistic', graphMode: 'IV', switchClosed: true },
+    "Low-R Steep Slope (4 Ω)": { V: 12, R: 4, rInt: 0, resistorStyle: 'symbol', graphMode: 'IV', switchClosed: true }
   },
   buildControls() {
     return `
-      <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5 items-end text-xs">
-        <div><div class="flex justify-between mb-1 text-slate-300"><span>Battery V</span><span id="valOhmsV" class="font-mono text-cyan-400">${this.V}V</span></div>
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2 items-end text-xs">
+        <div><div class="flex justify-between mb-1 text-slate-300"><span>Cell EMF E</span><span id="valOhmsV" class="font-mono text-cyan-400">${this.V}V</span></div>
         <input type="range" id="ctrlOhmsV" min="1.5" max="24" step="0.5" value="${this.V}" class="w-full"></div>
-        <div><div class="flex justify-between mb-1 text-slate-300"><span>Resistance R (Ω)</span><span id="valOhmsR" class="font-mono text-amber-400">${this.R} Ω</span></div>
+        <div><div class="flex justify-between mb-1 text-slate-300"><span>Load R (Ω)</span><span id="valOhmsR" class="font-mono text-amber-400">${this.R} Ω</span></div>
         <input type="range" id="ctrlOhmsR" min="2" max="50" value="${this.R}" class="w-full"></div>
+        <div><div class="flex justify-between mb-1 text-slate-300"><span>Internal r</span><span id="valOhmsRint" class="font-mono text-rose-400">${(this.rInt || 0).toFixed(1)} Ω</span></div>
+        <input type="range" id="ctrlOhmsRint" min="0" max="5" step="0.2" value="${this.rInt || 0}" class="w-full"></div>
         <div><button id="ctrlOhmsSwitch" class="w-full py-2 font-semibold rounded-lg border transition ${this.switchClosed ? 'bg-emerald-950/70 text-emerald-300 border-emerald-500/40' : 'bg-amber-950/70 text-amber-300 border-amber-500/40'}">Key K: ${this.switchClosed ? 'CLOSED' : 'OPEN'}</button></div>
-        <div><button id="ctrlOhmsGraph" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold rounded-lg border border-slate-700 transition">Graph: ${this.graphMode === 'VI' ? 'V vs I (Slope R)' : 'I vs V (1/R)'}</button></div>
-        <div><button id="ctrlOhmsStyle" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold rounded-lg border border-slate-700 transition">View: ${this.resistorStyle === 'symbol' ? 'Zig-Zag' : 'Color Bands'}</button></div>
+        <div><button id="ctrlOhmsGraph" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold rounded-lg border border-slate-700 transition">${this.graphMode === 'VI' ? 'V vs I (R)' : 'I vs V (1/R)'}</button></div>
+        <div><button id="ctrlOhmsStyle" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold rounded-lg border border-slate-700 transition">${this.resistorStyle === 'symbol' ? 'Zig-Zag' : 'Color Bands'}</button></div>
+        <div class="flex gap-1.5 col-span-2 md:col-span-1">
+          <button id="btnOhmsPlot" class="flex-1 py-2 bg-cyan-950/70 hover:bg-cyan-900/80 text-cyan-300 font-semibold rounded-lg border border-cyan-500/40 transition">+ Plot</button>
+          <button id="btnOhmsClearPts" class="px-2.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-lg border border-slate-700 transition">Clear</button>
+        </div>
       </div>`;
   },
   bindControls() {
     document.getElementById('ctrlOhmsV')?.addEventListener('input', (e) => { this.V = parseFloat(e.target.value); document.getElementById('valOhmsV').textContent = `${this.V}V`; });
     document.getElementById('ctrlOhmsR')?.addEventListener('input', (e) => { this.R = parseFloat(e.target.value); document.getElementById('valOhmsR').textContent = `${this.R} Ω`; });
+    document.getElementById('ctrlOhmsRint')?.addEventListener('input', (e) => { this.rInt = parseFloat(e.target.value); document.getElementById('valOhmsRint').textContent = `${this.rInt.toFixed(1)} Ω`; });
     document.getElementById('ctrlOhmsSwitch')?.addEventListener('click', (e) => {
       this.switchClosed = !this.switchClosed;
       e.target.textContent = `Key K: ${this.switchClosed ? 'CLOSED' : 'OPEN'}`;
@@ -8269,11 +8505,21 @@ const ohmsSim = {
     });
     document.getElementById('ctrlOhmsGraph')?.addEventListener('click', (e) => {
       this.graphMode = this.graphMode === 'IV' ? 'VI' : 'IV';
-      e.target.textContent = `Graph: ${this.graphMode === 'VI' ? 'V vs I (Slope R)' : 'I vs V (1/R)'}`;
+      e.target.textContent = `${this.graphMode === 'VI' ? 'V vs I (R)' : 'I vs V (1/R)'}`;
     });
     document.getElementById('ctrlOhmsStyle')?.addEventListener('click', (e) => {
       this.resistorStyle = this.resistorStyle === 'symbol' ? 'realistic' : 'symbol';
-      e.target.textContent = `View: ${this.resistorStyle === 'symbol' ? 'Zig-Zag' : 'Color Bands'}`;
+      e.target.textContent = `${this.resistorStyle === 'symbol' ? 'Zig-Zag' : 'Color Bands'}`;
+    });
+    document.getElementById('btnOhmsPlot')?.addEventListener('click', () => {
+      if (!this.switchClosed) { showToast('Close Switch K first to plot a V–I point', 'info'); return; }
+      const pt = { V: this.termV(), I: this.current(), R: this.R, r: this.rInt || 0 };
+      this.readings = Array.isArray(this.readings) ? [...this.readings, pt] : [pt];
+      showToast(`Plotted V=${pt.V.toFixed(1)}V, I=${pt.I.toFixed(2)}A (#${this.readings.length})`, 'info');
+    });
+    document.getElementById('btnOhmsClearPts')?.addEventListener('click', () => {
+      this.readings = [];
+      showToast('Cleared logged V–I points', 'info');
     });
   },
   onMouseDown(x, y) {
@@ -9885,9 +10131,10 @@ const galvSim = {
 
     // sim_acgen.js - Mutual Induction & AC Generator Mechanism
 const acgenSim = {
-  name: "AC Generator & Alternating EMF · XII",
+  name: "AC / DC Generator & Alternating EMF · XII",
   
   // Physical parameters
+  genMode: 'ac',        // 'ac' (Slip Rings) | 'dc' (Split-Ring Commutator)
   rpm: 30.0,            // Armature rotation speed in RPM (0 to 120 RPM)
   B: 0.80,              // Magnetic field in Tesla (0.1 to 2.0 T)
   N: 100,               // Number of turns of armature coil (10 to 400)
@@ -9901,7 +10148,7 @@ const acgenSim = {
   history: [],          // Waveform oscilloscope history { t, phi, emf }
   
   // Web Audio Dynamo Synthesizer
-  soundEnabled: true,
+  soundEnabled: false,
   audioCtx: null,
   oscNode: null,
   gainNode: null,
@@ -9969,7 +10216,8 @@ const acgenSim = {
     // Induced EMF: e(t) = -dPhi/dt = N * B * A * omega * sin(theta) = e0 * sin(theta)
     const peakEmf = this.N * this.B * this.area * omega;
     const curFlux = this.N * this.B * this.area * Math.cos(this.theta);
-    const curEmf = peakEmf * Math.sin(this.theta);
+    const rawEmf = peakEmf * Math.sin(this.theta);
+    const curEmf = this.genMode === 'dc' ? Math.abs(rawEmf) : rawEmf;
     
     this.history.push({
       t: this.time,
@@ -10165,64 +10413,70 @@ const acgenSim = {
       }
     }
     
-    // 5. Slip Rings & Carbon Brushes
+    // 5. Slip Rings (AC) OR Split-Ring Commutator (DC) & Carbon Brushes
     const shaftBaseY = gcy + coilHeight / 2 + 35;
     const ring1Y = shaftBaseY + 12;
     const ring2Y = shaftBaseY + 34;
     const ringR = 14;
-    
+    const isDC = this.genMode === 'dc';
+
     ctx.strokeStyle = '#f59e0b';
     ctx.lineWidth = 2.0;
-    ctx.beginPath();
-    ctx.moveTo(pDx, pDy);
-    ctx.lineTo(gcx - 8, ring1Y);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(pCx, pCy);
-    ctx.lineTo(gcx + 8, ring2Y);
-    ctx.stroke();
-    
-    // Slip Ring 1
-    ctx.fillStyle = '#b45309';
-    ctx.strokeStyle = '#d97706';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.ellipse(gcx, ring1Y, ringR, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    
-    // Slip Ring 2
-    ctx.beginPath();
-    ctx.ellipse(gcx, ring2Y, ringR, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    
-    // Carbon Brushes
-    ctx.fillStyle = '#334155';
-    ctx.strokeStyle = '#64748b';
-    ctx.fillRect(gcx - ringR - 10, ring1Y - 4, 10, 8);
-    ctx.strokeRect(gcx - ringR - 10, ring1Y - 4, 10, 8);
-    ctx.fillRect(gcx + ringR, ring2Y - 4, 10, 8);
-    ctx.strokeRect(gcx + ringR, ring2Y - 4, 10, 8);
+    if (!isDC) {
+      ctx.beginPath(); ctx.moveTo(pDx, pDy); ctx.lineTo(gcx - 8, ring1Y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pCx, pCy); ctx.lineTo(gcx + 8, ring2Y); ctx.stroke();
+
+      // Slip Ring 1 & Slip Ring 2 (Complete Coaxial Rings)
+      ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(gcx, ring1Y, ringR, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(gcx, ring2Y, ringR, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Carbon Brushes pressing at different ring heights
+      ctx.fillStyle = '#334155'; ctx.strokeStyle = '#64748b';
+      ctx.fillRect(gcx - ringR - 10, ring1Y - 4, 10, 8); ctx.strokeRect(gcx - ringR - 10, ring1Y - 4, 10, 8);
+      ctx.fillRect(gcx + ringR, ring2Y - 4, 10, 8); ctx.strokeRect(gcx + ringR, ring2Y - 4, 10, 8);
+    } else {
+      // Split-Ring Commutator at ring1Y (two C-shaped copper halves S1, S2 separated by rotating air gap!)
+      const splitY = (ring1Y + ring2Y) * 0.5;
+      const splitR = 18;
+      ctx.beginPath(); ctx.moveTo(pDx, pDy); ctx.lineTo(gcx - 8, splitY - 6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pCx, pCy); ctx.lineTo(gcx + 8, splitY + 6); ctx.stroke();
+
+      const gapAng = this.theta;
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#f59e0b';
+      ctx.beginPath(); ctx.arc(gcx, splitY, splitR, gapAng + 0.22, gapAng + Math.PI - 0.22); ctx.stroke();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(gcx, splitY, splitR, gapAng + Math.PI + 0.22, gapAng + Math.PI * 2 - 0.22); ctx.stroke();
+
+      // Two stationary carbon brushes on left & right of single split ring
+      ctx.fillStyle = '#334155'; ctx.strokeStyle = '#34d399'; ctx.lineWidth = 1.5;
+      ctx.fillRect(gcx - splitR - 10, splitY - 5, 10, 10); ctx.strokeRect(gcx - splitR - 10, splitY - 5, 10, 10);
+      ctx.fillRect(gcx + splitR, splitY - 5, 10, 10); ctx.strokeRect(gcx + splitR, splitY - 5, 10, 10);
+      ctx.font = 'bold 9.5px "JetBrains Mono", monospace'; ctx.fillStyle = '#34d399';
+      ctx.fillText('Split-Ring Commutator', gcx, splitY + 26);
+    }
     
     // Output circuit & bulb
-    const wireLeftX = gcx - ringR - 10;
-    const wireRightX = gcx + ringR + 10;
+    const wireLeftX = isDC ? (gcx - 28) : (gcx - ringR - 10);
+    const wireRightX = isDC ? (gcx + 28) : (gcx + ringR + 10);
+    const wLeftY = isDC ? ((ring1Y + ring2Y) * 0.5) : ring1Y;
+    const wRightY = isDC ? ((ring1Y + ring2Y) * 0.5) : ring2Y;
     const bulbX = gcx;
     const bulbY = shaftBaseY + 65;
     
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDC ? '#34d399' : '#38bdf8';
     ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.moveTo(wireLeftX, ring1Y);
-    ctx.lineTo(gcx - 55, ring1Y);
+    ctx.moveTo(wireLeftX, wLeftY);
+    ctx.lineTo(gcx - 55, wLeftY);
     ctx.lineTo(gcx - 55, bulbY);
     ctx.lineTo(bulbX - 16, bulbY);
     ctx.stroke();
     
     ctx.beginPath();
-    ctx.moveTo(wireRightX, ring2Y);
-    ctx.lineTo(gcx + 55, ring2Y);
+    ctx.moveTo(wireRightX, wRightY);
+    ctx.lineTo(gcx + 55, wRightY);
     ctx.lineTo(gcx + 55, bulbY);
     ctx.lineTo(bulbX + 16, bulbY);
     ctx.stroke();
@@ -10230,7 +10484,8 @@ const acgenSim = {
     // Bulb glow
     const omega = (2 * Math.PI * this.rpm) / 60;
     const peakEmf = this.N * this.B * this.area * omega;
-    const curEmf = peakEmf * Math.sin(this.theta);
+    const rawEmf = peakEmf * Math.sin(this.theta);
+    const curEmf = isDC ? Math.abs(rawEmf) : rawEmf;
     const curPower = (curEmf * curEmf) / this.RLoad;
     const maxPower = ((peakEmf * peakEmf) / this.RLoad) || 1;
     const glowFrac = Math.min(1.0, curPower / maxPower);
@@ -10388,7 +10643,7 @@ const acgenSim = {
     ctx.fillText('■ Φ(t) = NBA cos(ωt)', oscX, legY);
     
     ctx.fillStyle = '#06b6d4';
-    ctx.fillText('■ e(t) = e₀ sin(ωt)', oscX + 160, legY);
+    ctx.fillText(this.genMode === 'dc' ? '■ e(t) = |e₀ sin(ωt)|' : '■ e(t) = e₀ sin(ωt)', oscX + 160, legY);
     
     ctx.font = '10px "Inter", sans-serif';
     ctx.fillStyle = '#94a3b8';
@@ -10402,11 +10657,13 @@ const acgenSim = {
     const fHz = omega / (2 * Math.PI);
     const peakEmf = this.N * this.B * this.area * omega;
     const curFlux = this.N * this.B * this.area * Math.cos(this.theta);
-    const curEmf = peakEmf * Math.sin(this.theta);
+    const rawEmf = peakEmf * Math.sin(this.theta);
+    const curEmf = this.genMode === 'dc' ? Math.abs(rawEmf) : rawEmf;
     const curI = curEmf / this.RLoad;
     const curPower = curEmf * curI;
     
     return [
+      { label: "Ring / Mode", val: this.genMode === 'dc' ? "Split-Ring (DC Dynamo)" : "Slip Rings (AC)" },
       { label: "Rotation Speed", val: this.rpm.toFixed(0) + " RPM (" + fHz.toFixed(1) + " Hz)" },
       { label: "Angular Speed (ω)", val: omega.toFixed(1) + " rad/s" },
       { label: "Peak EMF (e₀ = NABω)", val: peakEmf.toFixed(1) + " V" },
@@ -10420,9 +10677,20 @@ const acgenSim = {
   presets: {
     "Classroom Slow Demo (15 RPM)": {
       setup(sim) {
+        sim.genMode = 'ac';
         sim.rpm = 15.0;
         sim.B = 0.80;
         sim.N = 100;
+        sim.area = 0.04;
+        sim.reset();
+      }
+    },
+    "DC Dynamo (Split-Ring Commutator)": {
+      setup(sim) {
+        sim.genMode = 'dc';
+        sim.rpm = 24.0;
+        sim.B = 1.00;
+        sim.N = 120;
         sim.area = 0.04;
         sim.reset();
       }
@@ -10468,8 +10736,9 @@ const acgenSim = {
     return [
       '<div class="space-y-4">',
       '  <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">',
-      '    <div class="flex items-center gap-2">',
-      '      <span class="text-xs font-semibold text-slate-300">Quick Armature Control:</span>',
+      '    <div class="flex flex-wrap items-center gap-2">',
+      '      <button id="btnGenRingMode" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ' + (this.genMode === 'dc' ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-cyan-600 text-white border-cyan-500') + '">',
+      '        ' + (this.genMode === 'dc' ? '⚡ Split-Ring Commutator (DC)' : '🔄 Slip Rings (AC)') + '</button>',
       '      <button id="btnStepRot" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700">↻ Step 15°</button>',
       '      <button id="btnStopGen" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Stop (0 RPM)</button>',
       '    </div>',
@@ -10549,6 +10818,12 @@ const acgenSim = {
       document.getElementById('valGenR').textContent = this.RLoad.toFixed(0) + ' Ω';
     });
     
+    document.getElementById('btnGenRingMode')?.addEventListener('click', () => {
+      this.genMode = this.genMode === 'ac' ? 'dc' : 'ac';
+      controlsPanel.innerHTML = this.buildControls();
+      this.bindControls();
+    });
+
     document.getElementById('chkGenVectors')?.addEventListener('change', (e) => {
       this.showVectors = e.target.checked;
     });
@@ -14180,6 +14455,531 @@ const rutherfordSim = {
       }
     };
 
+    /* ==========================================================
+       25. SIMULATION 25: COMPOUND MICROSCOPE & ASTRONOMICAL TELESCOPE · XII
+       ========================================================== */
+    const microscopeSim = {
+      name: "Compound Microscope & Telescope · XII",
+      instrument: 'microscope', // 'microscope' | 'telescope'
+      viewMode: 'near',         // 'near' (D = 25 cm) | 'infinity' (Normal adjustment)
+      foMicroCm: 2.0,           // Microscope objective focal length (1.0..4.0 cm)
+      uoMicroCm: 2.6,           // Microscope object distance (f_o + 0.3 .. f_o + 2.5 cm)
+      feMicroCm: 5.0,           // Microscope eyepiece focal length (3.0..10.0 cm)
+      foTeleCm: 80.0,           // Telescope objective focal length (40..150 cm)
+      feTeleCm: 5.0,            // Telescope eyepiece focal length (2.0..15.0 cm)
+      alphaDeg: 6.0,            // Distant object field angle for telescope (3..10 deg)
+      D_cm: 25.0,               // Least distance of distinct vision (25 cm standard)
+      _draggingObj: false,
+      _objHit: null,
+
+      init() { this.reset(); },
+      reset() {
+        this._draggingObj = false;
+        this.clampObjectDist();
+      },
+      update(dt) {},
+
+      clampObjectDist() {
+        const minU = +(this.foMicroCm + 0.30).toFixed(2);
+        const maxU = +(this.foMicroCm + 2.50).toFixed(2);
+        if (this.uoMicroCm < minU) this.uoMicroCm = minU;
+        if (this.uoMicroCm > maxU) this.uoMicroCm = maxU;
+      },
+
+      calc() {
+        const D = this.D_cm;
+        if (this.instrument === 'microscope') {
+          const fo = this.foMicroCm;
+          const uo = Math.max(fo + 0.25, this.uoMicroCm);
+          const fe = this.feMicroCm;
+          const vo = (uo * fo) / (uo - fo);
+          const mo = -vo / uo;
+          const ue = this.viewMode === 'near' ? (D * fe) / (D + fe) : fe;
+          const me = this.viewMode === 'near' ? (1 + D / fe) : (D / fe);
+          const L = vo + ue;
+          const M = mo * me;
+          return { instrument: 'microscope', fo, uo, vo, fe, ue, mo, me, L, M, D };
+        }
+        const fo = this.foTeleCm;
+        const fe = this.feTeleCm;
+        const ue = this.viewMode === 'near' ? (D * fe) / (D + fe) : fe;
+        const L = fo + ue;
+        const M = this.viewMode === 'near' ? -(fo / fe) * (1 + fe / D) : -(fo / fe);
+        return { instrument: 'telescope', fo, fe, ue, L, M, D };
+      },
+
+      drawConvexLens(x, cy, halfH, label, fCm, accent = '#38bdf8') {
+        ctx.save();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(x, cy - halfH);
+        ctx.quadraticCurveTo(x + 15, cy, x, cy + halfH);
+        ctx.quadraticCurveTo(x - 15, cy, x, cy - halfH);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Optical vertical axis arrows on lens
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(x, cy - halfH - 12); ctx.lineTo(x, cy + halfH + 12); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = accent;
+        ctx.textAlign = 'center';
+        ctx.fillText(`${label} (f=${fCm.toFixed(1)}cm)`, x, cy - halfH - 16);
+        ctx.restore();
+      },
+
+      drawRayWithArrow(x1, y1, x2, y2, col, dashed = false, width = 2.0) {
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = width;
+        if (dashed) ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.setLineDash([]);
+        if (!dashed) {
+          const mx = (x1 + x2) * 0.5, my = (y1 + y2) * 0.5;
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          if (Math.hypot(x2 - x1, y2 - y1) > 22) {
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.moveTo(mx + 4 * Math.cos(ang), my + 4 * Math.sin(ang));
+            ctx.lineTo(mx - 5 * Math.cos(ang - 0.45), my - 5 * Math.sin(ang - 0.45));
+            ctx.lineTo(mx - 5 * Math.cos(ang + 0.45), my - 5 * Math.sin(ang + 0.45));
+            ctx.closePath(); ctx.fill();
+          }
+        }
+        ctx.restore();
+      },
+
+      drawEyeIcon(x, cy) {
+        ctx.save();
+        ctx.strokeStyle = '#e2e8f0'; ctx.fillStyle = '#0f172a'; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(x - 10, cy);
+        ctx.quadraticCurveTo(x + 2, cy - 11, x + 14, cy);
+        ctx.quadraticCurveTo(x + 2, cy + 11, x - 10, cy);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x + 1, cy, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8'; ctx.fill();
+        ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#cbd5e1'; ctx.textAlign = 'center';
+        ctx.fillText('Eye', x + 2, cy + 20);
+        ctx.restore();
+      },
+
+      drawImageArrow(x, axisY, tipY, col, topLbl, botLbl) {
+        const up = tipY < axisY;
+        const dir = up ? -1 : 1;
+        ctx.save();
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(x, axisY); ctx.lineTo(x, tipY); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x, tipY);
+        ctx.lineTo(x - 5, tipY - dir * 8);
+        ctx.lineTo(x + 5, tipY - dir * 8);
+        ctx.closePath(); ctx.fill();
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        if (topLbl) ctx.fillText(topLbl, x, axisY - dir * 11);
+        if (botLbl) ctx.fillText(botLbl, x, tipY + dir * 13);
+        ctx.restore();
+      },
+
+      renderMicroscope(w, h, p) {
+        const axisY = h * 0.50;
+        const xO = w * 0.36;
+        const tubeSpan = Math.min(w * 0.38, Math.max(135, 110 + p.L * 8.5));
+        const xE = xO + tubeSpan;
+        // Fixed object distance track (left of Objective O, independent of tube length L)
+        // so dragging toward O ALWAYS moves object toward O pixel-for-pixel without jumping
+        const minSpan = Math.min(xO * 0.38, 48);
+        const maxSpan = Math.max(minSpan + 48, xO - 34);
+        const normU = Math.max(0, Math.min(1, (p.uo - (p.fo + 0.30)) / 2.20));
+        const objSpan = minSpan + normU * (maxSpan - minSpan);
+        const xObj = xO - objSpan;
+
+        // Intermediate image A'B' sits at fraction vo / (vo + ue) between O and E
+        const fracVo = p.vo / (p.vo + p.ue);
+        const xImg1 = xO + fracVo * tubeSpan;
+        const objH = Math.min(28, h * 0.065 + 8);
+        // Keep A'B' scaled so final magnified virtual image A''B'' also stays inside canvas bounds
+        const magScale = this.viewMode === 'near' ? (p.D / p.ue) : 1.0;
+        const maxH1 = Math.max(14, Math.min(h * 0.16, (h * 0.38) / Math.max(1.2, magScale)));
+        const rawH1 = objH * ((xImg1 - xO) / Math.max(12, xO - xObj));
+        const hImg1 = Math.min(maxH1, rawH1);
+        const effectiveObjH = hImg1 * ((xO - xObj) / Math.max(12, xImg1 - xO));
+
+        // Exact geometric focal points derived from thin-lens collinearity
+        const fO_px = ((xO - xObj) * (xImg1 - xO)) / Math.max(1, xImg1 - xObj);
+        const xFoL = xO - fO_px;
+        const xFoR = xO + fO_px;
+
+        const uE_px = xE - xImg1;
+        const fE_px = this.viewMode === 'near' ? uE_px * (p.fe / p.ue) : uE_px;
+        const xFeL = xE - fE_px;
+        const xFeR = xE + fE_px;
+
+        // Exact post-objective ray intersections with Eyepiece E
+        const slope1PostO = (effectiveObjH + hImg1) / Math.max(1, xImg1 - xO);
+        const yAtE_1 = (axisY - effectiveObjH) + slope1PostO * (xE - xO);
+        const slope2Center = hImg1 / Math.max(1, xImg1 - xO);
+        const yAtE_2 = axisY + slope2Center * (xE - xO);
+
+        const apertureO = Math.max(effectiveObjH + 18, Math.min(h * 0.24, 70));
+        const maxRayHalfE = Math.max(hImg1 + 26, Math.abs(yAtE_1 - axisY) + 12, Math.abs(yAtE_2 - axisY) + 12);
+        const apertureE = Math.min(h * 0.40, Math.max(54, maxRayHalfE));
+        const eyeX = Math.min(w - 22, xE + Math.max(46, w * 0.08));
+
+        // Optical Tube Outline
+        ctx.save();
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.28)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)'; ctx.lineWidth = 1.2;
+        ctx.fillRect(xO, axisY - apertureE - 6, tubeSpan, (apertureE + 6) * 2);
+        ctx.strokeRect(xO, axisY - apertureE - 6, tubeSpan, (apertureE + 6) * 2);
+        ctx.restore();
+
+        // Principal Axis
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(14, axisY); ctx.lineTo(w - 14, axisY); ctx.stroke();
+        ctx.restore();
+
+        // Focal point dots (Fo, Fo', Fe, Fe')
+        const drawFocus = (fx, lbl, col) => {
+          if (fx < 12 || fx > w - 12) return;
+          ctx.save();
+          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(fx, axisY, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.font = 'bold 9.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+          ctx.fillText(lbl, fx, axisY - 8);
+          ctx.restore();
+        };
+        drawFocus(xFoL, 'Fₒ', '#fbbf24');
+        drawFocus(xFoR, "Fₒ'", '#fbbf24');
+        drawFocus(xFeL, 'Fₑ', '#34d399');
+        drawFocus(xFeR, "Fₑ'", '#34d399');
+
+        // Objective & Eyepiece Lenses
+        this.drawConvexLens(xO, axisY, apertureO, 'Objective O', p.fo, '#22d3ee');
+        this.drawConvexLens(xE, axisY, apertureE, 'Eyepiece E', p.fe, '#34d399');
+
+        // Object AB (draggable) & Intermediate Image A'B'
+        const tipObjY = axisY - effectiveObjH;
+        const tipImg1Y = axisY + hImg1;
+        this._objHit = { x: xObj, yTop: tipObjY - 14, yBot: axisY + 20, xO, minSpan, maxSpan };
+        this.drawImageArrow(xObj, axisY, tipObjY, '#fbbf24', 'A', 'B (Drag ↔)');
+        this.drawImageArrow(xImg1, axisY, tipImg1Y, '#f472b6', "A'", "B'");
+
+        // Objective Rays: B -> O -> B' -> Eyepiece E (exact thin-lens collinear paths)
+        // Ray 1: Parallel to axis from B to O -> through Fo' & B' -> Eyepiece E
+        this.drawRayWithArrow(xObj, tipObjY, xO, tipObjY, '#22d3ee');
+        this.drawRayWithArrow(xO, tipObjY, xE, yAtE_1, '#22d3ee');
+
+        // Ray 2: Straight through Objective center O -> B' -> Eyepiece E
+        this.drawRayWithArrow(xObj, tipObjY, xE, yAtE_2, '#facc15');
+
+        // Eyepiece Rays from B' -> E -> Eye + Virtual Backward Extension
+        // Ray 3: Through Eyepiece optical center E
+        const slopeE_center = -hImg1 / Math.max(1, xE - xImg1);
+        const yEye_3 = axisY + slopeE_center * (eyeX - xE);
+        this.drawRayWithArrow(xImg1, tipImg1Y, eyeX, yEye_3, '#34d399');
+
+        // Ray 4: Parallel from B' to E (y = tipImg1Y) -> through Fe'
+        const slopeE_par = -hImg1 / Math.max(1, fE_px);
+        const yEye_4 = tipImg1Y + slopeE_par * (eyeX - xE);
+        this.drawRayWithArrow(xImg1, tipImg1Y, xE, tipImg1Y, '#c084fc');
+        this.drawRayWithArrow(xE, tipImg1Y, eyeX, yEye_4, '#c084fc');
+
+        if (this.viewMode === 'near') {
+          // Virtual final magnified image A''B'' at exact intersection of Ray 3 & Ray 4 back-extensions
+          const rawX2 = xE - uE_px * (p.D / p.ue);
+          const xBack = Math.max(22, rawX2);
+          const yBack3 = axisY + slopeE_center * (xBack - xE);
+          const yBack4 = tipImg1Y + slopeE_par * (xBack - xE);
+          this.drawRayWithArrow(xE, axisY, xBack, yBack3, 'rgba(52, 211, 153, 0.55)', true, 1.5);
+          this.drawRayWithArrow(xE, tipImg1Y, xBack, yBack4, 'rgba(192, 132, 252, 0.55)', true, 1.5);
+          if (rawX2 >= 22) {
+            this.drawImageArrow(rawX2, axisY, yBack3, '#38bdf8', "A'' (at D=25cm)", "B''");
+          } else {
+            ctx.save();
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left';
+            ctx.fillText("Final Magnified Virtual Image A''B'' at D = 25 cm (← off left margin)", 18, h - 38);
+            ctx.restore();
+          }
+        } else {
+          // Parallel emergent rays -> virtual extensions to -infinity
+          const backSpan = Math.max(70, xImg1 - xObj + 40);
+          this.drawRayWithArrow(xE, axisY, xE - backSpan, axisY - slopeE_center * backSpan, 'rgba(52, 211, 153, 0.45)', true, 1.4);
+          this.drawRayWithArrow(xE, tipImg1Y, xE - backSpan, tipImg1Y - slopeE_par * backSpan, 'rgba(192, 132, 252, 0.45)', true, 1.4);
+          ctx.save();
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left';
+          ctx.fillText("Final Image A''B'' at ∞ (Parallel Rays → Relaxed Eye)", 18, h - 38);
+          ctx.restore();
+        }
+
+        this.drawEyeIcon(eyeX + 8, axisY);
+
+        // Tube length L bracket inside bottom
+        const brY = Math.min(h - 24, axisY + apertureE + 18);
+        ctx.save();
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(xO, brY - 5); ctx.lineTo(xO, brY); ctx.lineTo(xE, brY); ctx.lineTo(xE, brY - 5); ctx.stroke();
+        ctx.font = 'bold 10px "JetBrains Mono", monospace'; ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center';
+        ctx.fillText(`Tube Length L = vₒ + uₑ = ${p.L.toFixed(1)} cm`, (xO + xE) * 0.5, brY + 13);
+        ctx.restore();
+      },
+
+      renderTelescope(w, h, p) {
+        const axisY = h * 0.50;
+        const xO = w * 0.25;
+        const tubeSpan = Math.min(w * 0.48, Math.max(170, 120 + p.L * 1.6));
+        const xE = xO + tubeSpan;
+        const eyeX = Math.min(w - 22, xE + Math.max(46, w * 0.08));
+
+        // Intermediate image A'B' at Fo
+        const fracFo = p.fo / (p.fo + p.ue);
+        const xImg1 = xO + fracFo * tubeSpan;
+        const fo_px = xImg1 - xO;
+        const uE_px = xE - xImg1;
+        const fE_px = this.viewMode === 'near' ? uE_px * (p.fe / p.ue) : uE_px;
+
+        const alphaRad = (this.alphaDeg * Math.PI) / 180;
+        const hImg1 = Math.min(h * 0.21, fo_px * Math.tan(alphaRad) * 1.65);
+        const slopeAlpha = hImg1 / fo_px;
+
+        const apertureO = Math.min(h * 0.34, Math.max(75, h * 0.28));
+        const apertureE = Math.min(apertureO * 0.62, Math.max(hImg1 + 22, 54));
+
+        // Optical Telescope Tube Envelope
+        ctx.save();
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.28)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.24)'; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(xO, axisY - apertureO - 4); ctx.lineTo(xE, axisY - apertureE - 4);
+        ctx.lineTo(xE, axisY + apertureE + 4); ctx.lineTo(xO, axisY + apertureO + 4);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        // Principal Axis
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(14, axisY); ctx.lineTo(w - 14, axisY); ctx.stroke();
+        ctx.restore();
+
+        // Lenses
+        this.drawConvexLens(xO, axisY, apertureO, 'Objective O (Large)', p.fo, '#22d3ee');
+        this.drawConvexLens(xE, axisY, apertureE, 'Eyepiece E', p.fe, '#34d399');
+
+        // Parallel oblique rays from distant star at ∞ entering top, center & bottom of O
+        const enterX = Math.max(14, xO - 125);
+        const yHitsO = [axisY - apertureO * 0.56, axisY, axisY + apertureO * 0.56];
+        const tipImg1Y = axisY + hImg1;
+        this._objHit = null;
+
+        const rayCols = ['#22d3ee', '#facc15', '#38bdf8'];
+        yHitsO.forEach((yo, idx) => {
+          const yEnter = yo - slopeAlpha * (xO - enterX);
+          this.drawRayWithArrow(enterX, yEnter, xO, yo, rayCols[idx]);
+          // Converge cleanly through intermediate image tip B' = (xImg1, tipImg1Y) and strike Eyepiece E
+          const slopeToImg1 = (tipImg1Y - yo) / (xImg1 - xO);
+          const yHitE = tipImg1Y + slopeToImg1 * (xE - xImg1);
+          this.drawRayWithArrow(xO, yo, xE, yHitE, rayCols[idx]);
+
+          // Emerge from Eyepiece: thin-lens exit slope = incident slope - yHitE / fE_px
+          const exitSlope = slopeToImg1 - (yHitE - axisY) / fE_px;
+          const yEye = yHitE + exitSlope * (eyeX - xE);
+          this.drawRayWithArrow(xE, yHitE, eyeX, yEye, '#34d399');
+
+          if (this.viewMode === 'near') {
+            const xBack = Math.max(18, xE - 180);
+            const yBack = yHitE + exitSlope * (xBack - xE);
+            this.drawRayWithArrow(xE, yHitE, xBack, yBack, 'rgba(52, 211, 153, 0.45)', true, 1.4);
+          } else {
+            const xBack = Math.max(xO - 20, xE - 150);
+            const yBack = yHitE + exitSlope * (xBack - xE);
+            this.drawRayWithArrow(xE, yHitE, xBack, yBack, 'rgba(52, 211, 153, 0.32)', true, 1.2);
+          }
+        });
+
+        // Intermediate Image A'B' at Fo (and Fe if infinity)
+        this.drawImageArrow(xImg1, axisY, tipImg1Y, '#f472b6', "Fₒ / A'", "B'");
+        ctx.save();
+        ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#34d399'; ctx.textAlign = 'center';
+        ctx.fillText(this.viewMode === 'infinity' ? 'Fₒ = Fₑ' : 'uₑ < fₑ', xImg1, axisY - 26);
+        ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left';
+        ctx.fillText(this.viewMode === 'near' ? 'Final Inverted Virtual Image at D = 25 cm' : 'Parallel Emergent Rays → Final Image at ∞', 16, h - 38);
+        ctx.restore();
+
+        this.drawEyeIcon(eyeX + 8, axisY);
+
+        const brY = Math.min(h - 24, axisY + apertureO + 16);
+        ctx.save();
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(xO, brY - 5); ctx.lineTo(xO, brY); ctx.lineTo(xE, brY); ctx.lineTo(xE, brY - 5); ctx.stroke();
+        ctx.font = 'bold 10px "JetBrains Mono", monospace'; ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center';
+        ctx.fillText(`Tube Length L = fₒ + uₑ = ${p.L.toFixed(1)} cm  ·  Angular Magnification M = ${p.M.toFixed(1)}×`, (xO + xE) * 0.5, brY + 13);
+        ctx.restore();
+      },
+
+      render() {
+        const w = canvas.width / dpr, h = canvas.height / dpr;
+        const p = this.calc();
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(0, 0, w, 38);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+        ctx.beginPath(); ctx.moveTo(0, 38); ctx.lineTo(w, 38); ctx.stroke();
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left';
+        const title = this.instrument === 'microscope'
+          ? `COMPOUND MICROSCOPE (${this.viewMode === 'near' ? 'Distinct Vision D=25cm' : 'Normal Adj. ∞'})`
+          : `ASTRONOMICAL TELESCOPE (${this.viewMode === 'infinity' ? 'Normal Adj. ∞' : 'Distinct Vision D=25cm'})`;
+        ctx.fillText(title, 14, 23);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#34d399';
+        ctx.fillText(`M = ${p.M.toFixed(1)}×`, w - 14, 23);
+        ctx.restore();
+
+        if (this.instrument === 'microscope') this.renderMicroscope(w, h, p);
+        else this.renderTelescope(w, h, p);
+      },
+
+      getMetrics() {
+        const p = this.calc();
+        if (this.instrument === 'microscope') {
+          return [
+            { label: "Instrument", val: "Compound Microscope" },
+            { label: "Final Image At", val: this.viewMode === 'near' ? "Near Point (D = 25 cm)" : "Infinity (∞)" },
+            { label: "Focal Lengths", val: `fₒ=${p.fo.toFixed(1)}cm / fₑ=${p.fe.toFixed(1)}cm` },
+            { label: "Object / Img Dist", val: `uₒ=${p.uo.toFixed(2)}cm / vₒ=${p.vo.toFixed(1)}cm` },
+            { label: "Tube Length L", val: `${p.L.toFixed(1)} cm` },
+            { label: "Magnification M", val: `${p.M.toFixed(1)}× (mₒ=${p.mo.toFixed(1)}, mₑ=${p.me.toFixed(1)})` }
+          ];
+        }
+        return [
+          { label: "Instrument", val: "Astronomical Telescope" },
+          { label: "Final Image At", val: this.viewMode === 'infinity' ? "Infinity (∞, Relaxed)" : "Near Point (D = 25 cm)" },
+          { label: "Focal Lengths", val: `fₒ=${p.fo.toFixed(0)}cm / fₑ=${p.fe.toFixed(1)}cm` },
+          { label: "Eyepiece uₑ", val: `${p.ue.toFixed(2)} cm` },
+          { label: "Tube Length L", val: `${p.L.toFixed(1)} cm` },
+          { label: "Magnifying Power M", val: `${p.M.toFixed(1)}× (Inverted)` }
+        ];
+      },
+
+      presets: {
+        "Microscope: Distinct Vision (D = 25 cm)": { instrument: 'microscope', viewMode: 'near', foMicroCm: 2.0, uoMicroCm: 2.6, feMicroCm: 5.0 },
+        "Microscope: Normal Adjustment (∞)": { instrument: 'microscope', viewMode: 'infinity', foMicroCm: 2.0, uoMicroCm: 2.6, feMicroCm: 5.0 },
+        "Microscope: High Power (fₒ=1.2cm, fₑ=3.5cm)": { instrument: 'microscope', viewMode: 'near', foMicroCm: 1.2, uoMicroCm: 1.6, feMicroCm: 3.5 },
+        "Telescope: Normal Adjustment (∞)": { instrument: 'telescope', viewMode: 'infinity', foTeleCm: 80.0, feTeleCm: 5.0, alphaDeg: 6.0 },
+        "Telescope: Distinct Vision (D = 25 cm)": { instrument: 'telescope', viewMode: 'near', foTeleCm: 80.0, feTeleCm: 5.0, alphaDeg: 6.0 },
+        "High-Power Astronomical (fₒ=140cm, fₑ=4cm)": { instrument: 'telescope', viewMode: 'infinity', foTeleCm: 140.0, feTeleCm: 4.0, alphaDeg: 5.0 }
+      },
+
+      buildControls() {
+        const isMic = this.instrument === 'microscope';
+        const minU = (this.foMicroCm + 0.30).toFixed(2), maxU = (this.foMicroCm + 2.50).toFixed(2);
+        return `
+          <div class="space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-slate-800/80">
+              <div class="flex flex-wrap items-center gap-1">
+                <button data-inst="microscope" class="opt-inst-btn px-2.5 py-1 rounded-lg font-semibold border transition ${isMic ? 'bg-cyan-600 text-white border-cyan-500' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'}">Compound Microscope</button>
+                <button data-inst="telescope" class="opt-inst-btn px-2.5 py-1 rounded-lg font-semibold border transition ${!isMic ? 'bg-cyan-600 text-white border-cyan-500' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'}">Astronomical Telescope</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button data-vmode="near" class="opt-vmode-btn px-2.5 py-1 rounded-lg font-semibold border transition ${this.viewMode === 'near' ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-slate-800 text-slate-300 border-slate-700'}">Distinct Vision (D=25cm)</button>
+                <button data-vmode="infinity" class="opt-vmode-btn px-2.5 py-1 rounded-lg font-semibold border transition ${this.viewMode === 'infinity' ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-800 text-slate-300 border-slate-700'}">Normal Adj. (∞)</button>
+              </div>
+            </div>
+            ${isMic ? `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Objective fₒ</span><span id="valMicFo" class="font-mono text-cyan-400">${this.foMicroCm.toFixed(1)} cm</span></div>
+              <input type="range" id="ctrlMicFo" min="1.0" max="4.0" step="0.1" value="${this.foMicroCm}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Object uₒ (Drag AB)</span><span id="valMicUo" class="font-mono text-amber-400">${this.uoMicroCm.toFixed(2)} cm</span></div>
+              <input type="range" id="ctrlMicUo" min="${minU}" max="${maxU}" step="0.05" value="${this.uoMicroCm}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Eyepiece fₑ</span><span id="valMicFe" class="font-mono text-emerald-400">${this.feMicroCm.toFixed(1)} cm</span></div>
+              <input type="range" id="ctrlMicFe" min="3.0" max="10.0" step="0.2" value="${this.feMicroCm}" class="w-full"></div>
+            </div>` : `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Objective fₒ</span><span id="valTelFo" class="font-mono text-cyan-400">${this.foTeleCm.toFixed(0)} cm</span></div>
+              <input type="range" id="ctrlTelFo" min="40" max="150" step="5" value="${this.foTeleCm}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Eyepiece fₑ</span><span id="valTelFe" class="font-mono text-emerald-400">${this.feTeleCm.toFixed(1)} cm</span></div>
+              <input type="range" id="ctrlTelFe" min="2.0" max="15.0" step="0.5" value="${this.feTeleCm}" class="w-full"></div>
+              <div><div class="flex justify-between mb-1 text-slate-300"><span>Field Angle α</span><span id="valTelAlp" class="font-mono text-amber-400">${this.alphaDeg.toFixed(1)}°</span></div>
+              <input type="range" id="ctrlTelAlp" min="3.0" max="10.0" step="0.5" value="${this.alphaDeg}" class="w-full"></div>
+            </div>`}
+          </div>`;
+      },
+
+      bindControls() {
+        const refresh = () => {
+          controlsPanel.innerHTML = this.buildControls();
+          this.bindControls();
+        };
+        document.querySelectorAll('.opt-inst-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.instrument = btn.dataset.inst;
+            this.viewMode = this.instrument === 'telescope' ? 'infinity' : 'near';
+            refresh();
+          });
+        });
+        document.querySelectorAll('.opt-vmode-btn').forEach(btn => {
+          btn.addEventListener('click', () => { this.viewMode = btn.dataset.vmode; refresh(); });
+        });
+        document.getElementById('ctrlMicFo')?.addEventListener('input', (e) => {
+          this.foMicroCm = parseFloat(e.target.value);
+          this.clampObjectDist();
+          refresh();
+        });
+        document.getElementById('ctrlMicUo')?.addEventListener('input', (e) => {
+          this.uoMicroCm = parseFloat(e.target.value);
+          document.getElementById('valMicUo').textContent = `${this.uoMicroCm.toFixed(2)} cm`;
+        });
+        document.getElementById('ctrlMicFe')?.addEventListener('input', (e) => {
+          this.feMicroCm = parseFloat(e.target.value);
+          document.getElementById('valMicFe').textContent = `${this.feMicroCm.toFixed(1)} cm`;
+        });
+        document.getElementById('ctrlTelFo')?.addEventListener('input', (e) => {
+          this.foTeleCm = parseFloat(e.target.value);
+          document.getElementById('valTelFo').textContent = `${this.foTeleCm.toFixed(0)} cm`;
+        });
+        document.getElementById('ctrlTelFe')?.addEventListener('input', (e) => {
+          this.feTeleCm = parseFloat(e.target.value);
+          document.getElementById('valTelFe').textContent = `${this.feTeleCm.toFixed(1)} cm`;
+        });
+        document.getElementById('ctrlTelAlp')?.addEventListener('input', (e) => {
+          this.alphaDeg = parseFloat(e.target.value);
+          document.getElementById('valTelAlp').textContent = `${this.alphaDeg.toFixed(1)}°`;
+        });
+      },
+
+      onMouseDown(x, y) {
+        if (this.instrument !== 'microscope' || !this._objHit) return;
+        const h = this._objHit;
+        if (Math.abs(x - h.x) <= 24 && y >= h.yTop && y <= h.yBot) {
+          this._draggingObj = true;
+        }
+      },
+      onMouseMove(x, y) {
+        if (!this._draggingObj || !this._objHit) return;
+        const h = this._objHit;
+        const dist = Math.max(h.minSpan, Math.min(h.maxSpan, h.xO - x));
+        const normU = (dist - h.minSpan) / Math.max(10, h.maxSpan - h.minSpan);
+        this.uoMicroCm = +(this.foMicroCm + 0.30 + normU * 2.20).toFixed(2);
+        const el = document.getElementById('ctrlMicUo');
+        const lbl = document.getElementById('valMicUo');
+        if (el) el.value = this.uoMicroCm;
+        if (lbl) lbl.textContent = `${this.uoMicroCm.toFixed(2)} cm`;
+      },
+      onMouseUp() { this._draggingObj = false; }
+    };
+
     // Registry of simulations
     const simulations = {
       projectile: projectileSim,
@@ -14205,8 +15005,20 @@ const rutherfordSim = {
       huygens: huygensSim,
       rutherford: rutherfordSim,
       pnformation: pnformationSim,
-      diode: diodeSim
+      diode: diodeSim,
+      microscope: microscopeSim
     };
+
+    // Derive & broadcast authoritative simulation count across this page and storage
+    window.__SIM_COUNT__ = Object.keys(simulations).length;
+    if (typeof window.syncSimCount === 'function') {
+      window.syncSimCount(window.__SIM_COUNT__);
+    } else {
+      try { localStorage.setItem('physics_simulations_count', String(window.__SIM_COUNT__)); } catch (_) {}
+      const _s = document.getElementById('simSearch');
+      if (_s) _s.placeholder = `Search ${window.__SIM_COUNT__} simulations...`;
+      document.querySelectorAll('.sim-count-number').forEach(el => { el.textContent = String(window.__SIM_COUNT__); });
+    }
 
     /* ==========================================================
        6. UI CONTROLLER & SIMULATION SWITCHER
@@ -14300,6 +15112,8 @@ const rutherfordSim = {
         hudHintText.textContent = "CBSE XII Semiconductors: Click anywhere on canvas (or Next ▶) to step from Intrinsic Si → Doping → Diffusion → Depletion Layer → Barrier Equilibrium!";
       } else if (simKey === 'diode') {
         hudHintText.textContent = "CBSE XII Semiconductors: Switch Forward Bias, Reverse Bias (Zener), Half-Wave & Full-Wave Rectifier + Capacitor Filter!";
+      } else if (simKey === 'microscope') {
+        hudHintText.textContent = "CBSE XII Optical Instruments: Switch Compound Microscope vs Astronomical Telescope, toggle Distinct Vision (D=25cm) vs Infinity (∞), or drag object AB!";
       } else {
         hudHintText.textContent = "Use real-time sliders below to explore parameters and observe physical behavior.";
       }
@@ -14497,6 +15311,36 @@ const rutherfordSim = {
       resizeCanvas();
       const sim = simulations[state.activeSim];
       if (sim?.onResize) sim.onResize();
+    });
+
+    // Save current simulation diagram as a clean opaque PNG snapshot
+    document.getElementById('btnSavePng')?.addEventListener('click', () => {
+      const sim = simulations[state.activeSim];
+      if (!canvas) return;
+      try {
+        const exp = document.createElement('canvas');
+        const footH = 30;
+        exp.width = Math.max(1, canvas.width);
+        exp.height = Math.max(1, canvas.height + footH);
+        const ectx = exp.getContext('2d');
+        ectx.fillStyle = '#05070d';
+        ectx.fillRect(0, 0, exp.width, exp.height);
+        ectx.drawImage(canvas, 0, 0);
+        ectx.fillStyle = 'rgba(15, 23, 42, 0.95)';
+        ectx.fillRect(0, canvas.height, exp.width, footH);
+        ectx.font = 'bold 13px "Inter", sans-serif';
+        ectx.fillStyle = '#94a3b8';
+        ectx.textAlign = 'left';
+        ectx.textBaseline = 'middle';
+        ectx.fillText(`Prasanth Physics Lab · ${sim?.name || state.activeSim}`, 14, canvas.height + footH / 2);
+        const link = document.createElement('a');
+        link.download = `prasanth-physics-${state.activeSim}.png`;
+        link.href = exp.toDataURL('image/png');
+        link.click();
+        showToast(`Saved ${link.download}`, 'info');
+      } catch (err) {
+        showToast('Unable to export PNG snapshot', 'error');
+      }
     });
 
     // Toggles

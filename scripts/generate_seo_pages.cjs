@@ -520,8 +520,40 @@ const SIMS = [
       ['How does biasing change depletion region width?', 'Forward bias opposes the internal barrier field so W narrows; reverse bias reinforces it so W widens.']
     ],
     related: ['pnformation', 'acgen', 'lcr']
+  },
+  {
+    id: 'microscope',
+    title: 'Compound Microscope & Astronomical Telescope Simulation',
+    shortName: 'Microscope & Telescope',
+    level: 'Class XII Physics',
+    chapter: 'Ray Optics & Optical Instruments',
+    chapterRef: '12-09',
+    summary: 'Switch between a Compound Microscope and an Astronomical Refracting Telescope, toggle Distinct Vision (D = 25 cm) vs Normal Adjustment (infinity), and vary objective and eyepiece focal lengths to trace every light ray and magnification formula.',
+    formulas: [
+      'M_{\\text{microscope}} = \\frac{v_o}{u_o}\\left(1 + \\frac{D}{f_e}\\right) \\;\\;(\\text{Near Pt}),\\quad \\frac{L}{f_o}\\frac{D}{f_e} \\;\\;(\\infty)',
+      'M_{\\text{telescope}} = -\\frac{f_o}{f_e} \\;\\;(\\infty,\\; L = f_o + f_e)'
+    ],
+    variables: ['Instrument (Microscope vs Telescope)', 'Distinct Vision D=25cm vs Normal Adj. infinity', 'Objective fo, Eyepiece fe, Object uo'],
+    examFocus: 'Core 5-mark Class 12 Ray Optics derivation: draw labeled ray diagrams for final image at D = 25 cm and at infinity, derive angular magnification M, and calculate tube length L.',
+    faqs: [
+      ['Why must both objective and eyepiece focal lengths be small in a compound microscope?', 'Total magnifying power M = -(L/fo)*(D/fe) is inversely proportional to fo and fe, so short focal lengths give much larger magnification.'],
+      ['Why does an astronomical telescope require an objective of large aperture and large focal length?', 'Large fo increases angular magnifying power M = -fo/fe, while large aperture collects more light from faint stars and improves resolving power.']
+    ],
+    related: ['lens', 'optics', 'ydse']
   }
 ];
+
+const SIM_COUNT = (() => {
+  try {
+    const idxHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const m = idxHtml.match(/const\s+simulations\s*=\s*\{([\s\S]*?)\};/);
+    if (m) {
+      const n = m[1].split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('//') && s.includes(':')).length;
+      if (n > 0) return Math.max(n, SIMS.length);
+    }
+  } catch (_) {}
+  return SIMS.length;
+})();
 
 const CHAPTER_TO_SIM = {
   '12-01': 'electro',
@@ -630,6 +662,7 @@ function sharedHeadShell({ title, description, keywords, canonical, ogImage, jso
     .katex-display { margin: 0.4rem 0 !important; overflow-x: auto; overflow-y: hidden; }
   </style>
   <link rel="stylesheet" href="/assets/arch-light.css">
+  <script defer src="/assets/sim-count.js"></script>
   ${vercelAnalyticsHead()}
 </head>`;
 }
@@ -650,7 +683,7 @@ function siteHeader(activeTab) {
       </div>
     </a>
     <nav class="flex flex-wrap items-center gap-2">
-      <a href="/" class="${navCls('sims')}">22 Simulations</a>
+      <a href="/" class="${navCls('sims')}"><span class="sim-count-number">${SIM_COUNT}</span> Simulations</a>
       <a href="/labs" class="${navCls('labs')}">Lab Guides</a>
       <a href="/formulas" class="${navCls('formulas')}">Formulas &amp; Derivations</a>
       <a href="/presentations" class="${navCls('ppts')}">332 Presentations</a>
@@ -673,7 +706,7 @@ function siteFooter() {
     </div>
     <div class="flex flex-wrap items-center gap-4">
       <a href="/" class="hover:text-cyan-300">Simulations Lab</a>
-      <a href="/labs" class="hover:text-cyan-300">22 Lab Guides</a>
+      <a href="/labs" class="hover:text-cyan-300"><span class="sim-count-number">${SIM_COUNT}</span> Lab Guides</a>
       <a href="/formulas" class="hover:text-emerald-300">Formulas &amp; Derivations</a>
       <a href="/presentations" class="hover:text-indigo-300">Presentations</a>
       <a href="${WHATSAPP_URL}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 font-medium">WhatsApp Channel</a>
@@ -682,7 +715,7 @@ function siteFooter() {
 </footer>`;
 }
 
-// 1. Build labs/<id>.html (22 simulation landing pages)
+// 1. Build labs/<id>.html (all simulation landing pages)
 const labsDir = path.join(ROOT, 'labs');
 if (!fs.existsSync(labsDir)) fs.mkdirSync(labsDir, { recursive: true });
 
@@ -814,19 +847,19 @@ ${siteFooter()}
   fs.writeFileSync(path.join(labsDir, `${sim.id}.html`), html, 'utf8');
 }
 
-// 2. Build labs/index.html (22 Simulation Guides Directory)
+// 2. Build labs/index.html (Simulation Guides Directory)
 const labsIndexHtml = `${sharedHeadShell({
-  title: 'All 22 Physics Simulation Guides & Theory — Class 11 & 12 | Prasanth Physics',
-  description: 'Complete directory of 22 interactive physics simulation guides with formulas, viva questions, and direct virtual lab links for CBSE Class 11, Class 12, NEET, and JEE.',
-  keywords: '22 physics simulations, interactive physics lab directory, CBSE class 11 physics experiments, CBSE class 12 physics experiments, Prasanth Physics',
+  title: `All ${SIM_COUNT} Physics Simulation Guides & Theory — Class 11 & 12 | Prasanth Physics`,
+  description: `Complete directory of ${SIM_COUNT} interactive physics simulation guides with formulas, viva questions, and direct virtual lab links for CBSE Class 11, Class 12, NEET, and JEE.`,
+  keywords: `${SIM_COUNT} physics simulations, interactive physics lab directory, CBSE class 11 physics experiments, CBSE class 12 physics experiments, Prasanth Physics`,
   canonical: `${DOMAIN}/labs`,
   ogImage: `${DOMAIN}/assets/og-simulations.jpg`,
   jsonLd: {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'All 22 Interactive Physics Simulation Guides',
+    name: `All ${SIM_COUNT} Interactive Physics Simulation Guides`,
     url: `${DOMAIN}/labs`,
-    numberOfItems: SIMS.length
+    numberOfItems: SIM_COUNT
   }
 })}
 <body class="min-h-screen flex flex-col">
@@ -834,14 +867,14 @@ ${siteHeader('labs')}
 <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 space-y-6">
   <section class="glass-card rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
     <div>
-      <h1 class="text-2xl md:text-3xl font-extrabold text-white">22 Physics Simulation Study Guides</h1>
+      <h1 class="text-2xl md:text-3xl font-extrabold text-white"><span class="sim-count-number">${SIM_COUNT}</span> Physics Simulation Study Guides</h1>
       <p class="text-sm text-slate-300 mt-1">Explore concepts, key KaTeX formulas, and viva questions—or jump directly into any live interactive lab.</p>
     </div>
     <a href="/" class="shrink-0 px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs text-center transition">Open Full Lab Workspace &rarr;</a>
   </section>
 
   <div class="flex flex-wrap items-center gap-2">
-    <button data-lvl="all" class="lvl-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white">All (${SIMS.length})</button>
+    <button data-lvl="all" class="lvl-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white">All (<span class="sim-count-number">${SIM_COUNT}</span>)</button>
     <button data-lvl="Class XI" class="lvl-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:text-white">Class XI</button>
     <button data-lvl="Class XII" class="lvl-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:text-white">Class XII</button>
     <input id="labsFilterInput" type="text" placeholder="Search topic, chapter, or concept..." class="ml-auto bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400 w-full sm:w-64" />
