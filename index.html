@@ -5014,57 +5014,65 @@
         }[this.device];
       },
       rayT: 0,
+      _draggingObj: false,
+      _draggingScr: false,
+      _geom: null,
       update(dt) { this.rayT = ((this.rayT || 0) + dt * 0.45) % 1; },
       render() {
         const w = canvas.width / dpr, h = canvas.height / dpr;
-        const cx = w / 2, axisY = h * 0.44;
         const f = this.signedF(), mirror = this.isMirror();
-        const fa = Math.abs(f);
+        // Fixed scale & axis origin per canvas width w and device mirror/lens type
+        // so F, 2F, C markers NEVER shift when moving Object u
+        const cx = mirror ? w * 0.68 : w * 0.50;
+        const pxScale = Math.min(1, (cx - 26) / 530);
+        const axisY = h * 0.44;
+        const fPx = f * pxScale;
+        const fa = Math.abs(fPx);
         const r = this.img();
-        const objH = 64;
+        const objH = 54 * Math.max(0.72, pxScale);
         if (!mirror && this.objDist < 60) this.objDist = 60; // keep object out of lens glass
-        const objX = cx - Math.min(this.objDist, 900);
+        const objDistPx = Math.min(this.objDist, 900) * pxScale;
+        const objX = cx - objDistPx;
+        const vPx = r.v * pxScale;
+        const benchY = axisY + Math.min(148, h * 0.34);
+        const opticHalfH = (mirror ? 98 : 124) * Math.max(0.72, pxScale);
+        this._geom = { w, h, cx, axisY, pxScale, mirror, objX, objH, opticHalfH };
         // bench
         ctx.strokeStyle = 'rgba(148,163,184,0.6)'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(10, axisY + 150); ctx.lineTo(w - 10, axisY + 150); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(10, benchY); ctx.lineTo(w - 10, benchY); ctx.stroke();
         for (let x = 20; x < w - 10; x += 26) {
-          ctx.beginPath(); ctx.moveTo(x, axisY + 150); ctx.lineTo(x - 6, axisY + 162); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x, benchY); ctx.lineTo(x - 6, benchY + 12); ctx.stroke();
         }
         // principal axis
         ctx.strokeStyle = 'rgba(148,163,184,0.5)'; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(0, axisY); ctx.lineTo(w, axisY); ctx.stroke();
         // device: TRUE geometry R = 2f so the drawn curve, F and C markers all agree.
-        // Concave mirror = dish opening toward the object (like a spoon's inside):
-        // vertex rightmost, centre of curvature C in front. Convex = bulge toward object.
         const needMirrorCurve = () => {
-          const R = 2 * Math.max(50, fa);
-          return { R, half: Math.asin(Math.min(0.9, 100 / R)) };
+          const R = 2 * Math.max(45, fa);
+          return { R, half: Math.asin(Math.min(0.9, opticHalfH / R)) };
         };
         ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
         ctx.beginPath();
         if (this.device === 'convexLens') {
-          ctx.moveTo(cx, axisY - 130); ctx.quadraticCurveTo(cx + 36, axisY, cx, axisY + 130);
-          ctx.moveTo(cx, axisY - 130); ctx.quadraticCurveTo(cx - 36, axisY, cx, axisY + 130);
+          ctx.moveTo(cx, axisY - opticHalfH); ctx.quadraticCurveTo(cx + 34, axisY, cx, axisY + opticHalfH);
+          ctx.moveTo(cx, axisY - opticHalfH); ctx.quadraticCurveTo(cx - 34, axisY, cx, axisY + opticHalfH);
         } else if (this.device === 'concaveLens') {
-          // thin centre, thick edges: edges at ±18, bow inward to centre
-          ctx.moveTo(cx - 18, axisY - 130); ctx.quadraticCurveTo(cx + 18, axisY, cx - 18, axisY + 130);
-          ctx.moveTo(cx + 18, axisY - 130); ctx.quadraticCurveTo(cx - 18, axisY, cx + 18, axisY + 130);
+          ctx.moveTo(cx - 16, axisY - opticHalfH); ctx.quadraticCurveTo(cx + 16, axisY, cx - 16, axisY + opticHalfH);
+          ctx.moveTo(cx + 16, axisY - opticHalfH); ctx.quadraticCurveTo(cx - 16, axisY, cx + 16, axisY + opticHalfH);
         } else if (this.device === 'lensMaker') {
-          // Surrounding medium background tint when nMed > 1.02
           if (this.nMed > 1.02) {
             ctx.save();
             ctx.fillStyle = `rgba(14, 165, 233, ${Math.min(0.20, (this.nMed - 1) * 0.20)})`;
             ctx.fillRect(0, 0, w, h);
             ctx.restore();
           }
-          // Left surface (r1Cm) & Right surface (r2Cm): 0=Flat, +ve=bulges toward object/right
           const sagL = Math.abs(this.r1Cm) < 5 ? 0 : Math.sign(this.r1Cm) * Math.min(34, 240 / Math.abs(this.r1Cm));
           const sagR = Math.abs(this.r2Cm) < 5 ? 0 : -Math.sign(this.r2Cm) * Math.min(34, 240 / Math.abs(this.r2Cm));
           const gapH = 14;
-          ctx.moveTo(cx - gapH, axisY - 125);
-          ctx.quadraticCurveTo(cx - gapH - sagL, axisY, cx - gapH, axisY + 125);
-          ctx.lineTo(cx + gapH, axisY + 125);
-          ctx.quadraticCurveTo(cx + gapH + sagR, axisY, cx + gapH, axisY - 125);
+          ctx.moveTo(cx - gapH, axisY - opticHalfH);
+          ctx.quadraticCurveTo(cx - gapH - sagL, axisY, cx - gapH, axisY + opticHalfH);
+          ctx.lineTo(cx + gapH, axisY + opticHalfH);
+          ctx.quadraticCurveTo(cx + gapH + sagR, axisY, cx + gapH, axisY - opticHalfH);
           ctx.closePath();
           if (Math.abs(this.nLens - this.nMed) < 0.04) ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
         } else if (this.device === 'combo') {
@@ -5073,11 +5081,11 @@
             ctx.strokeStyle = col; ctx.lineWidth = 2.6;
             ctx.beginPath();
             if (fc >= 0) {
-              ctx.moveTo(lx, axisY - 125); ctx.quadraticCurveTo(lx + 18, axisY, lx, axisY + 125);
-              ctx.moveTo(lx, axisY - 125); ctx.quadraticCurveTo(lx - 18, axisY, lx, axisY + 125);
+              ctx.moveTo(lx, axisY - opticHalfH); ctx.quadraticCurveTo(lx + 18, axisY, lx, axisY + opticHalfH);
+              ctx.moveTo(lx, axisY - opticHalfH); ctx.quadraticCurveTo(lx - 18, axisY, lx, axisY + opticHalfH);
             } else {
-              ctx.moveTo(lx - 11, axisY - 125); ctx.quadraticCurveTo(lx + 8, axisY, lx - 11, axisY + 125);
-              ctx.moveTo(lx + 11, axisY - 125); ctx.quadraticCurveTo(lx - 8, axisY, lx + 11, axisY + 125);
+              ctx.moveTo(lx - 11, axisY - opticHalfH); ctx.quadraticCurveTo(lx + 8, axisY, lx - 11, axisY + opticHalfH);
+              ctx.moveTo(lx + 11, axisY - opticHalfH); ctx.quadraticCurveTo(lx - 8, axisY, lx + 11, axisY + opticHalfH);
             }
             ctx.stroke();
             ctx.restore();
@@ -5085,8 +5093,8 @@
           drawHalf(cx - 10, this.f1Cm, '#22d3ee');
           drawHalf(cx + 10, this.f2Cm, '#a855f7');
           ctx.font = 'bold 10px "JetBrains Mono", monospace';
-          ctx.fillStyle = '#22d3ee'; ctx.fillText(`L₁(${this.f1Cm > 0 ? '+' : ''}${this.f1Cm}cm)`, cx - 64, axisY - 134);
-          ctx.fillStyle = '#c084fc'; ctx.fillText(`L₂(${this.f2Cm > 0 ? '+' : ''}${this.f2Cm}cm)`, cx + 14, axisY - 134);
+          ctx.fillStyle = '#22d3ee'; ctx.fillText(`L₁(${this.f1Cm > 0 ? '+' : ''}${this.f1Cm}cm)`, cx - 64, axisY - opticHalfH - 9);
+          ctx.fillStyle = '#c084fc'; ctx.fillText(`L₂(${this.f2Cm > 0 ? '+' : ''}${this.f2Cm}cm)`, cx + 14, axisY - opticHalfH - 9);
         } else if (this.device === 'concaveMirror') {
           const mc = needMirrorCurve();
           ctx.arc(cx - mc.R, axisY, mc.R, -mc.half, mc.half);
@@ -5097,33 +5105,34 @@
         ctx.stroke();
         if (mirror) { // mounting stand from mirror base to bench
           ctx.strokeStyle = '#64748b'; ctx.lineWidth = 4;
-          ctx.beginPath(); ctx.moveTo(cx, axisY + 100); ctx.lineTo(cx, axisY + 150); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(cx - 26, axisY + 150); ctx.lineTo(cx + 26, axisY + 150); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx, axisY + opticHalfH); ctx.lineTo(cx, benchY); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx - 26, benchY); ctx.lineTo(cx + 26, benchY); ctx.stroke();
         }
-        if (mirror) { // hatching behind the silvered face + mounting stand
+        if (mirror) { // hatching behind the silvered face + pole label
           ctx.strokeStyle = 'rgba(148,163,184,0.7)'; ctx.lineWidth = 1.5;
-          for (let y = axisY - 100; y <= axisY + 100; y += 16) {
+          for (let y = axisY - opticHalfH; y <= axisY + opticHalfH; y += 16) {
             ctx.beginPath(); ctx.moveTo(cx + 4, y); ctx.lineTo(cx + 14, y + 8); ctx.stroke();
           }
           ctx.fillStyle = '#94a3b8'; ctx.font = '11px JetBrains Mono';
-          ctx.fillText('P', cx - 4, axisY + 146);
+          ctx.fillText('P', cx - 4, benchY - 4);
         } else {
           ctx.fillStyle = '#94a3b8'; ctx.font = '11px JetBrains Mono';
-          ctx.fillText('O', cx - 4, axisY + 146);
+          ctx.fillText('O', cx - 4, benchY - 4);
         }
-        // F / 2F marks
+        // F / 2F marks (clamped cleanly so far-off Infinity focus doesn't scatter)
         ctx.font = '10px JetBrains Mono';
         const mark = (x, label, virt) => {
+          if (x < 10 || x > w - 10) return;
           ctx.fillStyle = virt ? '#c084fc' : '#f59e0b';
           ctx.beginPath(); ctx.arc(x, axisY, 3, 0, Math.PI * 2); ctx.fill();
           ctx.fillText(label, x - 5, axisY + 16);
-          if (virt) { ctx.strokeStyle = 'rgba(192,132,252,0.5)'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(x, axisY - 120); ctx.lineTo(x, axisY + 120); ctx.stroke(); ctx.setLineDash([]); }
+          if (virt) { ctx.strokeStyle = 'rgba(192,132,252,0.5)'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(x, axisY - opticHalfH * 0.9); ctx.lineTo(x, axisY + opticHalfH * 0.9); ctx.stroke(); ctx.setLineDash([]); }
         };
         if (!mirror) {
           mark(cx - fa, 'F', f < 0); mark(cx + fa, 'F', f < 0);
           mark(cx - 2 * fa, '2F', f < 0); mark(cx + 2 * fa, '2F', f < 0);
         } else {
-          mark(cx - fa, 'F', f < 0); mark(cx - 2 * fa, mirror ? (this.device === 'concaveMirror' ? 'C' : '2F') : '2F', f < 0);
+          mark(cx - fa, 'F', f < 0); mark(cx - 2 * fa, this.device === 'concaveMirror' ? 'C' : '2F', f < 0);
         }
         // object candle (realistic) or infinity label
         const tipY = axisY - objH;
@@ -5135,7 +5144,7 @@
           try { ctx.filter = o.blur ? `blur(${o.blur}px)` : 'none'; } catch (e) {}
           const top = baseY - hgt;
           ctx.fillStyle = o.color || '#22c55e';
-          ctx.fillRect(x - 6, top + 14, 12, hgt - 14); // wax
+          ctx.fillRect(x - 6, top + 14, 12, Math.max(4, hgt - 14)); // wax
           ctx.fillStyle = '#78350f';
           ctx.fillRect(x - 1.5, top + 8, 3, 8); // wick
           if (!o.noFlame) { // flame
@@ -5150,12 +5159,13 @@
         if (!r.inf) candle(objX, axisY, objH, {});
         else {
           ctx.fillStyle = '#94a3b8'; ctx.font = '12px JetBrains Mono';
-          ctx.fillText('Object at ∞ — parallel incident rays', 14, axisY - 110);
+          ctx.fillText('Object at ∞ — parallel incident rays', 14, axisY - opticHalfH * 0.9);
         }
         // image geometry
-        const imgX = mirror ? cx - r.v : cx + r.v;
+        const imgX = mirror ? cx - vPx : cx + vPx;
         const imgH = r.inf ? 0 : r.m * objH;
         const imgTipY = axisY - imgH;
+        const outEdgeX = mirror ? 14 : w - 14;
         const ray = (pts, color, dash, width) => {
           ctx.strokeStyle = color || '#f472b6'; ctx.lineWidth = width || 1.8;
           if (dash) ctx.setLineDash([5, 4]);
@@ -5163,66 +5173,97 @@
           for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
           ctx.stroke(); ctx.setLineDash([]);
         };
+        const rayPolys = [];
         const startY = r.inf ? axisY - objH : tipY;
         const startX = r.inf ? Math.max(14, objX) : objX;
+
         if (r.zeroPower) {
-          // Lens invisible (nLens = nMed) or net power P1 + P2 = 0: rays pass undeviated
           if (r.inf) {
-            for (const dy of [0, 26, 52]) ray([[14, axisY - objH + dy], [w - 14, axisY - objH + dy]], '#38bdf8', false, 1.8);
+            for (const dy of [0, objH * 0.48, objH * 0.96]) {
+              const y = axisY - objH + dy;
+              ray([[14, y], [w - 14, y]], '#38bdf8', false, 1.7);
+              rayPolys.push([[14, y], [w - 14, y]]);
+            }
           } else {
-            ray([[startX, startY], [w - 14, startY]], '#38bdf8', false, 1.8);
-            ray([[startX, startY], [w - 14, axisY + (axisY - startY) * ((w - 14 - startX) / Math.max(1, cx - startX))]], '#22d3ee', false, 1.5);
+            for (const hy of [startY, axisY - objH * 0.45, axisY]) {
+              const sl = (hy - startY) / Math.max(1, cx - startX);
+              const outY = hy + sl * (w - 14 - cx);
+              ray([[startX, startY], [cx, hy]], '#f472b6');
+              ray([[cx, hy], [w - 14, outY]], '#38bdf8');
+              rayPolys.push([[startX, startY], [cx, hy], [w - 14, outY]]);
+            }
           }
           ctx.fillStyle = '#facc15'; ctx.font = 'bold 11px JetBrains Mono';
-          ctx.fillText(this.device === 'lensMaker' ? 'Zero Power (n_lens = n_med): Undeviated' : 'Zero Net Power (P₁ + P₂ = 0): Undeviated', cx + 18, axisY - 110);
-        } else if (r.inf) { // parallel bundle in, image at focal point
-          const focX = mirror ? cx - f : cx + f;
-          for (const dy of [0, 26, 52]) {
-            ray([[14, axisY - objH + dy], [cx, axisY - objH + dy]], '#f472b6', false, 1.4);
-            ray([[cx, axisY - objH + dy], [focX, axisY]], '#38bdf8', false, 1.4);
+          ctx.fillText(this.device === 'lensMaker' ? 'Zero Power (n_lens = n_med): Undeviated' : 'Zero Net Power (P₁ + P₂ = 0): Undeviated', cx + 18, axisY - opticHalfH * 0.85);
+        } else if (r.inf) {
+          const focX = mirror ? cx - fPx : cx + fPx;
+          for (const dy of [0, objH * 0.48, objH * 0.96]) {
+            const hy = axisY - objH + dy;
+            ray([[14, hy], [cx, hy]], '#f472b6', false, 1.6);
+            if (f > 0) {
+              ray([[cx, hy], [focX, axisY]], '#38bdf8', false, 1.6);
+              rayPolys.push([[14, hy], [cx, hy], [focX, axisY]]);
+            } else {
+              const sl = (hy - axisY) / (cx - focX || 1e-6);
+              const outY = hy + sl * (outEdgeX - cx);
+              ray([[cx, hy], [outEdgeX, outY]], '#38bdf8', false, 1.6);
+              ray([[cx, hy], [focX, axisY]], '#c084fc', true, 1.4);
+              rayPolys.push([[14, hy], [cx, hy], [outEdgeX, outY]]);
+            }
           }
-          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(focX, axisY, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = f > 0 ? '#38bdf8' : '#c084fc';
+          ctx.beginPath(); ctx.arc(focX, axisY, 5, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#94a3b8'; ctx.font = '11px JetBrains Mono';
-          ctx.fillText('Point image at F', focX + 10, axisY - 10);
-        } else if (!this.finite(r.v)) { // object at F: outgoing parallel
-          ray([[startX, startY], [cx, startY]], '#f472b6');
-          ray([[cx, startY], [mirror ? 14 : w - 14, startY]], '#38bdf8');
-          const c2 = mirror ? [cx, axisY] : [cx, axisY];
-          ray([[startX, startY], c2], '#f472b6');
-          ray([c2, mirror ? [14, axisY + (axisY - startY)] : [w - 14, axisY + (axisY - startY)]], '#38bdf8');
+          ctx.fillText(f > 0 ? 'Point image at F' : 'Virtual focus at F', Math.min(w - 120, Math.max(12, focX + 10)), axisY - 10);
+        } else if (!this.finite(r.v)) {
+          // Object at F: 3 incident rays hitting inside lens/mirror emerge parallel
+          const outSlope = (mirror ? -1 : 1) * ((axisY - startY) / Math.max(1, cx - startX));
+          for (const hy of [startY, axisY - objH * 0.48, axisY]) {
+            const outY = hy + outSlope * (outEdgeX - cx);
+            ray([[startX, startY], [cx, hy]], '#f472b6');
+            ray([[cx, hy], [outEdgeX, outY]], '#38bdf8');
+            rayPolys.push([[startX, startY], [cx, hy], [outEdgeX, outY]]);
+          }
           ctx.fillStyle = '#f87171'; ctx.font = '11px JetBrains Mono';
-          ctx.fillText('Image at infinity (u = F)', cx + 24, axisY - 110);
+          ctx.fillText('Image at infinity (u = F)', Math.min(w - 180, cx + 16), axisY - opticHalfH * 0.88);
         } else {
-          // ray 1: parallel -> focal / virtual-focal
-          const hy = startY;
-          if (!mirror) {
-            ray([[startX, hy], [cx, hy]], '#f472b6');
-            if (f > 0) ray([[cx, hy], [imgX, imgTipY]], '#38bdf8');
-            else { ray([[cx, hy], [cx + 320, hy + (hy - axisY) * 0.6]], '#38bdf8'); ray([[cx, hy], [cx + f, axisY]], '#c084fc', true); }
-          } else {
-            ray([[startX, hy], [cx, hy]], '#f472b6');
-            if (f > 0) ray([[cx, hy], [imgX, imgTipY]], '#38bdf8');
-            else { ray([[cx, hy], [cx - 320, hy + (hy - axisY) * 0.6]], '#38bdf8'); ray([[cx, hy], [cx - f, axisY]], '#c084fc', true); }
+          // General Finite Object: ALWAYS emit 3 rays that strike strictly INSIDE optic aperture!
+          const real = this.isReal(r);
+          const emitRay = (hy) => {
+            // Clip vertically to lens/mirror rim just in case
+            const safeHy = Math.max(axisY - opticHalfH + 4, Math.min(axisY + opticHalfH - 4, hy));
+            ray([[startX, startY], [cx, safeHy]], '#f472b6');
+            if (real) {
+              ray([[cx, safeHy], [imgX, imgTipY]], '#38bdf8');
+              rayPolys.push([[startX, startY], [cx, safeHy], [imgX, imgTipY]]);
+            } else {
+              // Virtual image: solid ray travels out toward outEdgeX away from virtual (imgX, imgTipY)
+              const sl = (safeHy - imgTipY) / (cx - imgX || 1e-6);
+              const outY = safeHy + sl * (outEdgeX - cx);
+              ray([[cx, safeHy], [outEdgeX, outY]], '#38bdf8');
+              ray([[cx, safeHy], [imgX, imgTipY]], '#c084fc', true);
+              const pEndX = mirror ? Math.max(14, cx - 260) : Math.min(w - 14, cx + 260);
+              const pEndY = safeHy + sl * (pEndX - cx);
+              rayPolys.push([[startX, startY], [cx, safeHy], [pEndX, pEndY]]);
+            }
+          };
+
+          // Ray 1 (parallel to axis) & Ray 2 (through O / P)
+          emitRay(startY);
+          emitRay(axisY);
+
+          // Ray 3: Use near-F ray ONLY if it strikes strictly inside the lens/mirror aperture;
+          // otherwise use an intermediate paraxial ray inside the lens so no ray ever leaves below/above the optic!
+          let hy3 = axisY - objH * 0.48;
+          if (f > 0) {
+            const denom = ((cx - fPx) - startX) || 1e-6;
+            const hyF = startY + (axisY - startY) * ((cx - startX) / denom);
+            if (Math.abs(hyF - axisY) <= opticHalfH - 6) hy3 = hyF;
           }
-          // ray 2: central through O / pole
-          if (!mirror) {
-            ray([[startX, startY], [imgX, imgTipY]], r.v > 0 ? '#38bdf8' : '#c084fc', r.v < 0);
-          } else {
-            const outX = imgX < cx ? imgX : cx - 320, outY = imgX < cx ? imgTipY : axisY + (axisY - startY) * 0.8;
-            ray([[startX, startY], [cx, axisY]], '#f472b6');
-            ray([[cx, axisY], [outX, outY]], '#38bdf8');
-            if (imgX > cx) ray([[cx, axisY], [imgX, imgTipY]], '#c084fc', true);
-          }
-          // ray 3: through near-F -> emerges parallel (converging devices only)
-          if (f > 0 && !r.inf) {
-            const denom = ((cx - f) - startX) || 1e-6;
-            const hyy = startY + (axisY - startY) * ((cx - startX) / denom);
-            ray([[startX, startY], [cx, hyy]], '#f472b6');
-            ray([[cx, hyy], [mirror ? 14 : w - 14, hyy]], '#38bdf8');
-          }
+          emitRay(hy3);
+
           // image arrow / candle
           if (Math.abs(imgH) < 320 && ((mirror && imgX < cx + 640) || (!mirror && imgX > cx - 640))) {
-            const real = this.isReal(r);
             ctx.strokeStyle = real ? '#38bdf8' : '#c084fc'; ctx.lineWidth = 2.5;
             ctx.setLineDash(real ? [] : [5, 4]);
             ctx.beginPath(); ctx.moveTo(imgX, axisY); ctx.lineTo(imgX, imgTipY); ctx.stroke();
@@ -5231,63 +5272,56 @@
             const kind = `${real ? 'Real' : 'Virtual'} ${imgH < 0 ? 'inverted' : 'erect'} |m|=${Math.abs(r.m).toFixed(2)}`;
             ctx.fillText(kind, Math.min(Math.max(imgX + 10, 8), w - 190), imgTipY - 8);
           }
-          // animated photons: object -> optic -> image (real) or diverging end (virtual)
-          try {
-            const t0 = this.rayT || 0;
-            const dot = (x, y, col) => {
-              ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 10;
-              ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
-              ctx.shadowBlur = 0;
-            };
-            const onPoly = (pts, t) => {
-              let L = [0];
-              for (let i = 1; i < pts.length; i++) L.push(L[i-1] + Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]));
-              const tot = L[L.length-1] || 1;
-              let d = (t % 1) * tot;
-              for (let i = 1; i < pts.length; i++) {
-                if (d <= L[i]) {
-                  const k = (d - L[i-1]) / Math.max(1e-6, L[i] - L[i-1]);
-                  return [pts[i-1][0] + (pts[i][0]-pts[i-1][0])*k, pts[i-1][1] + (pts[i][1]-pts[i-1][1])*k];
-                }
-              }
-              return pts[pts.length-1];
-            };
-            let endA, endB;
-            if (!mirror) {
-              endA = (f > 0 || r.v > 0) ? [imgX, imgTipY] : [cx + 320, hy + (hy - axisY) * 0.6];
-              endB = (r.v > 0) ? [imgX, imgTipY] : [cx + 200, axisY + (axisY - startY) * 0.6];
-            } else {
-              endA = (f > 0 && r.v > 0) ? [imgX, imgTipY] : [cx - 320, hy + (hy - axisY) * 0.6];
-              endB = (imgX < cx) ? [imgX, imgTipY] : [cx - 200, axisY + (axisY - startY) * 0.6];
-            }
-            const polyA = [[startX, hy], [cx, hy], endA];
-            const polyB = [[startX, startY], [cx, axisY], endB];
-            for (const [poly, col] of [[polyA, '#fde68a'], [polyB, '#fde68a']]) {
-              for (const off of [0, 0.33, 0.66]) {
-                const p = onPoly(poly, (t0 + off) % 1);
-                dot(p[0], p[1], col);
+        }
+
+        this._lastRays = rayPolys;
+        // Animated photons along ALL rays (Rays 1, 2, AND 3 / all infinity rays!)
+        if (rayPolys.length > 0) {
+          const t0 = this.rayT || 0;
+          const dot = (x, y, col) => {
+            ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 10;
+            ctx.beginPath(); ctx.arc(x, y, 3.8, 0, Math.PI * 2); ctx.fill();
+            ctx.shadowBlur = 0;
+          };
+          const onPoly = (pts, t) => {
+            const L = [0];
+            for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+            const tot = L[L.length - 1] || 1;
+            const d = (t % 1) * tot;
+            for (let i = 1; i < pts.length; i++) {
+              if (d <= L[i]) {
+                const k = (d - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]);
+                return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k];
               }
             }
-          } catch (e) {}
+            return pts[pts.length - 1];
+          };
+          for (const poly of rayPolys) {
+            for (const off of [0, 0.33, 0.66]) {
+              const pt = onPoly(poly, (t0 + off) % 1);
+              dot(pt[0], pt[1], '#fde68a');
+            }
+          }
         }
         // screen with real image focus
         const real = this.isReal(r);
         const sAuto = real ? Math.min(Math.max(r.v, 30), 560) : 300;
         const s = this.autoScreen ? sAuto : this.screenDist;
-        const sx = mirror ? cx - s : cx + s;
+        const sx = mirror ? cx - s * pxScale : cx + s * pxScale;
+        if (this._geom) this._geom.sx = sx;
         if (this.showScreen && sx > 8 && sx < w - 8) {
           ctx.fillStyle = 'rgba(241,245,249,0.95)';
-          ctx.fillRect(sx - 5, axisY - 120, 10, 200);
+          ctx.fillRect(sx - 5, axisY - opticHalfH * 0.92, 10, opticHalfH * 1.6);
           ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
-          ctx.strokeRect(sx - 5, axisY - 120, 10, 200);
+          ctx.strokeRect(sx - 5, axisY - opticHalfH * 0.92, 10, opticHalfH * 1.6);
           ctx.strokeStyle = '#64748b';
-          ctx.beginPath(); ctx.moveTo(sx, axisY + 80); ctx.lineTo(sx, axisY + 150); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(sx, axisY + opticHalfH * 0.68); ctx.lineTo(sx, benchY); ctx.stroke();
           ctx.fillStyle = '#475569'; ctx.font = '10px JetBrains Mono';
-          ctx.fillText('SCREEN', sx - 22, axisY + 132);
+          ctx.fillText('SCREEN', sx - 22, benchY - 12);
           const defocus = real ? Math.abs(s - r.v) : 400;
           const focus = real ? Math.max(0, 1 - defocus / 300) : 0;
           if (real) {
-            const sh = Math.min(Math.max(Math.abs(r.m) * objH, 4), 110);
+            const sh = Math.min(Math.max(Math.abs(r.m) * objH, 4), opticHalfH * 0.9);
             const dir = (r.m < 0 ? -1 : 1);
             const blur = Math.min(8, defocus * 0.06);
             if (dir > 0) {
@@ -5302,7 +5336,7 @@
               ctx.restore();
             }
             ctx.fillStyle = focus > 0.75 ? '#16a34a' : '#d97706'; ctx.font = '11px JetBrains Mono';
-            ctx.fillText(`Focus ${(focus * 100).toFixed(0)}%`, sx - 30, axisY - 128);
+            ctx.fillText(`Focus ${(focus * 100).toFixed(0)}%`, sx - 30, axisY - opticHalfH - 4);
           } else {
             ctx.fillStyle = '#94a3b8'; ctx.font = '10px JetBrains Mono';
             ctx.fillText('no real', sx - 20, axisY - 6);
@@ -5311,7 +5345,7 @@
         }
         ctx.fillStyle = '#94a3b8'; ctx.font = '11px JetBrains Mono';
         const dev = this.deviceLabel();
-        ctx.fillText(`${dev} · magnitudes (cm): 1/f = 1/do + 1/di, m = -di/do`, 14, h - 14);
+        ctx.fillText(`${dev} · 1/f = 1/do + 1/di, m = -di/do (Drag candle/sliders)`, 14, h - 14);
       },
       getMetrics() {
         const r = this.img();
@@ -5457,7 +5491,42 @@
           this.autoScreen = !this.autoScreen;
           this.refresh();
         });
-      }
+      },
+      onMouseDown(x, y) {
+        const g = this._geom;
+        if (!g) return;
+        const r = this.img();
+        if (!r.inf && Math.abs(x - g.objX) <= 24 && y >= g.axisY - g.objH - 18 && y <= g.axisY + 24) {
+          this._draggingObj = true;
+          return;
+        }
+        if (this.showScreen && !this.autoScreen && typeof g.sx === 'number' && Math.abs(x - g.sx) <= 22 && y >= g.axisY - g.opticHalfH && y <= g.axisY + g.opticHalfH) {
+          this._draggingScr = true;
+        }
+      },
+      onMouseMove(x, y) {
+        const g = this._geom;
+        if (!g) return;
+        if (this._draggingObj) {
+          const minU = (this.device === 'lensMaker' || this.device === 'combo') ? 80 : 60;
+          const maxU = (this.device === 'lensMaker' || this.device === 'combo') ? 480 : 520;
+          const u = Math.max(minU, Math.min(maxU, Math.round(((g.cx - x) / Math.max(0.1, g.pxScale)) / 5) * 5));
+          this.objDist = u;
+          const el = document.getElementById('ctrlRayObj');
+          const lbl = document.getElementById('valRayObj');
+          if (el) el.value = this.objDist;
+          if (lbl) lbl.textContent = `${(this.objDist / 20).toFixed(1)}cm`;
+        } else if (this._draggingScr) {
+          const rawS = g.mirror ? (g.cx - x) : (x - g.cx);
+          const s = Math.max(40, Math.min(560, Math.round((rawS / Math.max(0.1, g.pxScale)) / 5) * 5));
+          this.screenDist = s;
+          const el = document.getElementById('ctrlRayScr');
+          const lbl = document.getElementById('valRayScr');
+          if (el) el.value = this.screenDist;
+          if (lbl) lbl.textContent = `${(this.screenDist / 20).toFixed(1)}cm`;
+        }
+      },
+      onMouseUp() { this._draggingObj = false; this._draggingScr = false; }
     };
 
     const ydseSim = {
@@ -14479,9 +14548,10 @@ const rutherfordSim = {
       },
       update(dt) {},
 
+      minObjDist() { return +(Math.max(this.foMicroCm * 1.24, this.foMicroCm + 0.30)).toFixed(2); },
+      maxObjDist() { return +(this.foMicroCm + 2.50).toFixed(2); },
       clampObjectDist() {
-        const minU = +(this.foMicroCm + 0.30).toFixed(2);
-        const maxU = +(this.foMicroCm + 2.50).toFixed(2);
+        const minU = this.minObjDist(), maxU = this.maxObjDist();
         if (this.uoMicroCm < minU) this.uoMicroCm = minU;
         if (this.uoMicroCm > maxU) this.uoMicroCm = maxU;
       },
@@ -14593,48 +14663,46 @@ const rutherfordSim = {
 
       renderMicroscope(w, h, p) {
         const axisY = h * 0.50;
-        const xO = w * 0.36;
-        const tubeSpan = Math.min(w * 0.38, Math.max(135, 110 + p.L * 8.5));
-        const xE = xO + tubeSpan;
-        // Fixed object distance track (left of Objective O, independent of tube length L)
-        // so dragging toward O ALWAYS moves object toward O pixel-for-pixel without jumping
-        const minSpan = Math.min(xO * 0.38, 48);
-        const maxSpan = Math.max(minSpan + 48, xO - 34);
-        const normU = Math.max(0, Math.min(1, (p.uo - (p.fo + 0.30)) / 2.20));
-        const objSpan = minSpan + normU * (maxSpan - minSpan);
-        const xObj = xO - objSpan;
+        // Single uniform physical scale (px per cm) across Objective, Object, Fo, Fo', A'B', Fe, E, Fe'
+        // Depends ONLY on canvas width w, so Fo, Fo', Fe, Fe' NEVER shift when moving Object AB!
+        const pxPerCm = Math.max(8, Math.min(22, (w - 86) / 37.5));
+        const xO = Math.max(26 + 6.6 * pxPerCm, w * 0.25);
 
-        // Intermediate image A'B' sits at fraction vo / (vo + ue) between O and E
-        const fracVo = p.vo / (p.vo + p.ue);
-        const xImg1 = xO + fracVo * tubeSpan;
-        const objH = Math.min(28, h * 0.065 + 8);
-        // Keep A'B' scaled so final magnified virtual image A''B'' also stays inside canvas bounds
-        const magScale = this.viewMode === 'near' ? (p.D / p.ue) : 1.0;
-        const maxH1 = Math.max(14, Math.min(h * 0.16, (h * 0.38) / Math.max(1.2, magScale)));
-        const rawH1 = objH * ((xImg1 - xO) / Math.max(12, xO - xObj));
-        const hImg1 = Math.min(maxH1, rawH1);
-        const effectiveObjH = hImg1 * ((xO - xObj) / Math.max(12, xImg1 - xO));
+        const fO_px = p.fo * pxPerCm;
+        const uO_px = p.uo * pxPerCm;
+        const vO_px = p.vo * pxPerCm;
+        const fE_px = p.fe * pxPerCm;
+        const uE_px = p.ue * pxPerCm;
 
-        // Exact geometric focal points derived from thin-lens collinearity
-        const fO_px = ((xO - xObj) * (xImg1 - xO)) / Math.max(1, xImg1 - xObj);
+        const xObj = xO - uO_px;
+        const xImg1 = xO + vO_px;
+        const xE = xImg1 + uE_px;
+        const tubeSpan = xE - xO;
+
+        // Focal points strictly fixed relative to their lenses (fO_px and fE_px independent of uo!)
         const xFoL = xO - fO_px;
         const xFoR = xO + fO_px;
-
-        const uE_px = xE - xImg1;
-        const fE_px = this.viewMode === 'near' ? uE_px * (p.fe / p.ue) : uE_px;
         const xFeL = xE - fE_px;
         const xFeR = xE + fE_px;
+        this._foPos = { xFoL, xFoR, fO_px, xFeL, xFeR, fE_px };
 
-        // Exact post-objective ray intersections with Eyepiece E
-        const slope1PostO = (effectiveObjH + hImg1) / Math.max(1, xImg1 - xO);
-        const yAtE_1 = (axisY - effectiveObjH) + slope1PostO * (xE - xO);
-        const slope2Center = hImg1 / Math.max(1, xImg1 - xO);
-        const yAtE_2 = axisY + slope2Center * (xE - xO);
+        const objH = Math.min(24, h * 0.055 + 6);
+        const magScale = this.viewMode === 'near' ? (p.D / p.ue) : 1.0;
+        const maxH1 = Math.max(14, Math.min(h * 0.16, (h * 0.38) / Math.max(1.2, magScale)));
+        const rawH1 = objH * (vO_px / Math.max(8, uO_px));
+        const hImg1 = Math.min(maxH1, rawH1);
+        const effectiveObjH = hImg1 * (uO_px / Math.max(8, vO_px));
 
-        const apertureO = Math.max(effectiveObjH + 18, Math.min(h * 0.24, 70));
-        const maxRayHalfE = Math.max(hImg1 + 26, Math.abs(yAtE_1 - axisY) + 12, Math.abs(yAtE_2 - axisY) + 12);
-        const apertureE = Math.min(h * 0.40, Math.max(54, maxRayHalfE));
-        const eyeX = Math.min(w - 22, xE + Math.max(46, w * 0.08));
+        // Exact post-objective ray intersections with Eyepiece E (100% collinear with Fo' and B')
+        const slope1PostO = (effectiveObjH + hImg1) / Math.max(1, vO_px);
+        const yAtE_1 = (axisY - effectiveObjH) + slope1PostO * tubeSpan;
+        const slope2Center = hImg1 / Math.max(1, vO_px);
+        const yAtE_2 = axisY + slope2Center * tubeSpan;
+
+        const apertureO = Math.max(effectiveObjH + 18, Math.min(h * 0.24, 68));
+        const maxRayHalfE = Math.max(hImg1 + 24, Math.abs(yAtE_1 - axisY) + 10, Math.abs(yAtE_2 - axisY) + 10);
+        const apertureE = Math.min(h * 0.40, Math.max(50, maxRayHalfE));
+        const eyeX = Math.min(w - 20, xE + Math.max(38, w * 0.06));
 
         // Optical Tube Outline
         ctx.save();
@@ -14671,7 +14739,7 @@ const rutherfordSim = {
         // Object AB (draggable) & Intermediate Image A'B'
         const tipObjY = axisY - effectiveObjH;
         const tipImg1Y = axisY + hImg1;
-        this._objHit = { x: xObj, yTop: tipObjY - 14, yBot: axisY + 20, xO, minSpan, maxSpan };
+        this._objHit = { x: xObj, yTop: tipObjY - 14, yBot: axisY + 20, xO, pxPerCm };
         this.drawImageArrow(xObj, axisY, tipObjY, '#fbbf24', 'A', 'B (Drag ↔)');
         this.drawImageArrow(xImg1, axisY, tipImg1Y, '#f472b6', "A'", "B'");
 
@@ -14884,7 +14952,7 @@ const rutherfordSim = {
 
       buildControls() {
         const isMic = this.instrument === 'microscope';
-        const minU = (this.foMicroCm + 0.30).toFixed(2), maxU = (this.foMicroCm + 2.50).toFixed(2);
+        const minU = this.minObjDist().toFixed(2), maxU = this.maxObjDist().toFixed(2);
         return `
           <div class="space-y-2 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-slate-800/80">
@@ -14969,9 +15037,9 @@ const rutherfordSim = {
       onMouseMove(x, y) {
         if (!this._draggingObj || !this._objHit) return;
         const h = this._objHit;
-        const dist = Math.max(h.minSpan, Math.min(h.maxSpan, h.xO - x));
-        const normU = (dist - h.minSpan) / Math.max(10, h.maxSpan - h.minSpan);
-        this.uoMicroCm = +(this.foMicroCm + 0.30 + normU * 2.20).toFixed(2);
+        const minU = this.minObjDist(), maxU = this.maxObjDist();
+        const uCm = Math.max(minU, Math.min(maxU, (h.xO - x) / Math.max(4, h.pxPerCm)));
+        this.uoMicroCm = +uCm.toFixed(2);
         const el = document.getElementById('ctrlMicUo');
         const lbl = document.getElementById('valMicUo');
         if (el) el.value = this.uoMicroCm;
