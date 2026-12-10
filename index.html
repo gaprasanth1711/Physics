@@ -546,6 +546,43 @@
         </div>
       </div>
 
+      <!-- About Me / Meet Your Educator Showcase (Sleek #2 Strip below Hero) -->
+      <div id="homeAboutEducator" class="rounded-3xl border border-cyan-500/25 bg-[#0a1324]/90 p-5 md:p-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-center shadow-2xl">
+        <div class="md:col-span-2 flex flex-col items-center text-center space-y-1.5">
+          <div class="w-20 h-20 md:w-24 md:h-24 rounded-full p-1 bg-gradient-to-tr from-cyan-400 via-sky-500 to-indigo-500 shadow-lg shadow-cyan-500/25">
+            <img src="/assets/prasanth-educator.jpg" alt="Prasanth Ganesan — Physics Educator" class="w-full h-full rounded-full object-cover border-2 border-[#050a14]" onerror="this.src='prasanth-educator.jpg'" />
+          </div>
+          <div class="text-[9.5px] font-mono px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/35 uppercase tracking-wider">Educator</div>
+        </div>
+        <div class="md:col-span-10 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[10.5px] font-mono text-cyan-400 uppercase tracking-widest">About Me</div>
+              <h3 class="text-xl md:text-2xl font-extrabold text-white tracking-tight">Prasanth Ganesan &mdash; <span class="text-cyan-400">Making Physics Intuitive</span></h3>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-[10.5px] font-mono">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-cyan-300"><strong class="text-white sim-count-number">26</strong> Labs</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-emerald-300"><strong class="text-white">30</strong> Formulas</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-indigo-300"><strong class="text-white">332</strong> Slide Decks</span>
+            </div>
+          </div>
+          <p class="text-xs md:text-sm text-slate-300 leading-relaxed max-w-4xl">
+            I built <strong class="text-white">Prasanth Physics</strong> so every Class 10, Class 11, Class 12, NEET, and JEE student can <em>see</em> physics in action instead of memorizing dry formulas &mdash; free for students and teachers everywhere.
+          </p>
+          <div class="flex flex-wrap items-center gap-2.5 pt-0.5">
+            <a href="https://whatsapp.com/channel/0029Vb81ejl35fM0U1ujrP2y" target="_blank" rel="noopener noreferrer" class="px-4 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow-md">
+              Join WhatsApp Channel &rarr;
+            </a>
+            <button id="btnHomeAboutModal" type="button" class="px-4 py-1.5 rounded-full bg-cyan-500/20 hover:bg-cyan-400 text-cyan-200 hover:text-slate-950 font-semibold text-xs border border-cyan-400/40 transition">
+              Full Educator Profile
+            </button>
+            <button id="btnShareSite" type="button" class="px-4 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-slate-200 font-semibold text-xs border border-slate-700 transition">
+              Share with Friends
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- 3 HD Physics Branch Showcase Cards -->
       <div class="space-y-4">
         <div class="flex items-end justify-between gap-2">
@@ -609,39 +646,6 @@
         </div>
         <div id="homeSimsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <!-- Populated dynamically from simulations registry -->
-        </div>
-      </div>
-
-      <!-- About Me / Meet Your Educator Showcase -->
-      <div id="homeAboutEducator" class="rounded-3xl border border-cyan-500/25 bg-[#0a1324]/90 p-6 md:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center shadow-2xl">
-        <div class="md:col-span-3 flex flex-col items-center text-center space-y-2">
-          <div class="w-28 h-28 md:w-32 md:h-32 rounded-full p-1 bg-gradient-to-tr from-cyan-400 via-sky-500 to-indigo-500 shadow-lg shadow-cyan-500/25">
-            <img src="/assets/prasanth-educator.jpg" alt="Prasanth Ganesan — Physics Educator" class="w-full h-full rounded-full object-cover border-2 border-[#050a14]" onerror="this.src='prasanth-educator.jpg'" />
-          </div>
-          <div class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/35 uppercase tracking-wider">Educator &amp; Creator</div>
-        </div>
-        <div class="md:col-span-9 space-y-3">
-          <div class="text-[11px] font-mono text-cyan-400 uppercase tracking-widest">About Me</div>
-          <h3 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">Prasanth Ganesan &mdash; <span class="text-cyan-400">Making Physics Intuitive</span></h3>
-          <p class="text-xs md:text-sm text-slate-300 leading-relaxed max-w-3xl">
-            I built <strong class="text-white">Prasanth Physics</strong> so every Class 10, Class 11, Class 12, NEET, and JEE student can <em>see</em> physics in action instead of memorizing dry formulas. Every interactive simulation, derivation sheet, and animated presentation on this platform is free for students and teachers everywhere.
-          </p>
-          <div class="flex flex-wrap gap-2 text-[11px] font-mono">
-            <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-cyan-300"><strong class="text-white sim-count-number">26</strong> Interactive Simulations</span>
-            <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-emerald-300"><strong class="text-white">30</strong> Formula &amp; Proof Sheets</span>
-            <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-indigo-300"><strong class="text-white">332</strong> Animated Slide Decks</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-2.5 pt-1">
-            <a href="https://whatsapp.com/channel/0029Vb81ejl35fM0U1ujrP2y" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow-md">
-              Join WhatsApp Channel &rarr;
-            </a>
-            <button id="btnHomeAboutModal" type="button" class="px-4 py-2 rounded-full bg-cyan-500/20 hover:bg-cyan-400 text-cyan-200 hover:text-slate-950 font-semibold text-xs border border-cyan-400/40 transition">
-              Full Educator Profile
-            </button>
-            <button id="btnShareSite" type="button" class="px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-slate-200 font-semibold text-xs border border-slate-700 transition">
-              Share with Friends
-            </button>
-          </div>
         </div>
       </div>
 
