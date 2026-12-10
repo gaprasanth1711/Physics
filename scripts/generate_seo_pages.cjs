@@ -711,6 +711,7 @@ function siteHeader(activeTab) {
       <a href="/?sim=circular" class="${navCls('sims')}">Simulations (<span class="sim-count-number">${SIM_COUNT}</span>)</a>
       <a href="/labs" class="${navCls('labs')}">Lab Guides</a>
       <a href="/formulas" class="${navCls('formulas')}">Formulas</a>
+      <a href="/blog" class="${navCls('blog')}">Blog</a>
       <a href="/presentations" class="${navCls('ppts')}">Presentations</a>
       <a href="/class10-science.html" class="${navCls('class10')}">Class 10</a>
       <a href="/explore" class="${navCls('explore')}">Explore</a>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Physics Blog &amp; Concept Deep-Dives — Prasanth Physics</title>
+  <meta name="description" content="Read visual physics articles, NCERT derivation breakdowns, exam strategies, and concept deep-dives for CBSE Class 11, Class 12, NEET & JEE by Prasanth Ganesan.">
+  <meta name="keywords" content="Prasanth Physics blog, CBSE Class 12 physics articles, NEET physics concepts, JEE physics visual guides, NCERT physics tips">
+  <meta name="author" content="Prasanth Ganesan">
+  <link rel="canonical" href="https://physicsprasanth.vercel.app/blog">
+  <link rel="icon" type="image/webp" href="/assets/prasanth-physics-logo.webp">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#050a14">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Physics Blog — Prasanth Physics">
+  <meta property="og:description" content="Visual physics deep-dives, NCERT exam strategies, and interactive simulation walkthroughs by Prasanth Ganesan.">
+  <meta property="og:url" content="https://physicsprasanth.vercel.app/blog">
+  <meta property="og:image" content="https://physicsprasanth.vercel.app/assets/hero-physics.jpg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "name": "Prasanth Physics Blog",
+    "url": "https://physicsprasanth.vercel.app/blog",
+    "description": "Visual physics articles, NCERT derivation guides, and CBSE/NEET/JEE strategies by Prasanth Ganesan.",
+    "author": { "@type": "Person", "name": "Prasanth Ganesan" }
+  }
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+  <style>
+    body { background: #050a14; color: #f1f5f9; font-family: Inter, system-ui, sans-serif; }
+    .blog-card { background: rgba(10, 19, 36, 0.90); border: 1px solid rgba(148, 163, 184, 0.16); transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease; }
+    .blog-card:hover { transform: translateY(-4px); border-color: rgba(34, 211, 238, 0.55); box-shadow: 0 18px 34px -14px rgba(34, 211, 238, 0.22); }
+    body.arch-light .blog-card { background: #ffffff !important; border-color: #e2e8f0 !important; box-shadow: 0 4px 18px -8px rgba(15, 23, 42, 0.10) !important; }
+    body.arch-light .blog-card:hover { border-color: #0284c7 !important; }
+  </style>
+  <!-- Vercel Web Analytics & Speed Insights -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+  <script defer src="/assets/sim-count.js"></script>
+  <link rel="stylesheet" href="/assets/arch-light.css">
+</head>
+<body class="cosmic-dark min-h-screen flex flex-col">
+  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-[#070b14]/95 backdrop-blur-md px-4 md:px-6 py-2.5">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <a href="/" class="text-white font-bold">PRASANTH PHYSICS</a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 md:px-6 py-8 md:py-10 space-y-8">
+    <!-- Hero Banner -->
+    <section class="blog-card rounded-3xl p-6 md:p-10 relative overflow-hidden">
+      <div class="max-w-3xl space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[11px] font-mono text-cyan-300 uppercase tracking-widest">
+          <span>Physics Journal &bull; Visual Concept Notes</span>
+        </div>
+        <h1 class="text-3xl md:text-5xl font-extrabold text-white tracking-tight">
+          Physics Insights &amp; <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-400 to-indigo-400">Exam Deep-Dives</span>
+        </h1>
+        <p class="text-sm md:text-base text-slate-300 leading-relaxed">
+          Clear, intuition-first articles connecting NCERT theory, visual derivations, and live interactive simulations—curated by <strong class="text-white">Prasanth Ganesan</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Category Filters + Search -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap gap-2" id="blogCatFilter">
+        <button type="button" data-bcat="all" class="bcat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyan-500 text-slate-950 transition">All Articles</button>
+        <button type="button" data-bcat="concept" class="bcat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700 hover:border-cyan-500/50 transition">Concept Deep-Dive</button>
+        <button type="button" data-bcat="exam" class="bcat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700 hover:border-cyan-500/50 transition">Board Exam Strategy</button>
+        <button type="button" data-bcat="optics" class="bcat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700 hover:border-cyan-500/50 transition">Optics &amp; Modern</button>
+      </div>
+      <input id="blogSearchInput" type="text" placeholder="Search articles..." class="bg-[#0a1324] text-slate-100 border border-slate-700 rounded-full px-4 py-2 text-xs focus:outline-none focus:border-cyan-400 w-52 sm:w-64">
+    </div>
+
+    <!-- Articles Grid -->
+    <div id="blogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </main>
+
+  <!-- Full Article Reader Modal -->
+  <div id="articleModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 md:p-6">
+    <div class="blog-card rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 md:p-5 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div id="artModalTag" class="text-[11px] font-mono text-cyan-400 uppercase tracking-wider"></div>
+        <button id="btnCloseArticle" type="button" aria-label="Close article" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">Close &times;</button>
+      </div>
+      <div id="artModalBody" class="p-5 md:p-7 overflow-y-auto space-y-4 text-sm text-slate-200 leading-relaxed"></div>
+      <div id="artModalFooter" class="p-4 md:p-5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-950/60"></div>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-800/80 py-6 px-4 text-center text-xs text-slate-400">
+    Prasanth Physics Blog &bull; Free for Class 10, 11, 12, NEET &amp; JEE &bull;
+    <a href="/" class="text-cyan-400 hover:underline">Home</a> &bull;
+    <a href="/formulas" class="text-emerald-400 hover:underline">Formulas</a> &bull;
+    <a href="/labs" class="text-cyan-300 hover:underline">Lab Guides</a>
+  </footer>
+
+  <script>
+    const POSTS = [
+      {
+        id: 'binding-energy-fission-fusion',
+        cat: 'optics',
+        tag: 'Nuclear Physics · Class XII',
+        date: 'Dec 2026 · 4 min read',
+        img: '/assets/branch-optics.jpg',
+        title: 'Why the BE/A Curve Explains Both Fission & Fusion',
+        excerpt: 'Understand mass defect Δm, Iron-56 peak stability (8.79 MeV), saturation of nuclear force, and why splitting U-235 or fusing D+T releases huge kinetic energy.',
+        sim: 'nuclei',
+        simLabel: 'Launch Nuclei Lab',
+        guide: '/labs/nuclei',
+        content: `
+          <p>The Binding Energy per Nucleon (<strong>BE/A</strong>) curve is one of the most tested graphs in CBSE Class 12 Physics (Chapter 13: <em>Nuclei</em>). Every nucleon inside a nucleus weighs slightly less than a free proton or neutron due to mass defect:</p>
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-xs font-mono">Δm = [Z·m_p + (A − Z)·m_n] − M_nuc, &nbsp; BE = Δm × 931.5 MeV</div>
+          <p><strong>1. The Saturation Plateau (30 &lt; A &lt; 170):</strong> Between mass numbers 30 and 170, BE/A remains nearly flat around <strong>8.5 MeV</strong>, peaking at <strong>⁵⁶Fe (8.79 MeV)</strong>. This proves the <em>nuclear force is short-ranged (&lt; 3 fm)</em> and exhibits saturation—each nucleon only binds with its immediate neighbours.</p>
+          <p><strong>2. Why Fission &amp; Fusion Both Release Energy:</strong></p>
+          <ul class="list-disc list-inside space-y-1 text-slate-300">
+            <li><strong>Heavy Fission (A &gt; 170):</strong> Splitting ²³⁵U (~7.59 MeV/u) into middle-mass ¹⁴¹Ba and ⁹²Kr (~8.5 MeV/u) raises BE/A, releasing ~200 MeV.</li>
+            <li><strong>Light Fusion (A &lt; 20):</strong> Fusing ²H + ³H into tightly bound ⁴He (7.07 MeV/u) releases 17.6 MeV (~3.5 MeV per nucleon!).</li>
+          </ul>
+        `
+      },
+      {
+        id: 'ray-optics-mistakes',
+        cat: 'optics',
+        tag: 'Ray Optics · Class XII',
+        date: 'Dec 2026 · 5 min read',
+        img: '/assets/branch-optics.jpg',
+        title: '5 Common Ray Diagram Mistakes in Lenses, Mirrors & Microscopes',
+        excerpt: 'Why focal points stay fixed when moving the object, how virtual rays diverge without kinks, and how to master Compound Microscope magnification formulas.',
+        sim: 'microscope',
+        simLabel: 'Launch Microscope Lab',
+        guide: '/labs/microscope',
+        content: `
+          <p>Ray diagrams in Board exams often lose marks over small geometry mistakes. Here are the 5 key rules to get full 5/5 marks every time:</p>
+          <ul class="list-disc list-inside space-y-1.5 text-slate-300">
+            <li><strong>Focal Points Never Move With the Object:</strong> Moving object AB closer to Objective O only shifts image A'B' farther right—<em>f_o</em> and <em>f_e</em> are physical properties of the glass curvature.</li>
+            <li><strong>Always Draw Solid Arrows on Incident &amp; Refracted Rays:</strong> Missing arrowheads cost 0.5–1 mark in CBSE marking schemes.</li>
+            <li><strong>Virtual Extensions Must Be Dashed:</strong> Whenever <em>u &lt; f</em> in a convex lens or concave mirror, trace solid diverging rays forward and dashed extensions backward to the erect virtual image.</li>
+            <li><strong>Microscope vs Telescope Adjustment:</strong> For <em>Distinct Vision (D = 25 cm)</em>, <em>M_micro = (v_o/u_o)(1 + D/f_e)</em>; for <em>Normal Adjustment (∞)</em>, the intermediate image sits exactly at F_e and <em>L = v_o + f_e</em>.</li>
+          </ul>
+        `
+      },
+      {
+        id: 'lcr-phasors-intuition',
+        cat: 'concept',
+        tag: 'Alternating Current · XII',
+        date: 'Nov 2026 · 4 min read',
+        img: '/assets/hero-physics.jpg',
+        title: 'Phasor Diagrams Demystified: Series LCR Resonance & Phase Angle ϕ',
+        excerpt: 'Visualize V_L leading current by 90°, V_C lagging by 90°, and why impedance reaches its pure-resistive minimum Z = R at ω_r = 1/√(LC).',
+        sim: 'lcr',
+        simLabel: 'Launch LCR Resonance',
+        guide: '/labs/lcr',
+        content: `
+          <p>In a series LCR circuit, the same alternating current <strong>I = I₀ sin(ωt)</strong> flows through R, L, and C—making current the ideal reference phasor.</p>
+          <ul class="list-disc list-inside space-y-1.5 text-slate-300">
+            <li><strong>V_R</strong> is strictly in phase with <strong>I</strong> (angle 0°).</li>
+            <li><strong>V_L = I·X_L</strong> leads current by <strong>+90°</strong> (purely inductive).</li>
+            <li><strong>V_C = I·X_C</strong> lags current by <strong>−90°</strong> (purely capacitive).</li>
+          </ul>
+          <p>Because V_L and V_C are 180° out of phase, they subtract directly before adding perpendicularly to V_R: <strong>Z = √[R² + (X_L − X_C)²]</strong>. At resonance (X_L = X_C), ω_r = 1/√(LC), Z drops to R, and power factor cos ϕ = 1!</p>
+        `
+      },
+      {
+        id: 'pn-junction-to-rectifier',
+        cat: 'concept',
+        tag: 'Semiconductors · Class XII',
+        date: 'Nov 2026 · 5 min read',
+        img: '/assets/hero-physics.jpg',
+        title: 'Inside a P-N Junction: From Intrinsic Silicon to Full-Wave Rectifiers',
+        excerpt: 'Follow majority-carrier diffusion, uncovered immobile donor/acceptor ions forming the depletion layer, knee voltage (0.7 V), and NCERT center-tap rectifiers.',
+        sim: 'pnformation',
+        simLabel: 'Launch P-N Formation',
+        guide: '/labs/pnformation',
+        content: `
+          <p>A P-N junction is not created by gluing P-type and N-type blocks together—it is formed cleanly in a single crystal wafer so lattice continuity stays intact.</p>
+          <p>As electrons diffuse from N → P and holes from P → N, they leave behind uncompensated <strong>+ve donor ions</strong> on the N-side and <strong>−ve acceptor ions</strong> on the P-side. This creates the internal barrier electric field E_i that opposes further diffusion until <strong>I_diffusion = I_drift</strong>.</p>
+          <p>Once formed, forward biasing shrinks the barrier (&gt; 0.7 V for Si) allowing conduction, while reverse biasing widens it—enabling Half-Wave and Full-Wave Center-Tap/Bridge rectifiers.</p>
+        `
+      },
+      {
+        id: 'lorentz-3d-helical-motion',
+        cat: 'concept',
+        tag: 'Magnetism · Class XII',
+        date: 'Nov 2026 · 3 min read',
+        img: '/assets/branch-mech.jpg',
+        title: '3D Motion of a Charge in a B-Field: Why Radius & Pitch Differ',
+        excerpt: 'Decompose v into v sinθ (circular) and v cosθ (axial drift) to prove why Time Period T = 2πm/qB and Kinetic Energy never depend on velocity or angle.',
+        sim: 'magnet',
+        simLabel: 'Launch 3D Lorentz Lab',
+        guide: '/labs/magnet',
+        content: `
+          <p>Since magnetic Lorentz force <strong>F = q(v × B)</strong> is always perpendicular to velocity v, it does <strong>zero work</strong>—meaning speed |v| and Kinetic Energy <strong>KE = ½mv²</strong> remain strictly constant.</p>
+          <ul class="list-disc list-inside space-y-1.5 text-slate-300">
+            <li><strong>θ = 0° or 180°:</strong> F = 0 → charge travels straight &amp; undeviated.</li>
+            <li><strong>θ = 90°:</strong> Pure uniform circular orbit with <strong>r = mv/(qB)</strong> and <strong>T = 2πm/(qB)</strong>.</li>
+            <li><strong>0° &lt; θ &lt; 90°:</strong> 3D Helical path! <em>v⊥ = v sinθ</em> drives the circle while <em>v∥ = v cosθ</em> drifts along B, tracing pitch <strong>p = v cosθ · T</strong>.</li>
+          </ul>
+        `
+      },
+      {
+        id: 'score-70-70-cbse-physics',
+        cat: 'exam',
+        tag: 'CBSE Board Strategy · XI & XII',
+        date: 'Oct 2026 · 4 min read',
+        img: '/assets/branch-mech.jpg',
+        title: 'How to Master Class 12 Physics in 3 Visual Steps Before Boards',
+        excerpt: 'Combine 60 FPS interactive simulations with chapterwise formula sheets and the Top 10 CBSE 5-mark derivations to eliminate conceptual blind spots.',
+        sim: 'ohms',
+        simLabel: 'Launch Ohm’s Law Lab',
+        guide: '/formulas',
+        content: `
+          <p>Memorizing formulas without visual intuition makes assertion-reason, case-study, and graph-based CBSE questions difficult. Use this 3-step workflow for every chapter:</p>
+          <ol class="list-decimal list-inside space-y-1.5 text-slate-300">
+            <li><strong>Simulate First (10 mins):</strong> Open the chapter's interactive lab on Prasanth Physics and test edge cases (e.g., <em>u &lt; F</em> in lenses, <em>X_L = X_C</em> in LCR, internal resistance <em>r &gt; 0</em> in Ohm's Law).</li>
+            <li><strong>Lock Core Proofs (15 mins):</strong> Practice the <strong>Top 10 Derivations</strong> on <a href="/formulas" class="text-cyan-400 underline">/formulas</a> with pencil-labeled diagrams.</li>
+            <li><strong>Rapid Slide Revision:</strong> Skim key recap slides on <a href="/presentations" class="text-indigo-400 underline">/presentations</a> right before tests.</li>
+          </ol>
+        `
+      }
+    ];
+
+    let activeCat = 'all';
+    function renderPosts() {
+      const grid = document.getElementById('blogGrid');
+      const q = (document.getElementById('blogSearchInput')?.value || '').toLowerCase();
+      const filtered = POSTS.filter(p => (activeCat === 'all' || p.cat === activeCat) && (!q || p.title.toLowerCase().includes(q) || p.excerpt.toLowerCase().includes(q)));
+      grid.innerHTML = filtered.map(p => `
+        <article class="blog-card rounded-2xl overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="w-full aspect-video overflow-hidden bg-slate-950">
+              <img src="${p.img}" alt="${p.title}" class="w-full h-full object-cover" />
+            </div>
+            <div class="p-5 space-y-2">
+              <div class="flex items-center justify-between text-[10px] font-mono text-cyan-400">
+                <span>${p.tag}</span>
+                <span class="text-slate-500">${p.date}</span>
+              </div>
+              <h2 class="text-lg font-bold text-white leading-snug">${p.title}</h2>
+              <p class="text-xs text-slate-400 leading-relaxed">${p.excerpt}</p>
+            </div>
+          </div>
+          <div class="p-4 pt-0 flex items-center gap-2 text-xs">
+            <button type="button" data-read-post="${p.id}" class="flex-1 py-2 rounded-full bg-cyan-500/20 hover:bg-cyan-400 text-cyan-200 hover:text-slate-950 font-semibold border border-cyan-400/35 transition">Read Article &rarr;</button>
+            <a href="/?sim=${p.sim}" class="px-3.5 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Try Lab</a>
+          </div>
+        </article>
+      `).join('');
+      grid.querySelectorAll('[data-read-post]').forEach(b => {
+        b.addEventListener('click', () => openArticle(b.dataset.readPost));
+      });
+    }
+
+    function openArticle(id) {
+      const p = POSTS.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('artModalTag').textContent = `${p.tag} · ${p.date}`;
+      document.getElementById('artModalBody').innerHTML = `
+        <h2 class="text-2xl font-extrabold text-white leading-tight">${p.title}</h2>
+        <div class="text-xs font-mono text-slate-400">By Prasanth Ganesan &bull; Physics Educator</div>
+        <div class="space-y-3 pt-2">${p.content}</div>
+      `;
+      document.getElementById('artModalFooter').innerHTML = `
+        <a href="${p.guide}" class="text-xs text-slate-300 hover:text-white underline">Open Study Guide &rarr;</a>
+        <a href="/?sim=${p.sim}" class="px-4 py-2 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs transition">${p.simLabel} &rarr;</a>
+      `;
+      document.getElementById('articleModal').classList.remove('hidden');
+    }
+
+    document.getElementById('btnCloseArticle').addEventListener('click', () => document.getElementById('articleModal').classList.add('hidden'));
+    document.getElementById('articleModal').addEventListener('click', (e) => { if (e.target.id === 'articleModal') e.target.classList.add('hidden'); });
+    document.getElementById('blogSearchInput').addEventListener('input', renderPosts);
+    document.querySelectorAll('.bcat-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        activeCat = b.dataset.bcat || 'all';
+        document.querySelectorAll('.bcat-btn').forEach(x => {
+          x.className = x === b
+            ? 'bcat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyan-500 text-slate-950 transition'
+            : 'bcat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700 hover:border-cyan-500/50 transition';
+        });
+        renderPosts();
+      });
+    });
+
+    renderPosts();
+  </script>
+</body>
+</html>

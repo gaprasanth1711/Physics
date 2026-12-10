@@ -449,10 +449,10 @@
       <button id="navSimsBtn" type="button" class="ph-nav-link">Simulations</button>
       <a href="/labs" class="ph-nav-link">Lab Guides</a>
       <a href="/formulas" class="ph-nav-link">Formulas</a>
+      <a href="/blog" class="ph-nav-link">Blog</a>
       <a href="/presentations" class="ph-nav-link">Presentations</a>
       <a href="/class10-science.html" class="ph-nav-link">Class 10</a>
       <a href="/explore" class="ph-nav-link">Explore</a>
-      <button id="btnEducatorProfile" type="button" class="ph-nav-link">About</button>
     </nav>
 
     <!-- Compact Utility Controls -->
@@ -464,8 +464,19 @@
         <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
         <span class="hidden sm:inline"><span class="sim-count-number">26</span> Labs</span>
       </button>
-      <button id="btnThemeToggle" type="button" aria-label="Toggle light or dark studio theme" class="p-1.5 text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 rounded-lg border border-slate-700/60 transition" title="Switch Light / Dark Theme">
-        <i data-lucide="moon" id="iconThemeToggle" class="w-4 h-4 text-amber-400"></i>
+      <button id="btnThemeToggle" type="button" aria-label="Toggle light or dark studio theme" class="px-2.5 py-1.5 text-xs font-semibold text-amber-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 rounded-lg border border-slate-700/60 transition" title="Switch Light / Dark Theme">
+        <span data-theme-label>Light</span>
+      </button>
+      <button id="btnEducatorProfile" type="button" class="group flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-slate-800/85 hover:bg-slate-700/85 border border-slate-700/70 hover:border-indigo-400/60 transition shadow-sm" title="Meet Your Physics Educator — Prasanth">
+        <span class="w-7 h-7 block shrink-0 rounded-full p-[2px] bg-gradient-to-tr from-cyan-400 via-sky-500 to-indigo-500">
+          <span class="block w-full h-full rounded-full overflow-hidden bg-slate-900">
+            <img src="/assets/prasanth-educator.jpg" alt="Prasanth" class="w-full h-full object-cover object-top" />
+          </span>
+        </span>
+        <span class="hidden xl:flex flex-col items-start leading-none text-left">
+          <span class="text-[11px] font-semibold text-slate-100 group-hover:text-indigo-300 transition-colors">Prasanth</span>
+          <span class="text-[9px] font-mono text-indigo-400 uppercase tracking-wider mt-0.5">Educator</span>
+        </span>
       </button>
       <select id="viewSelect" title="Layout: auto, desktop or mobile view" class="hidden sm:block px-2 py-1.5 text-xs font-medium text-slate-300 bg-slate-800/80 rounded-lg border border-slate-700/60 focus:outline-none focus:border-cyan-400">
         <option value="auto" selected>Auto</option>
@@ -16130,6 +16141,8 @@ const rutherfordSim = {
       document.body.classList.toggle('arch-light', isLight);
       document.body.classList.toggle('cosmic-dark', !isLight);
       document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
+      const lbl = document.querySelector('#btnThemeToggle [data-theme-label]');
+      if (lbl) lbl.textContent = isLight ? 'Dark' : 'Light';
       const icon = document.getElementById('iconThemeToggle');
       if (icon) icon.setAttribute('data-lucide', isLight ? 'moon' : 'sun');
       try { localStorage.setItem('prasanth-theme', isLight ? 'light' : 'dark'); } catch (_) {}

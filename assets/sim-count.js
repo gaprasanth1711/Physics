@@ -122,6 +122,7 @@
     const isLabs = p.startsWith('/labs');
     const isFormulas = p.startsWith('/formulas');
     const isPpts = p.startsWith('/presentations');
+    const isBlog = p.startsWith('/blog');
     const isClass10 = p.includes('class10');
     const isExplore = p.startsWith('/explore');
 
@@ -155,6 +156,7 @@
       ${lnk('/?sim=circular', 'Simulations (<span class="sim-count-number">26</span>)', false)}
       ${lnk('/labs', 'Lab Guides', isLabs)}
       ${lnk('/formulas', 'Formulas', isFormulas)}
+      ${lnk('/blog', 'Blog', isBlog)}
       ${lnk('/presentations', 'Presentations', isPpts)}
       ${lnk('/class10-science.html', 'Class 10', isClass10)}
       ${lnk('/explore', 'Explore', isExplore)}
@@ -175,6 +177,52 @@
       applyGlobalTheme(document.body.classList.contains('arch-light') ? 'dark' : 'light');
     });
     uBox.appendChild(themeBtn);
+
+    if (!rightUtils.some((el) => el.id === 'btnEducatorProfile')) {
+      const eduBtn = document.createElement('button');
+      eduBtn.id = 'btnEducatorProfile';
+      eduBtn.type = 'button';
+      eduBtn.className = 'group flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-slate-800/85 hover:bg-slate-700/85 border border-slate-700/70 hover:border-indigo-400/60 transition shadow-sm';
+      eduBtn.title = 'Meet Your Physics Educator — Prasanth';
+      eduBtn.innerHTML = `<span class="w-7 h-7 block shrink-0 rounded-full p-[2px] bg-gradient-to-tr from-cyan-400 via-sky-500 to-indigo-500"><span class="block w-full h-full rounded-full overflow-hidden bg-slate-900"><img src="/assets/prasanth-educator.jpg" alt="Prasanth" class="w-full h-full object-cover object-top" /></span></span><span class="hidden xl:flex flex-col items-start leading-none text-left"><span class="text-[11px] font-semibold text-slate-100 group-hover:text-indigo-300 transition-colors">Prasanth</span><span class="text-[9px] font-mono text-indigo-400 uppercase tracking-wider mt-0.5">Educator</span></span>`;
+      eduBtn.addEventListener('click', () => {
+        const existing = document.getElementById('educatorModal');
+        if (existing) { existing.classList.remove('hidden'); return; }
+        let modal = document.getElementById('globalEducatorModal');
+        if (!modal) {
+          modal = document.createElement('div');
+          modal.id = 'globalEducatorModal';
+          modal.className = 'fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4';
+          modal.innerHTML = `<div class="max-w-md w-full rounded-2xl bg-[#0d1424] border border-slate-700/80 shadow-2xl p-6 text-slate-100 relative">
+            <button type="button" data-close-edu class="absolute top-3 right-3 px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-slate-800">&times;</button>
+            <div class="flex items-center gap-4 mb-4">
+              <div class="w-16 h-16 rounded-full p-[2px] bg-gradient-to-tr from-cyan-400 via-sky-500 to-indigo-500 shrink-0">
+                <img src="/assets/prasanth-educator.jpg" alt="Prasanth Ganesan" class="w-full h-full rounded-full object-cover object-top bg-slate-900" />
+              </div>
+              <div>
+                <div class="text-xs font-mono uppercase tracking-wider text-cyan-400">Physics Educator</div>
+                <h3 class="text-lg font-bold text-white">Prasanth Ganesan</h3>
+                <p class="text-xs text-slate-400">CBSE Class XI &amp; XII &bull; NEET &amp; JEE Concept Labs</p>
+              </div>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">Building free interactive physics simulations, derivation sheets, animated slide decks, and concept blogs to make tough NCERT &amp; competitive-exam topics crystal clear.</p>
+            <div class="flex flex-wrap gap-2">
+              <a href="https://whatsapp.com/channel/0029Va9R1H94Spk8qG8S9x1x" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition">WhatsApp Channel</a>
+              <a href="/formulas" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 hover:bg-cyan-500/25 transition">Formula Sheets</a>
+              <a href="/blog" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:border-cyan-400/50 transition">Physics Blog</a>
+            </div>
+          </div>`;
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal || e.target.closest('[data-close-edu]')) modal.classList.add('hidden');
+          });
+          document.body.appendChild(modal);
+        } else {
+          modal.classList.remove('hidden');
+        }
+      });
+      uBox.appendChild(eduBtn);
+    }
+
     rightUtils.forEach((btn) => uBox.appendChild(btn));
     wrap.appendChild(uBox);
 
