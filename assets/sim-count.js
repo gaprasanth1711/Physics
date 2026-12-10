@@ -84,9 +84,111 @@
 
   window.syncSimCount = syncSimCount;
 
+  function applyGlobalTheme(theme) {
+    if (typeof document === 'undefined' || !document.body) return;
+    const isLight = theme === 'light';
+    document.body.classList.toggle('arch-light', isLight);
+    document.body.classList.toggle('cosmic-dark', !isLight);
+    document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
+    const btn = document.getElementById('btnThemeToggle');
+    if (btn) {
+      btn.setAttribute('aria-label', isLight ? 'Switch to Cosmic Dark theme' : 'Switch to Light theme');
+      btn.setAttribute('title', isLight ? 'Switch to Cosmic Dark' : 'Switch to Light Mode');
+      const lbl = btn.querySelector('[data-theme-label]');
+      if (lbl) lbl.textContent = isLight ? 'Dark' : 'Light';
+      const icon = btn.querySelector('#iconThemeToggle');
+      if (icon) {
+        icon.setAttribute('data-lucide', isLight ? 'moon' : 'sun');
+        if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+      }
+    }
+    try { localStorage.setItem('prasanth-theme', isLight ? 'light' : 'dark'); } catch (_) {}
+  }
+  window.applySiteTheme = applyGlobalTheme;
+
+  // Common site-wide navigation bar & Dark/Light theme across all subpages
+  function unifyHeaderNav() {
+    if (typeof document === 'undefined' || !document.querySelector) return;
+
+    let savedTheme = 'dark';
+    try { savedTheme = localStorage.getItem('prasanth-theme') || 'dark'; } catch (_) {}
+    applyGlobalTheme(savedTheme);
+
+    if (document.getElementById('mainTopNav')) return; // index.html already has unified header
+    const header = document.querySelector('header');
+    if (!header) return;
+
+    const p = (typeof window !== 'undefined' && window.location && window.location.pathname) ? window.location.pathname.toLowerCase() : '';
+    const isLabs = p.startsWith('/labs');
+    const isFormulas = p.startsWith('/formulas');
+    const isPpts = p.startsWith('/presentations');
+    const isClass10 = p.includes('class10');
+    const isExplore = p.startsWith('/explore');
+
+    const rightUtils = [];
+    ['btnToggleMobileSidebar', 'btnEducatorProfile', 'btnOpenHelp'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) rightUtils.push(el);
+    });
+    header.querySelectorAll('button[onclick*="print"]').forEach((el) => rightUtils.push(el));
+
+    const brandHtml = `<a href="/" class="flex items-center gap-2.5 group text-left shrink-0" title="Prasanth Physics - Return to Home">
+      <div class="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-400/35 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+        <svg viewBox="0 0 40 40" class="w-7 h-7 text-cyan-400" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <ellipse cx="20" cy="20" rx="16" ry="6.2" transform="rotate(30 20 20)"/>
+          <ellipse cx="20" cy="20" rx="16" ry="6.2" transform="rotate(-30 20 20)"/>
+          <ellipse cx="20" cy="20" rx="16" ry="6.2" transform="rotate(90 20 20)"/>
+          <circle cx="20" cy="20" r="3.1" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <div class="leading-tight">
+        <div class="font-extrabold text-sm md:text-base tracking-wide text-white group-hover:text-cyan-300 transition-colors">PRASANTH <span class="text-cyan-400">PHYSICS</span></div>
+        <div class="text-[9.5px] text-slate-400 font-mono tracking-wider uppercase hidden sm:block">Interactive Lab &bull; XI &amp; XII</div>
+      </div>
+    </a>`;
+
+    const lnk = (href, label, active) =>
+      `<a href="${href}" class="ph-nav-link${active ? ' ph-nav-active' : ''}">${label}</a>`;
+
+    const navHtml = `<nav id="mainTopNav" aria-label="Main navigation" class="flex flex-wrap items-center gap-4 md:gap-5 lg:gap-6">
+      ${lnk('/', 'Home', false)}
+      ${lnk('/?sim=circular', 'Simulations (<span class="sim-count-number">26</span>)', false)}
+      ${lnk('/labs', 'Lab Guides', isLabs)}
+      ${lnk('/formulas', 'Formulas', isFormulas)}
+      ${lnk('/presentations', 'Presentations', isPpts)}
+      ${lnk('/class10-science.html', 'Class 10', isClass10)}
+      ${lnk('/explore', 'Explore', isExplore)}
+    </nav>`;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-3';
+    wrap.innerHTML = brandHtml + navHtml;
+
+    const uBox = document.createElement('div');
+    uBox.className = 'flex items-center gap-2 shrink-0';
+    const themeBtn = document.createElement('button');
+    themeBtn.id = 'btnThemeToggle';
+    themeBtn.type = 'button';
+    themeBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-amber-300 border border-slate-700/60 transition';
+    themeBtn.innerHTML = `<span data-theme-label>${savedTheme === 'light' ? 'Dark' : 'Light'}</span>`;
+    themeBtn.addEventListener('click', () => {
+      applyGlobalTheme(document.body.classList.contains('arch-light') ? 'dark' : 'light');
+    });
+    uBox.appendChild(themeBtn);
+    rightUtils.forEach((btn) => uBox.appendChild(btn));
+    wrap.appendChild(uBox);
+
+    header.innerHTML = '';
+    header.appendChild(wrap);
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => syncSimCount());
+    document.addEventListener('DOMContentLoaded', () => {
+      unifyHeaderNav();
+      syncSimCount();
+    });
   } else {
+    unifyHeaderNav();
     syncSimCount();
   }
 })();

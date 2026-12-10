@@ -422,7 +422,7 @@
   <script defer src="/_vercel/insights/script.js"></script>
   <script defer src="/_vercel/speed-insights/script.js"></script>
 </head>
-<body class="arch-light bg-space-950 text-slate-100 h-screen flex flex-col font-sans overflow-hidden selection:bg-sky-200 selection:text-slate-900">
+<body class="cosmic-dark bg-[#050a14] text-slate-100 h-screen flex flex-col font-sans overflow-hidden selection:bg-sky-200 selection:text-slate-900">
   <a href="#stageSection" class="skip-link">Skip to simulation</a>
 
   <header class="border-b border-slate-800/80 bg-[#070b14]/90 backdrop-blur-md shrink-0 z-40 px-4 md:px-6 py-2.5 flex items-center justify-between gap-4">
@@ -451,6 +451,7 @@
       <a href="/formulas" class="ph-nav-link">Formulas</a>
       <a href="/presentations" class="ph-nav-link">Presentations</a>
       <a href="/class10-science.html" class="ph-nav-link">Class 10</a>
+      <a href="/explore" class="ph-nav-link">Explore</a>
       <button id="btnEducatorProfile" type="button" class="ph-nav-link">About</button>
     </nav>
 
@@ -480,7 +481,7 @@
   <!-- ========================================================
        COSMIC ANIMATED HOME PAGE LANDING VIEW (on / without ?sim=)
        ======================================================== -->
-  <section id="homeLandingSection" class="hidden relative flex-1 min-h-0 overflow-y-auto bg-[#050a14] text-slate-100">
+  <section id="homeLandingSection" class="relative flex-1 min-h-0 overflow-y-auto bg-[#050a14] text-slate-100">
     <!-- Full-Viewport Animated Starfield & Physics Wave Canvas -->
     <canvas id="homeHeroCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
 
@@ -600,6 +601,39 @@
         </div>
       </div>
 
+      <!-- About Me / Meet Your Educator Showcase -->
+      <div id="homeAboutEducator" class="rounded-3xl border border-cyan-500/25 bg-[#0a1324]/90 p-6 md:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center shadow-2xl">
+        <div class="md:col-span-3 flex flex-col items-center text-center space-y-2">
+          <div class="w-28 h-28 md:w-32 md:h-32 rounded-full p-1 bg-gradient-to-tr from-cyan-400 via-sky-500 to-indigo-500 shadow-lg shadow-cyan-500/25">
+            <img src="/assets/prasanth-educator.jpg" alt="Prasanth Ganesan — Physics Educator" class="w-full h-full rounded-full object-cover border-2 border-[#050a14]" onerror="this.src='prasanth-educator.jpg'" />
+          </div>
+          <div class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/35 uppercase tracking-wider">Educator &amp; Creator</div>
+        </div>
+        <div class="md:col-span-9 space-y-3">
+          <div class="text-[11px] font-mono text-cyan-400 uppercase tracking-widest">About Me</div>
+          <h3 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">Prasanth Ganesan &mdash; <span class="text-cyan-400">Making Physics Intuitive</span></h3>
+          <p class="text-xs md:text-sm text-slate-300 leading-relaxed max-w-3xl">
+            I built <strong class="text-white">Prasanth Physics</strong> so every Class 10, Class 11, Class 12, NEET, and JEE student can <em>see</em> physics in action instead of memorizing dry formulas. Every interactive simulation, derivation sheet, and animated presentation on this platform is free for students and teachers everywhere.
+          </p>
+          <div class="flex flex-wrap gap-2 text-[11px] font-mono">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-cyan-300"><strong class="text-white sim-count-number">26</strong> Interactive Simulations</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-emerald-300"><strong class="text-white">30</strong> Formula &amp; Proof Sheets</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-indigo-300"><strong class="text-white">332</strong> Animated Slide Decks</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <a href="https://whatsapp.com/channel/0029Vb81ejl35fM0U1ujrP2y" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow-md">
+              Join WhatsApp Channel &rarr;
+            </a>
+            <button id="btnHomeAboutModal" type="button" class="px-4 py-2 rounded-full bg-cyan-500/20 hover:bg-cyan-400 text-cyan-200 hover:text-slate-950 font-semibold text-xs border border-cyan-400/40 transition">
+              Full Educator Profile
+            </button>
+            <button id="btnShareSite" type="button" class="px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-slate-200 font-semibold text-xs border border-slate-700 transition">
+              Share with Friends
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Home Footer -->
       <footer class="border-t border-slate-800/80 pt-6 pb-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
         <div>Prasanth Physics &bull; Built for CBSE Class 10, 11, 12, NEET &amp; JEE</div>
@@ -614,7 +648,7 @@
     </div>
   </section>
 
-  <main id="workspaceMain" class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden relative">
+  <main id="workspaceMain" class="hidden flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden relative">
 
     <!-- Left Sidebar: Simulations Switcher -->
     <aside id="simSidebar" class="w-full lg:w-64 border-b lg:border-b-0 lg:border-r border-slate-800/80 bg-space-900/60 p-3 flex lg:flex-col justify-between shrink-0 overflow-x-auto lg:overflow-y-auto">
@@ -1047,7 +1081,7 @@
   </main>
 
   <!-- Mobile tab bar: one panel per screen in stacked layouts -->
-  <nav id="mobileTabs" class="shrink-0 border-t border-slate-800/90 bg-space-900/95 px-2 py-1.5 grid grid-cols-4 gap-1">
+  <nav id="mobileTabs" class="hidden shrink-0 border-t border-slate-800/90 bg-space-900/95 px-2 py-1.5 grid grid-cols-4 gap-1">
     <button data-mtab="lab" class="mtab-btn tab-active flex flex-col items-center gap-0.5 py-1.5 rounded-lg text-[11px] font-medium"><i data-lucide="flask-conical" class="w-4 h-4"></i><span>Lab</span></button>
     <button data-mtab="sims" class="mtab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-lg text-[11px] font-medium"><i data-lucide="layout-grid" class="w-4 h-4"></i><span>Sims</span></button>
     <button data-mtab="tune" class="mtab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-lg text-[11px] font-medium"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>Tune</span></button>
@@ -16090,18 +16124,36 @@ const rutherfordSim = {
       switchSimulation(next);
     });
 
-    // Light / Dark Studio Theme Toggle
+    // Light / Dark Studio Theme Toggle (unified with assets/sim-count.js; defaults to Dark Cosmic)
     function applyTheme(theme) {
-      const isLight = theme !== 'dark';
+      const isLight = theme === 'light';
       document.body.classList.toggle('arch-light', isLight);
+      document.body.classList.toggle('cosmic-dark', !isLight);
+      document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
       const icon = document.getElementById('iconThemeToggle');
       if (icon) icon.setAttribute('data-lucide', isLight ? 'moon' : 'sun');
       try { localStorage.setItem('prasanth-theme', isLight ? 'light' : 'dark'); } catch (_) {}
       lucide.createIcons();
     }
-    try { applyTheme(localStorage.getItem('prasanth-theme') || 'light'); } catch (_) {}
+    try { applyTheme(localStorage.getItem('prasanth-theme') || 'dark'); } catch (_) {}
     document.getElementById('btnThemeToggle')?.addEventListener('click', () => {
       applyTheme(document.body.classList.contains('arch-light') ? 'dark' : 'light');
+    });
+    document.getElementById('btnHomeAboutModal')?.addEventListener('click', () => {
+      document.getElementById('educatorModal')?.classList.remove('hidden');
+    });
+    document.getElementById('btnShareSite')?.addEventListener('click', async () => {
+      const url = 'https://physicsprasanth.vercel.app/';
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: 'Prasanth Physics — Free Interactive Physics Labs', text: 'Explore 26 interactive Class 11 & 12 Physics simulations, formula sheets & 332 animated presentations!', url });
+          return;
+        }
+        await navigator.clipboard.writeText(url);
+        showToast('Site link copied! Share with your classmates & teachers.', 'success');
+      } catch (_) {
+        showToast('Share link: https://physicsprasanth.vercel.app/', 'info');
+      }
     });
 
     // Animated Visual Labs Gallery Modal
@@ -16526,11 +16578,17 @@ const rutherfordSim = {
       const hc = document.getElementById('homeHeroCanvas');
       if (!hc || homeHeroRaf) return;
       const hctx = hc.getContext('2d');
-      const stars = Array.from({ length: 58 }, (_, i) => ({
+      const stars = Array.from({ length: 64 }, (_, i) => ({
         x: ((i * 197) % 100) / 100,
         y: ((i * 313) % 100) / 100,
-        r: 0.8 + (i % 3) * 0.55,
-        sp: 0.5 + (i % 5) * 0.35
+        r: 0.75 + (i % 3) * 0.55,
+        sp: 0.6 + (i % 5) * 0.35
+      }));
+      const nodes = Array.from({ length: 18 }, (_, i) => ({
+        x: ((i * 173 + 29) % 100) / 100,
+        y: ((i * 241 + 17) % 100) / 100,
+        vx: (((i % 5) - 2) * 0.00018) || 0.00014,
+        vy: ((((i + 2) % 5) - 2) * 0.00015) || -0.00012
       }));
       const drawHeroFrame = () => {
         if (!homeLanding || homeLanding.classList.contains('hidden')) {
@@ -16542,33 +16600,63 @@ const rutherfordSim = {
         const h = Math.max(420, Math.floor(rect.height || 640));
         if (hc.width !== w || hc.height !== h) { hc.width = w; hc.height = h; }
 
-        homeHeroPhase += 0.018;
+        homeHeroPhase += 0.022;
         hctx.clearRect(0, 0, w, h);
 
-        // Subtle twinkling cosmic starfield behind entire Home Page
+        // 1. Twinkling Cosmic Starfield
         for (const st of stars) {
-          const al = 0.18 + 0.35 * (0.5 + 0.5 * Math.sin(homeHeroPhase * st.sp + st.x * 12));
+          const al = 0.16 + 0.38 * (0.5 + 0.5 * Math.sin(homeHeroPhase * st.sp + st.x * 12));
           hctx.fillStyle = `rgba(186, 230, 253, ${al.toFixed(2)})`;
           hctx.beginPath();
           hctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
           hctx.fill();
         }
 
-        // Subtle ambient sine wave harmonics across upper-mid stage
+        // 2. Drifting Constellation Network Nodes
+        for (const nd of nodes) {
+          nd.x = (nd.x + nd.vx + 1) % 1;
+          nd.y = (nd.y + nd.vy + 1) % 1;
+        }
+        for (let i = 0; i < nodes.length; i++) {
+          const ax = nodes[i].x * w, ay = nodes[i].y * h;
+          hctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+          hctx.beginPath(); hctx.arc(ax, ay, 1.8, 0, Math.PI * 2); hctx.fill();
+          for (let j = i + 1; j < nodes.length; j++) {
+            const bx = nodes[j].x * w, by = nodes[j].y * h;
+            const d = Math.hypot(bx - ax, by - ay);
+            if (d < 175) {
+              hctx.strokeStyle = `rgba(34, 211, 238, ${((1 - d / 175) * 0.14).toFixed(3)})`;
+              hctx.lineWidth = 1;
+              hctx.beginPath(); hctx.moveTo(ax, ay); hctx.lineTo(bx, by); hctx.stroke();
+            }
+          }
+        }
+
+        // 3. Flowing Multi-Layer Interference Wave Pattern + Luminous Crest Photons
         const waves = [
-          { amp: 20, freq: 0.009, spd: 0.9, col: 'rgba(34, 211, 238, 0.12)', y0: h * 0.38 },
-          { amp: 15, freq: 0.013, spd: -1.1, col: 'rgba(99, 102, 241, 0.12)', y0: h * 0.42 }
+          { amp: 28, freq: 0.0085, spd: 1.05, col: 'rgba(34, 211, 238, 0.24)', width: 2.2, y0: h * 0.34, mod: 0.45 },
+          { amp: 22, freq: 0.0115, spd: -1.35, col: 'rgba(99, 102, 241, 0.22)', width: 2.0, y0: h * 0.40, mod: 0.55 },
+          { amp: 18, freq: 0.0072, spd: 0.80, col: 'rgba(56, 189, 248, 0.16)', width: 1.6, y0: h * 0.48, mod: 0.35 },
+          { amp: 26, freq: 0.0102, spd: 1.20, col: 'rgba(16, 185, 129, 0.14)', width: 1.5, y0: h * 0.72, mod: 0.50 }
         ];
-        for (const wv of waves) {
+        waves.forEach((wv, idx) => {
           hctx.strokeStyle = wv.col;
-          hctx.lineWidth = 1.6;
+          hctx.lineWidth = wv.width;
           hctx.beginPath();
-          for (let x = 0; x <= w; x += 12) {
-            const y = wv.y0 + Math.sin(x * wv.freq + homeHeroPhase * wv.spd) * wv.amp;
+          for (let x = 0; x <= w; x += 10) {
+            const env = 0.65 + wv.mod * Math.sin(x * 0.0035 - homeHeroPhase * 0.45 + idx);
+            const y = wv.y0 + Math.sin(x * wv.freq + homeHeroPhase * wv.spd + idx * 1.1) * wv.amp * env;
             if (x === 0) hctx.moveTo(x, y); else hctx.lineTo(x, y);
           }
           hctx.stroke();
-        }
+
+          // Travelling glowing wave-crest photon along each wave
+          const px = ((homeHeroPhase * 75 * (idx % 2 === 0 ? 1 : -1) + idx * 240) % w + w) % w;
+          const envP = 0.65 + wv.mod * Math.sin(px * 0.0035 - homeHeroPhase * 0.45 + idx);
+          const py = wv.y0 + Math.sin(px * wv.freq + homeHeroPhase * wv.spd + idx * 1.1) * wv.amp * envP;
+          hctx.fillStyle = idx % 2 === 0 ? 'rgba(34, 211, 238, 0.72)' : 'rgba(165, 180, 252, 0.72)';
+          hctx.beginPath(); hctx.arc(px, py, 2.8, 0, Math.PI * 2); hctx.fill();
+        });
 
         homeHeroRaf = requestAnimationFrame(drawHeroFrame);
       };
@@ -16622,7 +16710,6 @@ const rutherfordSim = {
     }
 
     function enterLabWorkspace(simKey) {
-      document.body.classList.remove('home-cosmic');
       if (homeLanding) homeLanding.classList.add('hidden');
       if (workspaceMain) workspaceMain.classList.remove('hidden');
       if (mobileTabsNav) mobileTabsNav.classList.remove('hidden');
@@ -16639,7 +16726,6 @@ const rutherfordSim = {
     }
 
     function enterHomePage() {
-      document.body.classList.add('home-cosmic');
       if (workspaceMain) workspaceMain.classList.add('hidden');
       if (mobileTabsNav) mobileTabsNav.classList.add('hidden');
       setTopNavActive('home');
@@ -16688,6 +16774,12 @@ const rutherfordSim = {
     document.querySelectorAll('.hcat-btn').forEach(b => {
       b.addEventListener('click', () => setHomeCategory(b.dataset.hcat || 'all'));
     });
+
+    // Render Home Page grid & wave background immediately on / (zero workspace flash)
+    if (!new URLSearchParams(window.location.search).has('sim')) {
+      renderHomeSimGrid();
+      startHomeHeroAnimation();
+    }
 
     window.onload = function() {
       resizeCanvas();

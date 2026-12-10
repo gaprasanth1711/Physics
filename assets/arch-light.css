@@ -659,35 +659,53 @@ body.arch-light .gallery-card:hover {
 }
 
 /* ==========================================================================
-   HOME LANDING PAGE (DARK COSMIC NAVY + ELECTRIC CYAN, MATCHING PHYSICSHUB)
+   HOME LANDING PAGE & UNIFIED COSMIC DARK <-> ATELIER LIGHT THEME
    ========================================================================== */
-#homeLandingSection {
-  scroll-behavior: smooth;
+body.cosmic-dark {
+  background-color: #050a14 !important;
+  color: #f1f5f9 !important;
+}
+body.cosmic-dark header {
+  background-color: rgba(7, 11, 20, 0.90) !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+}
+body.cosmic-dark #homeLandingSection {
   background: radial-gradient(circle at 18% 12%, rgba(14, 165, 233, 0.14), transparent 46%),
               radial-gradient(circle at 82% 18%, rgba(99, 102, 241, 0.14), transparent 48%),
               #050a14 !important;
   color: #f1f5f9 !important;
 }
-body.home-cosmic header {
-  background-color: rgba(7, 11, 20, 0.88) !important;
-  border-color: rgba(148, 163, 184, 0.16) !important;
+body.arch-light #homeLandingSection {
+  background: var(--arch-bg) !important;
+  color: var(--arch-ink) !important;
 }
-body.home-cosmic header h1,
-body.home-cosmic header .text-white {
-  color: #f8fafc !important;
+body.arch-light #homeLandingSection .text-white {
+  color: var(--arch-ink) !important;
 }
-body.home-cosmic header .ph-nav-link {
-  color: #cbd5e1 !important;
+body.arch-light #homeLandingSection .text-slate-300,
+body.arch-light #homeLandingSection .text-slate-400 {
+  color: var(--arch-muted) !important;
 }
-body.home-cosmic header .ph-nav-link:hover {
-  color: #ffffff !important;
+body.arch-light #homeLandingSection .home-sim-card,
+body.arch-light #homeLandingSection .home-hd-card,
+body.arch-light #homeLandingSection #homeAboutEducator {
+  background: var(--arch-surface) !important;
+  border-color: var(--arch-border) !important;
+  box-shadow: var(--arch-shadow-md) !important;
 }
-body.home-cosmic header .ph-nav-link::after {
-  background: #22d3ee !important;
-  box-shadow: 0 0 10px rgba(34, 211, 238, 0.8) !important;
+body.arch-light #homeLandingSection #homeSearchInput,
+body.arch-light #homeLandingSection .hcat-btn:not(.bg-cyan-500) {
+  background: var(--arch-surface) !important;
+  color: var(--arch-ink-2) !important;
+  border-color: var(--arch-border-strong) !important;
 }
-body.home-cosmic header .ph-nav-link.ph-nav-active {
-  color: #22d3ee !important;
+body.arch-light #homeLandingSection .bg-\[\#070e1d\]\/95 {
+  background: var(--arch-surface-2) !important;
+  border-color: var(--arch-border) !important;
+}
+
+#homeLandingSection {
+  scroll-behavior: smooth;
 }
 
 .home-sim-card {
@@ -761,5 +779,8 @@ body.arch-light .ph-nav-link::after {
   box-shadow: 0 0 8px rgba(2, 132, 199, 0.35);
 }
 body.arch-light .ph-nav-link.ph-nav-active {
+  color: var(--arch-cobalt) !important;
+}
+body.arch-light header .text-cyan-400 {
   color: var(--arch-cobalt) !important;
 }

@@ -689,27 +689,31 @@ function sharedHeadShell({ title, description, keywords, canonical, ogImage, jso
 }
 
 function siteHeader(activeTab) {
-  const navCls = (tab) => tab === activeTab
-    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white'
-    : 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition';
-  return `<header class="sticky top-0 z-40 border-b border-slate-800/90 bg-[#090d16]/95 backdrop-blur-md px-4 py-2.5">
-  <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-    <a href="/" class="flex items-center gap-3 group">
-      <div class="w-10 h-10 rounded-xl bg-white p-0.5 flex items-center justify-center overflow-hidden shadow-md border border-cyan-500/40">
-        <img src="/assets/prasanth-physics-logo.webp" alt="Prasanth Physics Logo" class="w-full h-full object-contain group-hover:scale-105 transition-transform" />
+  const navCls = (tab) => tab === activeTab ? 'ph-nav-link ph-nav-active' : 'ph-nav-link';
+  return `<header class="sticky top-0 z-40 border-b border-slate-800/90 bg-[#070b14]/95 backdrop-blur-md px-4 md:px-6 py-2.5">
+  <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+    <a href="/" class="flex items-center gap-2.5 group text-left shrink-0" title="Prasanth Physics - Return to Home">
+      <div class="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-400/35 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+        <svg viewBox="0 0 40 40" class="w-7 h-7 text-cyan-400" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <ellipse cx="20" cy="20" rx="16" ry="6.2" transform="rotate(30 20 20)"/>
+          <ellipse cx="20" cy="20" rx="16" ry="6.2" transform="rotate(-30 20 20)"/>
+          <ellipse cx="20" cy="20" rx="16" ry="6.2" transform="rotate(90 20 20)"/>
+          <circle cx="20" cy="20" r="3.1" fill="currentColor" stroke="none"/>
+        </svg>
       </div>
-      <div>
-        <div class="font-extrabold text-sm md:text-base tracking-tight text-white group-hover:text-cyan-300 transition-colors">PRASANTH PHYSICS</div>
-        <div class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Mastery In Physics &bull; Classes XI &amp; XII</div>
+      <div class="leading-tight">
+        <div class="font-extrabold text-sm md:text-base tracking-wide text-white group-hover:text-cyan-300 transition-colors">PRASANTH <span class="text-cyan-400">PHYSICS</span></div>
+        <div class="text-[9.5px] font-mono text-slate-400 uppercase tracking-wider hidden sm:block">Interactive Lab &bull; XI &amp; XII</div>
       </div>
     </a>
-    <nav class="flex flex-wrap items-center gap-2">
-      <a href="/" class="${navCls('sims')}"><span class="sim-count-number">${SIM_COUNT}</span> Simulations</a>
+    <nav id="mainTopNav" aria-label="Main navigation" class="flex flex-wrap items-center gap-4 md:gap-5 lg:gap-6">
+      <a href="/" class="${navCls('home')}">Home</a>
+      <a href="/?sim=circular" class="${navCls('sims')}">Simulations (<span class="sim-count-number">${SIM_COUNT}</span>)</a>
       <a href="/labs" class="${navCls('labs')}">Lab Guides</a>
-      <a href="/formulas" class="${navCls('formulas')}">Formulas &amp; Derivations</a>
-      <a href="/presentations" class="${navCls('ppts')}">332 Presentations</a>
-      <a href="/class10-science.html" class="px-3 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition" title="Free NCERT Class 10 Science revision sheets">Class 10</a>
-      <a href="/explore" class="px-3 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition" title="Full site map and learning paths">Explore</a>
+      <a href="/formulas" class="${navCls('formulas')}">Formulas</a>
+      <a href="/presentations" class="${navCls('ppts')}">Presentations</a>
+      <a href="/class10-science.html" class="${navCls('class10')}">Class 10</a>
+      <a href="/explore" class="${navCls('explore')}">Explore</a>
     </nav>
   </div>
 </header>`;
