@@ -87,6 +87,8 @@
   function applyGlobalTheme(theme) {
     if (typeof document === 'undefined' || !document.body) return;
     const isLight = theme === 'light';
+    document.documentElement.classList.toggle('arch-light', isLight);
+    document.documentElement.classList.toggle('cosmic-dark', !isLight);
     document.body.classList.toggle('arch-light', isLight);
     document.body.classList.toggle('cosmic-dark', !isLight);
     document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';

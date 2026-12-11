@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prasanth Physics — 25 Free Interactive Physics Simulations Lab (Class 11 &amp; 12, CBSE, NEET, JEE)</title>
-  <meta name="description" content="Explore 25 free interactive Class 11 and Class 12 physics simulations by Prasanth Ganesan: Compound Microscope &amp; Telescope, Projectile Motion, YDSE Double Slit, Photoelectric Effect, LCR Resonance, Meter Bridge, P-N Junction &amp; Rectifiers, Ray Optics &amp; more.">
+  <title>Prasanth Physics — 26 Free Interactive Physics Simulations Lab (Class 11 &amp; 12, CBSE, NEET, JEE)</title>
+  <meta name="description" content="Explore 26 free interactive Class 11 and Class 12 physics simulations by Prasanth Ganesan: Compound Microscope &amp; Telescope, Projectile Motion, YDSE Double Slit, Photoelectric Effect, LCR Resonance, Meter Bridge, P-N Junction &amp; Rectifiers, Ray Optics &amp; more.">
   <meta name="keywords" content="Prasanth Physics, interactive physics simulations, CBSE Class 12 physics lab, Class 11 physics simulation, YDSE simulation, photoelectric effect simulation, LCR resonance simulation, projectile motion, JEE physics lab, NEET physics">
   <meta name="author" content="Prasanth Ganesan">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
@@ -15,14 +15,14 @@
   <meta name="theme-color" content="#090d16">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Prasanth Physics">
-  <meta property="og:title" content="Prasanth Physics — 25 Free Interactive Physics Simulations Lab (CBSE XI &amp; XII, NEET, JEE)">
-  <meta property="og:description" content="Master Class 11 &amp; 12 Physics visually with 25 real-time interactive simulations, live sliders, telemetry readings, formula guides, and 332 animated presentations.">
+  <meta property="og:title" content="Prasanth Physics — 26 Free Interactive Physics Simulations Lab (CBSE XI &amp; XII, NEET, JEE)">
+  <meta property="og:description" content="Master Class 11 &amp; 12 Physics visually with 26 real-time interactive simulations, live sliders, telemetry readings, formula guides, and 332 animated presentations.">
   <meta property="og:url" content="https://physicsprasanth.vercel.app/">
   <meta property="og:image" content="https://physicsprasanth.vercel.app/assets/og-simulations.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="670">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Prasanth Physics — 25 Interactive Physics Simulations Lab">
+  <meta name="twitter:title" content="Prasanth Physics — 26 Interactive Physics Simulations Lab">
   <meta name="twitter:description" content="Free virtual physics experiments for CBSE Classes 11 &amp; 12, NEET &amp; JEE with live parameter sliders.">
   <meta name="twitter:image" content="https://physicsprasanth.vercel.app/assets/og-simulations.jpg">
   <meta name="google-adsense-account" content="ca-pub-6928817668817115">
@@ -60,7 +60,7 @@
         "operatingSystem": "All",
         "isAccessibleForFree": true,
         "educationalLevel": ["CBSE Class 11", "CBSE Class 12", "JEE", "NEET"],
-        "description": "25 interactive physics simulations including Compound Microscope & Telescope, Projectile Motion, Double Pendulum, Circular Motion, SHM, Electrostatics, Ohm's Law, Moving Coil Galvanometer, AC/DC Generator, LCR Resonance, YDSE, Huygens Principle, Photoelectric Effect, P-N Junction & Rectifiers, and Rutherford Scattering.",
+        "description": "26 interactive physics simulations including Compound Microscope & Telescope, Projectile Motion, Double Pendulum, Circular Motion, SHM, Electrostatics, Ohm's Law, Moving Coil Galvanometer, AC/DC Generator, LCR Resonance, YDSE, Huygens Principle, Photoelectric Effect, P-N Junction & Rectifiers, and Rutherford Scattering.",
         "provider": { "@id": "https://physicsprasanth.vercel.app/#org" }
       }
     ]
@@ -414,6 +414,7 @@
     }
   </style>
   <link rel="stylesheet" href="/assets/arch-light.css">
+  <script>try{var _t=localStorage.getItem('prasanth-theme')||'dark';document.documentElement.classList.add(_t==='light'?'arch-light':'cosmic-dark');}catch(e){}</script>
   <!-- Vercel Web Analytics & Speed Insights -->
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -15925,7 +15926,7 @@ const rutherfordSim = {
     /* ==========================================================
        6. UI CONTROLLER & SIMULATION SWITCHER
        ========================================================== */
-    function switchSimulation(simKey) {
+    function switchSimulation(simKey, opts) {
       if (!simulations[simKey]) return;
       if (simulations[state.activeSim]?.stopAudio) {
         simulations[state.activeSim].stopAudio();
@@ -16043,7 +16044,7 @@ const rutherfordSim = {
         }
       } catch (e) {}
 
-      showToast(`Switched to ${sim.name}`, 'info');
+      if (state._booted && !(opts && opts.silent)) showToast(`Switched to ${sim.name}`, 'info');
       // Smooth stage transition animation on simulation change
       ['canvasContainer', 'dynamicControlsPanel', 'bottomDataMetrics'].forEach(elId => {
         const el = document.getElementById(elId);
@@ -16142,6 +16143,8 @@ const rutherfordSim = {
     // Light / Dark Studio Theme Toggle (unified with assets/sim-count.js; defaults to Dark Cosmic)
     function applyTheme(theme) {
       const isLight = theme === 'light';
+      document.documentElement.classList.toggle('arch-light', isLight);
+      document.documentElement.classList.toggle('cosmic-dark', !isLight);
       document.body.classList.toggle('arch-light', isLight);
       document.body.classList.toggle('cosmic-dark', !isLight);
       document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
@@ -16743,6 +16746,7 @@ const rutherfordSim = {
     }
 
     function enterHomePage() {
+      document.getElementById('toastBanner')?.classList.add('hidden');
       if (workspaceMain) workspaceMain.classList.add('hidden');
       if (mobileTabsNav) mobileTabsNav.classList.add('hidden');
       setTopNavActive('home');
@@ -16809,7 +16813,7 @@ const rutherfordSim = {
       if (hasSimParam) {
         enterLabWorkspace(simulations[initialSim] ? initialSim : 'circular');
       } else {
-        switchSimulation('circular');
+        switchSimulation('circular', { silent: true });
         enterHomePage();
       }
       state._booted = true;

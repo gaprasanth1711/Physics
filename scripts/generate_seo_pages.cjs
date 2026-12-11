@@ -683,6 +683,7 @@ function sharedHeadShell({ title, description, keywords, canonical, ogImage, jso
     .katex-display { margin: 0.4rem 0 !important; overflow-x: auto; overflow-y: hidden; }
   </style>
   <link rel="stylesheet" href="/assets/arch-light.css">
+<script>try{var _t=localStorage.getItem('prasanth-theme')||'dark';document.documentElement.classList.add(_t==='light'?'arch-light':'cosmic-dark');}catch(e){}</script>
   <script defer src="/assets/sim-count.js"></script>
   ${vercelAnalyticsHead()}
 </head>`;
@@ -797,7 +798,7 @@ for (const sim of SIMS) {
     ogImage: `${DOMAIN}/assets/og-simulations.jpg`,
     jsonLd
   })}
-<body class="min-h-screen flex flex-col">
+<body class="cosmic-dark min-h-screen flex flex-col">
 ${siteHeader('labs')}
 <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 space-y-8">
   <nav class="text-xs text-slate-400 flex items-center gap-2 font-mono">
@@ -888,7 +889,7 @@ const labsIndexHtml = `${sharedHeadShell({
     numberOfItems: SIM_COUNT
   }
 })}
-<body class="min-h-screen flex flex-col">
+<body class="cosmic-dark min-h-screen flex flex-col">
 ${siteHeader('labs')}
 <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 space-y-6">
   <section class="glass-card rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -1052,7 +1053,7 @@ const formulasPageHtml = `${sharedHeadShell({
     ]
   }
 })}
-<body class="min-h-screen flex flex-col">
+<body class="cosmic-dark min-h-screen flex flex-col">
 ${siteHeader('formulas')}
 <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 space-y-8">
   <section class="glass-card rounded-2xl p-6 md:p-8 border-emerald-500/25 space-y-4">

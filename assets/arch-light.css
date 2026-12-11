@@ -37,6 +37,17 @@
 
 /* Base Canvas & Architectural Typography */
 html {
+  color-scheme: dark;
+  background-color: #050a14;
+}
+html.cosmic-dark,
+html.cosmic-dark body {
+  background-color: #050a14 !important;
+  color-scheme: dark;
+}
+html.arch-light,
+html.arch-light body {
+  background-color: var(--arch-bg) !important;
   color-scheme: light;
 }
 
