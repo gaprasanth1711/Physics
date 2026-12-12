@@ -580,6 +580,26 @@ const SIMS = [
       ['Why does camshaft rotate at half the crankshaft speed?', 'One complete 4-stroke cycle takes two full crankshaft revolutions (720°), while each valve opens once per cycle (360° of cam rotation).']
     ],
     related: ['circular', 'shm', 'projectile']
+  },
+  {
+    id: 'eye',
+    title: 'Human Eye 3D: Anatomy, Defects (Myopia, Hypermetropia) & Correction',
+    shortName: 'Human Eye 3D & Defects',
+    level: 'Class X & XII Optics',
+    chapter: 'Human Eye & Ray Optics',
+    chapterRef: '12-09',
+    summary: 'Explore a full 3D cutaway Human Eye with live optical ray tracing, Crystalline Lens accommodation, Myopia (Concave lens correction), Hypermetropia (Convex lens correction), Presbyopia, and an interactive 3D Exploded Eye Anatomy view.',
+    formulas: [
+      '\\frac{1}{f} = \\frac{1}{v} - \\frac{1}{u},\\quad P = \\frac{1}{f\\text{ (m)}}\\text{ Dioptre (D)}',
+      '\\text{Myopia: } f = -\\text{Far Point},\\quad \\text{Hypermetropia: } \\frac{1}{f} = \\frac{1}{25\\text{ cm}} - \\frac{1}{\\text{Near Point}}'
+    ],
+    variables: ['Mode (3D Ray & Defects vs 3D Exploded Eye)', 'Defect (Normal / Myopia / Hypermetropia / Presbyopia)', 'Corrective Spectacle Lens', 'Object Distance (25 cm – ∞)', 'Pupil Diameter (mm)'],
+    examFocus: 'Core NCERT Class 10 & 12 Optics: draw ray diagrams for Myopia (focus in front of retina, corrected by Concave lens) and Hypermetropia (focus behind retina, corrected by Convex lens), and calculate lens power P in Dioptres.',
+    faqs: [
+      ['Why is a concave lens used to correct myopia?', 'A myopic eye has too much converging power or an elongated eyeball, so parallel rays focus in front of the retina. A diverging (concave) lens spreads rays slightly before the cornea so they focus on the retina.'],
+      ['What is Power of Accommodation of the human eye?', 'The ability of the ciliary muscles to adjust the focal length of the crystalline eye lens so both near (25 cm) and distant (∞) objects focus sharply on the retina.']
+    ],
+    related: ['lens', 'microscope', 'optics']
   }
 ];
 

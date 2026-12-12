@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prasanth Physics — 27 Free Interactive Physics Simulations Lab (Class 11 &amp; 12, CBSE, NEET, JEE)</title>
-  <meta name="description" content="Explore 27 free interactive Class 11 and Class 12 physics simulations by Prasanth Ganesan: Compound Microscope &amp; Telescope, 4-Stroke IC Engine &amp; Exploded View, Projectile Motion, YDSE Double Slit, Photoelectric Effect, LCR Resonance, Meter Bridge, P-N Junction &amp; Rectifiers, Ray Optics &amp; more.">
+  <title>Prasanth Physics — 28 Free Interactive Physics Simulations Lab (Class 11 &amp; 12, CBSE, NEET, JEE)</title>
+  <meta name="description" content="Explore 28 free interactive Class 11 and Class 12 physics simulations by Prasanth Ganesan: Human Eye 3D &amp; Defects, Compound Microscope &amp; Telescope, 4-Stroke IC Engine &amp; Exploded View, Projectile Motion, YDSE Double Slit, Photoelectric Effect, LCR Resonance, Meter Bridge, P-N Junction &amp; Rectifiers, Ray Optics &amp; more.">
   <meta name="keywords" content="Prasanth Physics, interactive physics simulations, CBSE Class 12 physics lab, Class 11 physics simulation, YDSE simulation, photoelectric effect simulation, LCR resonance simulation, projectile motion, JEE physics lab, NEET physics">
   <meta name="author" content="Prasanth Ganesan">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
@@ -903,6 +903,14 @@
             </div>
           </button>
 
+          <button data-sim="eye" class="sim-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-medium transition text-left text-slate-300 hover:bg-slate-800/60 hover:text-white border border-transparent">
+            <i data-lucide="eye" class="w-4 h-4 shrink-0 text-cyan-400"></i>
+            <div>
+              <div class="font-semibold leading-snug">Human Eye 3D &amp; Defects</div>
+              <div class="text-[10px] text-slate-400 hidden lg:block">Myopia, Hypermetropia &amp; 3D · X/XII</div>
+            </div>
+          </button>
+
           <button data-sim="nuclei" class="sim-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-medium transition text-left text-slate-300 hover:bg-slate-800/60 hover:text-white border border-transparent">
             <i data-lucide="atom" class="w-4 h-4 shrink-0 text-emerald-400"></i>
             <div>
@@ -1034,6 +1042,7 @@
       <div class="arch-dark-viewport relative flex-1 min-h-0 bg-space-950 flex items-center justify-center overflow-hidden" id="canvasContainer">
         <canvas id="simCanvas" class="w-full h-full cursor-crosshair" role="img" aria-label="Interactive physics simulation canvas" tabindex="0">Your browser does not support canvas. All simulations remain listed in the Simulations panel.</canvas>
         <div id="engine3dOverlay" class="hidden absolute inset-0 z-20 bg-[#050a14] flex flex-col"></div>
+        <div id="eye3dOverlay" class="hidden absolute inset-0 z-20 bg-[#050a14] flex flex-col"></div>
 
         <!-- Hidden legacy HUD container for backward compatibility -->
         <div id="hudBox" class="hidden">
@@ -17085,6 +17094,604 @@ const rutherfordSim = {
       }
     };
 
+    /* ==========================================================
+       28. SIMULATION 28: 3D HUMAN EYE — ANATOMY, DEFECTS & CORRECTION · X / XII
+       ========================================================== */
+    const eyeSim = {
+      name: "Human Eye 3D: Anatomy, Defects & Correction · X/XII",
+      mode: 'optics',           // 'optics' (3D ray tracing) | 'exploded' (3D exploded anatomy)
+      defect: 'myopia',         // 'normal' | 'myopia' | 'hypermetropia' | 'presbyopia'
+      correctionOn: false,
+      objDistCm: 400,           // 25 cm to 500 cm (far)
+      pupilMm: 4.5,             // 2.0 to 7.0 mm
+      explode: 0.72,
+      selectedPart: 'lens',
+      camYaw: 0.42,
+      camPitch: 0.24,
+      camZoom: 1.05,
+      panX: 0, panY: 0, panZ: 0,
+      _tYaw: 0.42, _tPitch: 0.24, _tZoom: 1.05,
+      _tPanX: 0, _tPanY: 0, _tPanZ: 0,
+      _3d: null,
+      _dragging3d: false,
+      _panning3d: false,
+      _dragMoved: false,
+      _lastDragX: 0,
+      _lastDragY: 0,
+
+      PARTS: [
+        { id: 'spectacle', name: 'Corrective Spectacle Lens', mat: 'Crown Glass / Polycarbonate', role: 'Diverging (Concave, P < 0) fixes Myopia; Converging (Convex, P > 0) fixes Hypermetropia & Presbyopia.' },
+        { id: 'cornea', name: 'Cornea (Front Window)', mat: 'Transparent Collagen (~43 D)', role: 'Provides ~2/3 of the eye\'s total refracting power; bends incoming parallel rays toward the pupil.' },
+        { id: 'iris', name: 'Iris & Pupil Diaphragm', mat: 'Pigmented Muscle Ring', role: 'Adjusts pupil diameter (2–7 mm) to regulate light intensity entering the eye and reduce spherical aberration.' },
+        { id: 'lens', name: 'Crystalline Eye Lens & Ciliary', mat: 'Flexible Proteins (~17–28 D)', role: 'Ciliary muscles alter lens curvature (Accommodation) so near (25 cm) & far (∞) objects focus sharply on the retina.' },
+        { id: 'sclera', name: 'Sclera & Vitreous Chamber', mat: 'Tough White Coat + Gel (n=1.336)', role: 'Maintains the ~2.3 cm spherical eyeball geometry and optical path length to the retina.' },
+        { id: 'retina', name: 'Retina & Macula (Fovea)', mat: 'Rods & Cones Photoreceptors', role: 'Light-sensitive screen (~120M rods, ~6M cones) converting inverted real images into neural impulses.' },
+        { id: 'nerve', name: 'Optic Nerve', mat: 'Myelinated Nerve Bundle', role: 'Carries encoded electrical signals from the retina to the visual cortex in the brain.' }
+      ],
+
+      presets: {
+        "Myopia (Uncorrected)": { mode: 'optics', defect: 'myopia', correctionOn: false, objDistCm: 450, camYaw: 0.42, camPitch: 0.24, camZoom: 1.05, _tYaw: 0.42, _tPitch: 0.24, _tZoom: 1.05 },
+        "Myopia + Concave Lens (Fixed)": { mode: 'optics', defect: 'myopia', correctionOn: true, objDistCm: 450, camYaw: 0.42, camPitch: 0.24, camZoom: 1.05, _tYaw: 0.42, _tPitch: 0.24, _tZoom: 1.05 },
+        "Hypermetropia + Convex Lens": { mode: 'optics', defect: 'hypermetropia', correctionOn: true, objDistCm: 25, camYaw: 0.42, camPitch: 0.24, camZoom: 1.05, _tYaw: 0.42, _tPitch: 0.24, _tZoom: 1.05 },
+        "3D Exploded Eye Anatomy": { mode: 'exploded', explode: 0.78, defect: 'myopia', correctionOn: true, camYaw: 0.55, camPitch: 0.28, camZoom: 1.0, _tYaw: 0.55, _tPitch: 0.28, _tZoom: 1.0, selectedPart: 'lens' }
+      },
+
+      calcOptics() {
+        // Eyeball axial length ~2.3 cm (in 3D scene: lens at x=0, retina at x=+2.2)
+        // Compute focal position fx relative to lens (x=0), where retina is at x=2.2
+        const uM = Math.max(0.25, this.objDistCm / 100);
+        const nearBoost = (25 / Math.max(25, this.objDistCm)) * 0.28; // accommodation effort
+        let focusX = 2.2; // sharp on retina
+        let specPowerD = 0;
+        let lensThick = 0.28 + nearBoost * 0.42;
+
+        if (this.defect === 'normal') {
+          focusX = 2.2;
+          specPowerD = 0;
+        } else if (this.defect === 'myopia') {
+          // Far rays focus in front of retina (x ~ 1.55); Concave lens diverges rays to push focus to 2.2
+          const excess = Math.max(0.1, (this.objDistCm - 40) / 410);
+          focusX = this.correctionOn ? 2.2 : (2.15 - 0.62 * excess);
+          specPowerD = -1.75;
+        } else if (this.defect === 'hypermetropia') {
+          // Near rays focus behind retina (x ~ 2.9); Convex lens converges rays back to 2.2
+          const deficit = Math.max(0.15, (180 - Math.min(180, this.objDistCm)) / 155);
+          focusX = this.correctionOn ? 2.2 : (2.25 + 0.78 * deficit);
+          specPowerD = +2.25;
+        } else if (this.defect === 'presbyopia') {
+          // Aged lens cannot bulge enough for near objects
+          lensThick = 0.24;
+          const deficit = Math.max(0.05, (150 - Math.min(150, this.objDistCm)) / 125);
+          focusX = this.correctionOn ? 2.2 : (2.2 + 0.68 * deficit);
+          specPowerD = +2.00;
+        }
+
+        const blurMm = Math.abs(focusX - 2.2) * 4.5;
+        return { focusX, specPowerD, lensThick, blurMm, uM, sharp: blurMm < 0.25 };
+      },
+
+      init3D(ov) {
+        if (typeof THREE === 'undefined' || this._3d) return;
+        ov.innerHTML = `<div id="eye3dCanvasHost" class="relative w-full h-full flex-1 cursor-grab active:cursor-grabbing select-none"></div>
+          <div id="eye3dCard" class="hidden sm:block absolute top-3 right-3 w-64 rounded-xl bg-[#0a1324]/90 backdrop-blur-md border border-cyan-500/35 p-3.5 shadow-2xl pointer-events-none"></div>
+          <div class="px-3 py-1.5 bg-[#070b14] border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+            <span><strong>3D Controls:</strong> Drag to rotate 360° &bull; Scroll at cursor to zoom &bull; Right-drag to pan &bull; Click any part</span>
+            <span id="eye3dActiveBadge" class="font-mono text-cyan-300 font-semibold">Selected: Crystalline Lens</span>
+          </div>`;
+
+        const host = document.getElementById('eye3dCanvasHost');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x050a14);
+
+        const camera = new THREE.PerspectiveCamera(40, Math.max(1, host.clientWidth) / Math.max(1, host.clientHeight), 0.1, 100);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(Math.max(100, host.clientWidth), Math.max(100, host.clientHeight));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
+        host.appendChild(renderer.domElement);
+
+        scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.9));
+        const keyL = new THREE.DirectionalLight(0xffffff, 1.3);
+        keyL.position.set(5, 8, 9);
+        scene.add(keyL);
+        const rimL = new THREE.DirectionalLight(0x38bdf8, 0.85);
+        rimL.position.set(-7, 4, -6);
+        scene.add(rimL);
+
+        const groups = {};
+        const addG = (id, xBase, xExplode) => {
+          const g = new THREE.Group();
+          g.userData = { partId: id, xBase, xExplode };
+          scene.add(g);
+          groups[id] = g;
+          return g;
+        };
+
+        // Procedural high-res anatomical textures (Iris fibers, Sclera vessels, Retina fundus)
+        const makeTex = (size, drawFn) => {
+          const c = document.createElement('canvas');
+          c.width = size; c.height = size;
+          drawFn(c.getContext('2d'), size);
+          const t = new THREE.CanvasTexture(c);
+          t.needsUpdate = true;
+          return t;
+        };
+
+        const irisTex = makeTex(512, (g, s) => {
+          const cx = s / 2, cy = s / 2, r = s / 2;
+          const bg = g.createRadialGradient(cx, cy, r * 0.25, cx, cy, r);
+          bg.addColorStop(0, '#0f172a');
+          bg.addColorStop(0.28, '#b45309');
+          bg.addColorStop(0.45, '#0284c7');
+          bg.addColorStop(0.85, '#0369a1');
+          bg.addColorStop(1, '#082f49');
+          g.fillStyle = bg; g.fillRect(0, 0, s, s);
+          for (let i = 0; i < 320; i++) {
+            const a = (i / 320) * Math.PI * 2 + (Math.random() - 0.5) * 0.02;
+            g.strokeStyle = i % 3 === 0 ? 'rgba(186,230,253,0.42)' : 'rgba(12,74,110,0.45)';
+            g.lineWidth = 1 + Math.random() * 1.5;
+            g.beginPath();
+            g.moveTo(cx + Math.cos(a) * r * 0.28, cy + Math.sin(a) * r * 0.28);
+            g.lineTo(cx + Math.cos(a) * r * 0.96, cy + Math.sin(a) * r * 0.96);
+            g.stroke();
+          }
+        });
+
+        const scleraTex = makeTex(512, (g, s) => {
+          g.fillStyle = '#f8f5f0'; g.fillRect(0, 0, s, s);
+          g.strokeStyle = 'rgba(220, 38, 38, 0.26)';
+          for (let i = 0; i < 28; i++) {
+            g.lineWidth = 0.8 + Math.random() * 1.1;
+            let x = Math.random() * s, y = Math.random() * s;
+            g.beginPath(); g.moveTo(x, y);
+            for (let k = 0; k < 6; k++) {
+              x += (Math.random() - 0.5) * 70;
+              y += (Math.random() - 0.5) * 70;
+              g.lineTo(x, y);
+            }
+            g.stroke();
+          }
+        });
+
+        const retinaTex = makeTex(512, (g, s) => {
+          const rg = g.createRadialGradient(s * 0.5, s * 0.5, 20, s * 0.5, s * 0.5, s * 0.6);
+          rg.addColorStop(0, '#ea580c');
+          rg.addColorStop(0.6, '#c2410c');
+          rg.addColorStop(1, '#7c2d12');
+          g.fillStyle = rg; g.fillRect(0, 0, s, s);
+          // Optic disc + retinal vascular tree
+          const ox = s * 0.58, oy = s * 0.5;
+          g.fillStyle = '#fde68a'; g.beginPath(); g.arc(ox, oy, 18, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = 'rgba(127, 29, 29, 0.65)'; g.lineWidth = 2.2;
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2;
+            g.beginPath(); g.moveTo(ox, oy);
+            g.quadraticCurveTo(ox + Math.cos(a + 0.3) * 90, oy + Math.sin(a + 0.3) * 90, ox + Math.cos(a) * 210, oy + Math.sin(a) * 210);
+            g.stroke();
+          }
+        });
+
+        // 1. True LatheGeometry Corrective Spectacle Lens (biconcave vs biconvex)
+        const gSpec = addG('spectacle', -1.95, -4.5);
+        const makeLensGeo = (concave) => {
+          const pts = [];
+          const R = 1.02;
+          for (let i = 0; i <= 16; i++) {
+            const r = (i / 16) * R;
+            const halfT = concave ? (0.04 + 0.14 * (r / R) * (r / R)) : (0.18 - 0.14 * (r / R) * (r / R));
+            pts.push(new THREE.Vector2(r, halfT));
+          }
+          for (let i = 16; i >= 0; i--) {
+            const r = (i / 16) * R;
+            const halfT = concave ? (0.04 + 0.14 * (r / R) * (r / R)) : (0.18 - 0.14 * (r / R) * (r / R));
+            pts.push(new THREE.Vector2(r, -halfT));
+          }
+          const geo = new THREE.LatheGeometry(pts, 36);
+          geo.rotateZ(Math.PI / 2);
+          return geo;
+        };
+        const specMat = new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.48, roughness: 0.06, metalness: 0.05, clearcoat: 1.0, side: THREE.DoubleSide });
+        const specMesh = new THREE.Mesh(makeLensGeo(true), specMat);
+        const specRim = new THREE.Mesh(new THREE.TorusGeometry(1.03, 0.04, 12, 40), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 }));
+        specRim.rotation.y = Math.PI / 2;
+        gSpec.add(specMesh, specRim);
+
+        // 2. Steeper Anatomical Cornea Dome (bulging anterior chamber)
+        const gCornea = addG('cornea', -0.92, -2.65);
+        const corneaMat = new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.38, roughness: 0.04, clearcoat: 1.0, side: THREE.DoubleSide });
+        const corneaMesh = new THREE.Mesh(new THREE.SphereGeometry(1.02, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.42), corneaMat);
+        corneaMesh.rotation.z = Math.PI / 2;
+        corneaMesh.scale.set(1, 1.15, 1);
+        gCornea.add(corneaMesh);
+
+        // 3. Textured Radial Iris + Dark Pupil Opening
+        const gIris = addG('iris', -0.58, -1.55);
+        const irisMat = new THREE.MeshStandardMaterial({ map: irisTex, roughness: 0.55, metalness: 0.05, side: THREE.DoubleSide });
+        const irisMesh = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.94, 40), irisMat);
+        irisMesh.rotation.y = Math.PI / 2;
+        gIris.add(irisMesh);
+
+        // 4. Biconvex Crystalline Eye Lens + Ciliary Body & Suspensory Zonules
+        const gLens = addG('lens', 0.0, -0.35);
+        const lensMat = new THREE.MeshPhysicalMaterial({ color: 0xf0f9ff, transparent: true, opacity: 0.65, roughness: 0.05, clearcoat: 1.0 });
+        const lensMesh = new THREE.Mesh(makeLensGeo(false), lensMat);
+        lensMesh.scale.set(1.2, 0.78, 0.78);
+        const ciliary = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.085, 12, 36), new THREE.MeshStandardMaterial({ color: 0xbe123c, roughness: 0.65 }));
+        ciliary.rotation.y = Math.PI / 2;
+        gLens.add(lensMesh, ciliary);
+
+        // 5. Layered Cutaway Sclera + Vascular Texture + Extraocular Rectus Muscles
+        const gSclera = addG('sclera', 0.75, 1.05);
+        const scleraMat = new THREE.MeshStandardMaterial({ map: scleraTex, transparent: true, opacity: 0.36, roughness: 0.35, side: THREE.DoubleSide });
+        const scleraShell = new THREE.Mesh(new THREE.SphereGeometry(1.68, 36, 28, 0, Math.PI * 1.4, 0, Math.PI), scleraMat);
+        scleraShell.rotation.y = Math.PI * 0.25;
+        gSclera.add(scleraShell);
+        const muscleMat = new THREE.MeshStandardMaterial({ color: 0x9f1239, roughness: 0.6 });
+        [[0, 1.66, 0, 0], [0, -1.66, 0, 0], [0, 0, -1.66, Math.PI / 2]].forEach(([mx, my, mz, rz]) => {
+          const mStrap = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.12, 0.36), muscleMat);
+          mStrap.position.set(mx - 0.1, my, mz);
+          mStrap.rotation.x = rz;
+          gSclera.add(mStrap);
+        });
+
+        // 6. Vascular Retina Fundus + Macula / Fovea
+        const gRetina = addG('retina', 0.78, 2.4);
+        const retinaMat = new THREE.MeshStandardMaterial({ map: retinaTex, roughness: 0.45, side: THREE.DoubleSide });
+        const retinaArc = new THREE.Mesh(new THREE.SphereGeometry(1.57, 32, 24, -Math.PI * 0.42, Math.PI * 0.84, Math.PI * 0.16, Math.PI * 0.68), retinaMat);
+        gRetina.add(retinaArc);
+        const fovea = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 14), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.5 }));
+        fovea.position.set(1.53, 0, 0);
+        gRetina.add(fovea);
+
+        // 7. Off-Axis Anatomical Optic Nerve Bundle
+        const gNerve = addG('nerve', 2.42, 4.2);
+        const nerveCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 1.45, 22), new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.55 }));
+        nerveCyl.rotation.z = Math.PI / 2 + 0.14;
+        nerveCyl.position.set(0.55, -0.14, -0.18);
+        gNerve.add(nerveCyl);
+
+        // 3D Optical Light Rays group (updated dynamically in optics mode)
+        const rayGroup = new THREE.Group();
+        scene.add(rayGroup);
+        const rayLines = [];
+        for (let i = 0; i < 6; i++) {
+          const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-4, 0, 0), new THREE.Vector3(2.2, 0, 0)]);
+          const mat = new THREE.LineBasicMaterial({ color: i < 3 ? 0xfef08a : 0x38bdf8, transparent: true, opacity: 0.92 });
+          const ln = new THREE.Line(geo, mat);
+          rayGroup.add(ln);
+          rayLines.push(ln);
+        }
+        const focusSpot = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 14), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.9 }));
+        rayGroup.add(focusSpot);
+
+        // Dashed optical axis
+        const axisGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-4.5, 0, 0), new THREE.Vector3(4.5, 0, 0)]);
+        const axisLine = new THREE.Line(axisGeo, new THREE.LineDashedMaterial({ color: 0x38bdf8, dashSize: 0.2, gapSize: 0.15, transparent: true, opacity: 0.35 }));
+        axisLine.computeLineDistances();
+        scene.add(axisLine);
+
+        // Pointer + Cursor-Centered Zoom + Raycaster
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        const dom = renderer.domElement;
+        dom.style.touchAction = 'none';
+        dom.style.userSelect = 'none';
+
+        const pickPart = (clientX, clientY) => {
+          const rect = dom.getBoundingClientRect();
+          pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(Object.values(groups), true);
+          if (hits.length) {
+            let obj = hits[0].object;
+            while (obj && !obj.userData?.partId) obj = obj.parent;
+            if (obj?.userData?.partId) {
+              this.selectedPart = obj.userData.partId;
+              this.update3DCard();
+            }
+          }
+        };
+
+        dom.addEventListener('contextmenu', (e) => e.preventDefault());
+        dom.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          try { dom.setPointerCapture(e.pointerId); } catch (_) {}
+          this._dragging3d = true;
+          this._panning3d = (e.button === 2 || e.shiftKey);
+          this._dragMoved = false;
+          this._lastDragX = e.clientX;
+          this._lastDragY = e.clientY;
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!this._dragging3d || (typeof state !== 'undefined' && state.activeSim !== 'eye')) return;
+          const dx = Math.max(-40, Math.min(40, e.clientX - this._lastDragX));
+          const dy = Math.max(-40, Math.min(40, e.clientY - this._lastDragY));
+          if (Math.abs(dx) + Math.abs(dy) > 3) this._dragMoved = true;
+          if (this._panning3d) {
+            const k = 0.004 / Math.max(0.45, this._tZoom);
+            const cy = Math.cos(this._tYaw), sy = Math.sin(this._tYaw);
+            const cp = Math.cos(this._tPitch), sp = Math.sin(this._tPitch);
+            this._tPanX += (-dx * cy + dy * (-sp * sy)) * k;
+            this._tPanY += (dy * cp) * k;
+            this._tPanZ += (dx * sy + dy * (-sp * cy)) * k;
+          } else {
+            this._tYaw -= dx * 0.0025;
+            this._tPitch = Math.max(-1.2, Math.min(1.2, this._tPitch + dy * 0.0025));
+          }
+          this._lastDragX = e.clientX;
+          this._lastDragY = e.clientY;
+        });
+        window.addEventListener('pointerup', (e) => {
+          if (!this._dragging3d) return;
+          try { dom.releasePointerCapture(e.pointerId); } catch (_) {}
+          const moved = this._dragMoved;
+          this._dragging3d = false;
+          if (!moved) pickPart(e.clientX, e.clientY);
+        });
+        dom.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const rect = dom.getBoundingClientRect();
+          const ndcX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+          const ndcY = -((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
+          const oldZoom = this._tZoom;
+          const dyClamped = Math.max(-180, Math.min(180, e.deltaY));
+          const newZoom = Math.max(0.45, Math.min(2.8, oldZoom * Math.exp(-dyClamped * 0.00085)));
+          const deltaDist = (10.5 / oldZoom) - (10.5 / newZoom);
+          const tanHalfFov = Math.tan((40 * Math.PI) / 360);
+          const aspect = Math.max(1, rect.width) / Math.max(1, rect.height);
+          const sr = ndcX * tanHalfFov * aspect * deltaDist;
+          const su = ndcY * tanHalfFov * deltaDist;
+          const cy = Math.cos(this._tYaw), sy = Math.sin(this._tYaw);
+          const cp = Math.cos(this._tPitch), sp = Math.sin(this._tPitch);
+          this._tPanX += sr * cy + su * (-sp * sy);
+          this._tPanY += su * cp;
+          this._tPanZ += sr * (-sy) + su * (-sp * cy);
+          this._tZoom = newZoom;
+          const lbl = document.getElementById('valEyeZoom');
+          if (lbl) lbl.textContent = `${this._tZoom.toFixed(2)}×`;
+          const rng = document.getElementById('ctrlEyeZoom');
+          if (rng) rng.value = String(this._tZoom);
+        }, { passive: false });
+
+        this._3d = { scene, camera, renderer, host, groups, lensMesh, irisMesh, gSpec, specMesh, makeLensGeo, rayGroup, rayLines, focusSpot };
+        this.update3DCard();
+      },
+
+      update3DCard() {
+        const part = this.PARTS.find(p => p.id === this.selectedPart) || this.PARTS[3];
+        const card = document.getElementById('eye3dCard');
+        const badge = document.getElementById('eye3dActiveBadge');
+        if (badge) badge.textContent = `Selected: ${part.name.split('&')[0].trim()}`;
+        if (card) {
+          card.innerHTML = `<div class="text-[10px] font-mono text-cyan-400 uppercase tracking-wider">Eye Anatomy</div>
+            <div class="text-sm font-bold text-white mt-0.5">${part.name}</div>
+            <div class="text-[10.5px] font-mono text-amber-300 mt-1">${part.mat}</div>
+            <p class="text-[11px] text-slate-300 leading-relaxed mt-2">${part.role}</p>`;
+        }
+      },
+
+      syncOverlay() {
+        const ov = document.getElementById('eye3dOverlay');
+        if (!ov) return;
+        const use3d = (typeof THREE !== 'undefined' && typeof state !== 'undefined' && state.activeSim === 'eye');
+        if (use3d) {
+          ov.classList.remove('hidden');
+          this.init3D(ov);
+        } else {
+          ov.classList.add('hidden');
+        }
+      },
+
+      init() {
+        this.syncOverlay();
+      },
+
+      reset() {
+        this.init();
+      },
+
+      update() {},
+
+      render(wArg, hArg) {
+        const w = wArg || (canvas.width / dpr) || 960;
+        const h = hArg || (canvas.height / dpr) || 540;
+        this.syncOverlay();
+        const opt = this.calcOptics();
+
+        if (typeof THREE !== 'undefined' && this._3d) {
+          const { scene, camera, renderer, host, groups, lensMesh, gSpec, specMesh, makeLensGeo, rayGroup, rayLines, focusSpot } = this._3d;
+          const hw = Math.max(100, host.clientWidth || w);
+          const hh = Math.max(100, host.clientHeight || h);
+          if (Math.abs(renderer.domElement.width - hw * Math.min(window.devicePixelRatio || 1, 2)) > 4 ||
+              Math.abs(renderer.domElement.height - hh * Math.min(window.devicePixelRatio || 1, 2)) > 4) {
+            camera.aspect = hw / hh;
+            camera.updateProjectionMatrix();
+            renderer.setSize(hw, hh);
+          }
+
+          const ex = this.mode === 'exploded' ? this.explode : 0;
+          for (const id of Object.keys(groups)) {
+            const g = groups[id];
+            g.position.x = g.userData.xBase + (g.userData.xExplode - g.userData.xBase) * ex;
+            const isSel = (this.mode === 'exploded' && this.selectedPart === id);
+            g.traverse((ch) => {
+              if (ch.isMesh && ch.material && ch.material.emissive && ch !== focusSpot) {
+                ch.material.emissive.setHex(isSel ? 0x0ea5e9 : 0x000000);
+                ch.material.emissiveIntensity = isSel ? 0.45 : 0;
+              }
+            });
+          }
+
+          gSpec.visible = (this.correctionOn && this.defect !== 'normal') || (this.mode === 'exploded');
+          const wantConcave = (this.defect === 'myopia');
+          if (specMesh.userData.isConcave !== wantConcave) {
+            specMesh.geometry.dispose();
+            specMesh.geometry = makeLensGeo(wantConcave);
+            specMesh.userData.isConcave = wantConcave;
+          }
+          lensMesh.scale.set(opt.lensThick * 3.2, 0.78, 0.78);
+
+          // Update 3D optical rays in optics mode
+          rayGroup.visible = (this.mode === 'optics');
+          if (this.mode === 'optics') {
+            const rHalf = 0.25 + (this.pupilMm / 7.0) * 0.48;
+            const yOffsets = [rHalf, 0, -rHalf];
+            const xStart = -4.2;
+            const xSpec = -1.85;
+            const xLens = 0.0;
+            const slopeIn = this.objDistCm < 120 ? 0.14 * (120 - this.objDistCm) / 95 : 0;
+            for (let i = 0; i < 3; i++) {
+              const y0 = yOffsets[i];
+              const ySpec = y0 + slopeIn * y0 * 0.5;
+              const yLens = (this.correctionOn && this.defect === 'myopia') ? ySpec * 1.16 : ((this.correctionOn && (this.defect === 'hypermetropia' || this.defect === 'presbyopia')) ? ySpec * 0.84 : ySpec);
+              const pts = (this.correctionOn && this.defect !== 'normal')
+                ? [new THREE.Vector3(xStart, y0, 0), new THREE.Vector3(xSpec, ySpec, 0), new THREE.Vector3(xLens, yLens, 0), new THREE.Vector3(opt.focusX, 0, 0)]
+                : [new THREE.Vector3(xStart, y0, 0), new THREE.Vector3(xLens, yLens, 0), new THREE.Vector3(opt.focusX, 0, 0)];
+              rayLines[i].geometry.setFromPoints(pts);
+              rayLines[i + 3].geometry.setFromPoints(pts.map(p => new THREE.Vector3(p.x, p.y * 0.5, p.y * 0.65)));
+            }
+            focusSpot.position.set(opt.focusX, 0, 0);
+            focusSpot.material.color.setHex(opt.sharp ? 0x10b981 : 0xef4444);
+            focusSpot.material.emissive.setHex(opt.sharp ? 0x10b981 : 0xef4444);
+          }
+
+          const damp = 0.16;
+          this.camYaw += (this._tYaw - this.camYaw) * damp;
+          this.camPitch += (this._tPitch - this.camPitch) * damp;
+          this.camZoom += (this._tZoom - this.camZoom) * damp;
+          this.panX += (this._tPanX - this.panX) * damp;
+          this.panY += (this._tPanY - this.panY) * damp;
+          this.panZ += (this._tPanZ - this.panZ) * damp;
+          const dist = 10.5 / Math.max(0.45, this.camZoom);
+          const cp = Math.cos(this.camPitch), sp = Math.sin(this.camPitch);
+          const cy = Math.cos(this.camYaw), sy = Math.sin(this.camYaw);
+          camera.position.set(this.panX + dist * cp * sy, this.panY + dist * sp, this.panZ + dist * cp * cy);
+          camera.lookAt(this.panX, this.panY, this.panZ);
+          renderer.render(scene, camera);
+          return;
+        }
+
+        // 2D Canvas Fallback (for headless VM / offline without Three.js)
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#050a14';
+        ctx.fillRect(0, 0, w, h);
+        const cx = w * 0.52, cy = h * 0.52, R = Math.min(w, h) * 0.24;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '700 13px "Inter", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`Human Eye 3D (${this.defect.toUpperCase()}) — Focus x = ${opt.focusX.toFixed(2)}`, cx, 32);
+      },
+
+      getMetrics() {
+        const opt = this.calcOptics();
+        const defLabel = this.defect === 'normal' ? 'Normal (Emmetropia)' : this.defect.charAt(0).toUpperCase() + this.defect.slice(1);
+        return [
+          { label: "Eye Condition", val: defLabel, color: "text-cyan-400" },
+          { label: "Focus Status", val: opt.sharp ? "Sharp on Retina" : (opt.focusX < 2.2 ? "In Front of Retina" : "Behind Retina"), color: opt.sharp ? "text-emerald-400" : "text-rose-400" },
+          { label: "Spectacle Power", val: this.defect === 'normal' ? "0.00 D" : `${opt.specPowerD > 0 ? '+' : ''}${opt.specPowerD.toFixed(2)} D`, color: "text-amber-300" },
+          { label: "Object Distance", val: this.objDistCm >= 400 ? "∞ (Far Point)" : `${Math.round(this.objDistCm)} cm`, color: "text-indigo-300" }
+        ];
+      },
+
+      buildControls() {
+        return `
+          <div class="space-y-3.5">
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="btnEyeOptics" class="py-1.5 px-2 rounded-lg text-xs font-semibold ${this.mode === 'optics' ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-700'}">3D Ray &amp; Defects</button>
+              <button type="button" id="btnEyeExploded" class="py-1.5 px-2 rounded-lg text-xs font-semibold ${this.mode === 'exploded' ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-700'}">3D Exploded Eye</button>
+            </div>
+            ${this.mode === 'optics' ? `
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Vision Defect</label>
+                <select id="ctrlEyeDefect" class="w-full bg-slate-800 text-slate-100 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
+                  <option value="normal" ${this.defect === 'normal' ? 'selected' : ''}>Normal Eye</option>
+                  <option value="myopia" ${this.defect === 'myopia' ? 'selected' : ''}>Myopia (Short-Sighted)</option>
+                  <option value="hypermetropia" ${this.defect === 'hypermetropia' ? 'selected' : ''}>Hypermetropia (Long-Sighted)</option>
+                  <option value="presbyopia" ${this.defect === 'presbyopia' ? 'selected' : ''}>Presbyopia (Aged Lens)</option>
+                </select>
+              </div>
+              <button type="button" id="btnEyeCorrect" class="w-full py-1.5 rounded-lg text-xs font-semibold ${this.correctionOn ? 'bg-emerald-500 text-slate-950' : 'bg-indigo-500/20 text-indigo-300 border border-indigo-400/40'}">${this.correctionOn ? 'Corrective Spectacles: ON' : 'Wear Corrective Lens (Fix)'}</button>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Object Distance (u)</span><span class="font-mono text-cyan-400" id="valEyeDist">${this.objDistCm >= 400 ? '∞' : this.objDistCm + ' cm'}</span></div>
+                <input type="range" id="ctrlEyeDist" min="25" max="450" step="5" value="${this.objDistCm}" class="w-full">
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Pupil Diameter</span><span class="font-mono text-amber-300" id="valEyePupil">${this.pupilMm.toFixed(1)} mm</span></div>
+                <input type="range" id="ctrlEyePupil" min="2.0" max="7.0" step="0.5" value="${this.pupilMm}" class="w-full">
+              </div>
+            ` : `
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Explode Separation</span><span class="font-mono text-cyan-400" id="valEyeExp">${Math.round(this.explode * 100)}%</span></div>
+                <input type="range" id="ctrlEyeExp" min="0" max="1" step="0.01" value="${this.explode}" class="w-full">
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">3D Zoom</span><span class="font-mono text-emerald-400" id="valEyeZoom">${this.camZoom.toFixed(2)}×</span></div>
+                <input type="range" id="ctrlEyeZoom" min="0.45" max="2.8" step="0.05" value="${this.camZoom}" class="w-full">
+              </div>
+              <button type="button" id="btnEyeReset3d" class="w-full py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:text-white transition">Reset 3D View</button>
+            `}
+          </div>`;
+      },
+
+      bindControls() {
+        this.syncOverlay();
+        document.getElementById('btnEyeOptics')?.addEventListener('click', () => {
+          this.mode = 'optics';
+          controlsPanel.innerHTML = this.buildControls();
+          this.bindControls();
+        });
+        document.getElementById('btnEyeExploded')?.addEventListener('click', () => {
+          this.mode = 'exploded';
+          controlsPanel.innerHTML = this.buildControls();
+          this.bindControls();
+        });
+        document.getElementById('ctrlEyeDefect')?.addEventListener('change', (e) => {
+          this.defect = e.target.value;
+          if (this.defect === 'hypermetropia' || this.defect === 'presbyopia') this.objDistCm = 25;
+          else if (this.defect === 'myopia') this.objDistCm = 450;
+          controlsPanel.innerHTML = this.buildControls();
+          this.bindControls();
+        });
+        document.getElementById('btnEyeCorrect')?.addEventListener('click', () => {
+          this.correctionOn = !this.correctionOn;
+          controlsPanel.innerHTML = this.buildControls();
+          this.bindControls();
+        });
+        document.getElementById('ctrlEyeDist')?.addEventListener('input', (e) => {
+          this.objDistCm = parseFloat(e.target.value);
+          const lbl = document.getElementById('valEyeDist');
+          if (lbl) lbl.textContent = this.objDistCm >= 400 ? '∞' : `${this.objDistCm} cm`;
+        });
+        document.getElementById('ctrlEyePupil')?.addEventListener('input', (e) => {
+          this.pupilMm = parseFloat(e.target.value);
+          const lbl = document.getElementById('valEyePupil');
+          if (lbl) lbl.textContent = `${this.pupilMm.toFixed(1)} mm`;
+        });
+        document.getElementById('ctrlEyeExp')?.addEventListener('input', (e) => {
+          this.explode = parseFloat(e.target.value);
+          const lbl = document.getElementById('valEyeExp');
+          if (lbl) lbl.textContent = `${Math.round(this.explode * 100)}%`;
+        });
+        document.getElementById('ctrlEyeZoom')?.addEventListener('input', (e) => {
+          this._tZoom = this.camZoom = parseFloat(e.target.value);
+          const lbl = document.getElementById('valEyeZoom');
+          if (lbl) lbl.textContent = `${this._tZoom.toFixed(2)}×`;
+        });
+        document.getElementById('btnEyeReset3d')?.addEventListener('click', () => {
+          this._tYaw = this.camYaw = 0.42;
+          this._tPitch = this.camPitch = 0.24;
+          this._tZoom = this.camZoom = 1.05;
+          this._tPanX = this.panX = 0;
+          this._tPanY = this.panY = 0;
+          this._tPanZ = this.panZ = 0;
+          controlsPanel.innerHTML = this.buildControls();
+          this.bindControls();
+        });
+      }
+    };
+
     // Registry of simulations
     const simulations = {
       projectile: projectileSim,
@@ -17113,7 +17720,8 @@ const rutherfordSim = {
       diode: diodeSim,
       microscope: microscopeSim,
       nuclei: nucleiSim,
-      engine: engineSim
+      engine: engineSim,
+      eye: eyeSim
     };
 
     // Derive & broadcast authoritative simulation count across this page and storage
@@ -17133,6 +17741,7 @@ const rutherfordSim = {
     function switchSimulation(simKey, opts) {
       if (!simulations[simKey]) return;
       if (simKey !== 'engine') document.getElementById('engine3dOverlay')?.classList.add('hidden');
+      if (simKey !== 'eye') document.getElementById('eye3dOverlay')?.classList.add('hidden');
       if (simulations[state.activeSim]?.stopAudio) {
         simulations[state.activeSim].stopAudio();
       }
@@ -17226,6 +17835,8 @@ const rutherfordSim = {
         hudHintText.textContent = "CBSE XII Nuclei: Explore Mass Defect & BE/A curve (Fe-56 peak), Nuclear Force V(r), α/β⁻/β⁺/γ decays, and Fission/Fusion!";
       } else if (simKey === 'engine') {
         hudHintText.textContent = "4-Stroke IC Engine: Switch Working Cycle (4-Cylinder 1-3-4-2 or Single Cutaway + Otto P–V Diagram) vs 3D Exploded Assembly (click any part)!";
+      } else if (simKey === 'eye') {
+        hudHintText.textContent = "3D Human Eye: Drag to orbit 360°, scroll at cursor to zoom! Test Myopia, Hypermetropia, Presbyopia + Corrective Lenses, or switch to 3D Exploded Eye!";
       } else {
         hudHintText.textContent = "Use real-time sliders below to explore parameters and observe physical behavior.";
       }
@@ -17298,7 +17909,7 @@ const rutherfordSim = {
     const SIM_CATEGORIES = {
       projectile: 'mech', pendulum: 'mech', shm: 'mech', fric: 'mech', col: 'mech', wave: 'mech', circular: 'mech', engine: 'mech',
       magforce: 'em', electro: 'em', circuit: 'em', magnet: 'em', emi: 'em', ohms: 'em', galv: 'em', acgen: 'em', lcr: 'em',
-      optics: 'optics', lens: 'optics', ydse: 'optics', huygens: 'optics', microscope: 'optics',
+      optics: 'optics', lens: 'optics', ydse: 'optics', huygens: 'optics', microscope: 'optics', eye: 'optics',
       photo: 'modern', rutherford: 'modern', pnformation: 'modern', diode: 'modern', nuclei: 'modern'
     };
     let activeSimCat = 'all';
