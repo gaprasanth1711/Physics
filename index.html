@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prasanth Physics — 26 Free Interactive Physics Simulations Lab (Class 11 &amp; 12, CBSE, NEET, JEE)</title>
-  <meta name="description" content="Explore 26 free interactive Class 11 and Class 12 physics simulations by Prasanth Ganesan: Compound Microscope &amp; Telescope, Projectile Motion, YDSE Double Slit, Photoelectric Effect, LCR Resonance, Meter Bridge, P-N Junction &amp; Rectifiers, Ray Optics &amp; more.">
+  <title>Prasanth Physics — 27 Free Interactive Physics Simulations Lab (Class 11 &amp; 12, CBSE, NEET, JEE)</title>
+  <meta name="description" content="Explore 27 free interactive Class 11 and Class 12 physics simulations by Prasanth Ganesan: Compound Microscope &amp; Telescope, 4-Stroke IC Engine &amp; Exploded View, Projectile Motion, YDSE Double Slit, Photoelectric Effect, LCR Resonance, Meter Bridge, P-N Junction &amp; Rectifiers, Ray Optics &amp; more.">
   <meta name="keywords" content="Prasanth Physics, interactive physics simulations, CBSE Class 12 physics lab, Class 11 physics simulation, YDSE simulation, photoelectric effect simulation, LCR resonance simulation, projectile motion, JEE physics lab, NEET physics">
   <meta name="author" content="Prasanth Ganesan">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
@@ -599,7 +599,7 @@
               <img src="/assets/branch-mech.jpg" alt="Mechanics, Projectile Motion & Pendulum Waves" class="w-full h-full object-cover" />
             </div>
             <div class="p-5 space-y-1.5">
-              <div class="text-[10px] font-mono text-amber-400 uppercase tracking-wider">Class XI &bull; 7 Labs</div>
+              <div class="text-[10px] font-mono text-amber-400 uppercase tracking-wider">Class XI &bull; 8 Labs</div>
               <div class="text-lg font-bold text-white">Mechanics, SHM &amp; Waves</div>
               <p class="text-xs text-slate-400 leading-relaxed">Projectile ballistics, double pendulum chaos, banked circular tracks, friction &amp; standing waves.</p>
             </div>
@@ -827,6 +827,14 @@
             <div>
               <div class="font-semibold leading-snug">Circular Motion & Banking</div>
               <div class="text-[10px] text-slate-400 hidden lg:block">Cyclist, level & banked road · XI</div>
+            </div>
+          </button>
+
+          <button data-sim="engine" class="sim-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-medium transition text-left text-slate-300 hover:bg-slate-800/60 hover:text-white border border-transparent">
+            <i data-lucide="cog" class="w-4 h-4 shrink-0 text-orange-400"></i>
+            <div>
+              <div class="font-semibold leading-snug">4-Stroke Engine &amp; Exploded View</div>
+              <div class="text-[10px] text-slate-400 hidden lg:block">Working, P-V cycle &amp; 3D parts · XI</div>
             </div>
           </button>
 
@@ -15882,6 +15890,715 @@ const rutherfordSim = {
       }
     };
 
+    /* ==========================================================
+       27. SIMULATION 27: 4-STROKE IC ENGINE — WORKING & EXPLODED VIEW · XI
+       ========================================================== */
+    const engineSim = {
+      name: "4-Stroke Engine: Working & Exploded View · XI",
+      mode: 'working',          // 'working' | 'exploded'
+      cylView: 'inline4',       // 'inline4' | 'single'
+      rpm: 900,
+      compRatio: 10.0,
+      gamma: 1.4,
+      thetaDeg: 35,             // 0..720 deg (4-stroke cycle)
+      explode: 0.72,            // 0..1 exploded factor
+      autoExplodeDir: 0,
+      selectedPart: 'piston',
+      _partBoxes: [],
+      _particles: [],
+
+      PARTS: [
+        { id: 'spark', name: 'Spark Plugs & Ignition Coil', mat: 'Iridium + Ceramic Insulator', role: 'Fires high-voltage spark (~25 kV) near Top Dead Center (360°) to ignite compressed air-fuel mixture.' },
+        { id: 'cam', name: 'Dual Overhead Camshafts & Timing', mat: 'Chilled Cast Iron / Toothed Belt', role: 'Rotates at half crankshaft speed (1:2 ratio) to open Intake & Exhaust valves in exact 4-stroke timing.' },
+        { id: 'head', name: 'Cylinder Head & Poppet Valves', mat: 'Aluminium Alloy + Steel Valves', role: 'Seals combustion chamber; Intake valve admits charge (0–180°), Exhaust valve expels gases (540–720°).' },
+        { id: 'block', name: '4-Cylinder Engine Block', mat: 'Cast Aluminium / Honed Liners', role: 'Houses 4 inline cylinders (firing order 1-3-4-2) with coolant jackets to dissipate combustion heat.' },
+        { id: 'piston', name: 'Pistons & Compression Rings', mat: 'Forged Aluminium Alloy', role: 'Reciprocates between TDC & BDC; converts gas pressure (P·A) into linear force; rings seal blow-by.' },
+        { id: 'conrod', name: 'Connecting Rods & Wrist Pins', mat: 'Forged I-Beam Steel', role: 'Links reciprocating piston to rotating crank throw, converting linear stroke into crank torque.' },
+        { id: 'crank', name: '4-Throw Crankshaft', mat: 'Forged Micro-Alloy Steel', role: 'Throws at 0°-180°-180°-0° balance inertia; converts reciprocating work into continuous shaft rotation.' },
+        { id: 'flywheel', name: 'Flywheel & Oil Sump', mat: 'Nodular Cast Iron / Steel', role: 'High moment of inertia (I) stores rotational KE during Power stroke to smooth the other 3 strokes.' }
+      ],
+
+      presets: {
+        "4-Cylinder Working (1-3-4-2)": { mode: 'working', cylView: 'inline4', rpm: 900, compRatio: 10.0 },
+        "Single Cutaway + P-V Diagram": { mode: 'working', cylView: 'single', rpm: 700, compRatio: 10.5 },
+        "Exploded 3D Assembly (75%)": { mode: 'exploded', explode: 0.75, selectedPart: 'piston' },
+        "High Compression Sport (r=13)": { mode: 'working', cylView: 'single', rpm: 1800, compRatio: 13.0 }
+      },
+
+      init() {
+        this.thetaDeg = 35;
+        this.autoExplodeDir = 0;
+        this._particles = [];
+        for (let i = 0; i < 24; i++) {
+          this._particles.push({ x: Math.random(), y: Math.random(), vx: (Math.random() - 0.5) * 0.4, vy: Math.random() * 0.5 + 0.2, life: Math.random() });
+        }
+      },
+
+      reset() {
+        this.init();
+      },
+
+      ottoEfficiency() {
+        return 1 - Math.pow(this.compRatio, 1 - this.gamma);
+      },
+
+      strokeInfo(deg) {
+        const d = ((deg % 720) + 720) % 720;
+        if (d < 180) return { idx: 0, name: 'Intake', color: '#38bdf8', phase: d / 180 };
+        if (d < 360) return { idx: 1, name: 'Compression', color: '#fbbf24', phase: (d - 180) / 180 };
+        if (d < 540) return { idx: 2, name: 'Power', color: '#fb7185', phase: (d - 360) / 180 };
+        return { idx: 3, name: 'Exhaust', color: '#94a3b8', phase: (d - 540) / 180 };
+      },
+
+      // Piston normalized displacement yNorm in [0=TDC, 1=BDC]
+      pistonNorm(deg) {
+        const rad = (deg * Math.PI) / 180;
+        return 0.5 * (1 - Math.cos(rad));
+      },
+
+      // Instantaneous Volume (1..r normalized, where TDC=1, BDC=r) and Pressure (bar)
+      pvAt(deg) {
+        const d = ((deg % 720) + 720) % 720;
+        const r = this.compRatio;
+        const g = this.gamma;
+        const yN = this.pistonNorm(d); // 0 at TDC, 1 at BDC
+        const V = 1 + (r - 1) * yN;    // normalized to V_clearance = 1
+        let P = 1.0;
+        if (d < 180) {
+          P = 0.92; // slight vacuum intake
+        } else if (d < 360) {
+          P = Math.pow(r / V, g); // adiabatic compression
+        } else if (d < 540) {
+          const pPeak = Math.pow(r, g) * 2.6;
+          P = pPeak * Math.pow(1 / V, g); // adiabatic expansion after combustion
+        } else {
+          P = 1.15; // exhaust stroke
+        }
+        return { V, P };
+      },
+
+      update(dt) {
+        const step = Math.min(dt, 0.05);
+        if (this.mode === 'working') {
+          // Visual angular speed scaled comfortably so strokes are readable even at high RPM
+          const degPerSec = 90 + (this.rpm / 3000) * 540;
+          this.thetaDeg = (this.thetaDeg + degPerSec * step) % 720;
+        } else if (this.autoExplodeDir !== 0) {
+          this.explode = Math.max(0, Math.min(1, this.explode + this.autoExplodeDir * step * 0.65));
+          if (this.explode === 0 || this.explode === 1) this.autoExplodeDir = 0;
+        }
+        for (const pt of this._particles) {
+          pt.life = (pt.life + step * 1.4) % 1;
+        }
+      },
+
+      drawCylinderCutaway(cx, topY, cylW, cylH, deg, label, showLabels) {
+        const d = ((deg % 720) + 720) % 720;
+        const st = this.strokeInfo(d);
+        const yN = this.pistonNorm(d);
+
+        const wall = Math.max(5, cylW * 0.09);
+        const boreW = cylW - wall * 2;
+        const tdcY = topY + cylH * 0.14;
+        const strokeLen = cylH * 0.42;
+        const pistH = Math.max(22, cylH * 0.16);
+        const pistY = tdcY + yN * strokeLen;
+        const crankCx = cx;
+        const crankCy = topY + cylH * 0.86;
+        const crankR = strokeLen * 0.5;
+        const rad = (d * Math.PI) / 180;
+        const pinX = crankCx + Math.sin(rad) * crankR;
+        const pinY = crankCy - Math.cos(rad) * crankR;
+        const wristY = pistY + pistH * 0.55;
+
+        // Chamber gas fill
+        const chamberH = Math.max(6, pistY - topY);
+        let gasCol = 'rgba(56, 189, 248, 0.22)';
+        if (st.idx === 1) gasCol = `rgba(251, 191, 36, ${0.18 + st.phase * 0.35})`;
+        else if (st.idx === 2) gasCol = `rgba(251, 113, 133, ${0.65 - st.phase * 0.4})`;
+        else if (st.idx === 3) gasCol = 'rgba(148, 163, 184, 0.25)';
+
+        ctx.fillStyle = gasCol;
+        ctx.fillRect(cx - boreW / 2, topY, boreW, chamberH);
+
+        // Combustion / Spark flash near TDC of Power stroke
+        if (d >= 352 && d <= 415) {
+          const intensity = Math.max(0, 1 - Math.abs(d - 365) / 50);
+          const rg = ctx.createRadialGradient(cx, topY + 10, 2, cx, topY + 14, boreW * 0.55);
+          rg.addColorStop(0, `rgba(255, 250, 210, ${0.95 * intensity})`);
+          rg.addColorStop(0.4, `rgba(251, 146, 60, ${0.7 * intensity})`);
+          rg.addColorStop(1, 'rgba(251, 113, 133, 0)');
+          ctx.fillStyle = rg;
+          ctx.fillRect(cx - boreW / 2, topY, boreW, chamberH);
+        }
+
+        // Gas particles inside chamber
+        for (let i = 0; i < 10; i++) {
+          const pt = this._particles[i % this._particles.length];
+          const px = cx - boreW * 0.4 + pt.x * boreW * 0.8;
+          const py = topY + 6 + ((pt.y + pt.life * (st.idx === 0 ? 1 : -1) + 1) % 1) * Math.max(4, chamberH - 12);
+          ctx.beginPath();
+          ctx.arc(px, py, 2, 0, Math.PI * 2);
+          ctx.fillStyle = st.color;
+          ctx.fill();
+        }
+
+        // Cylinder block walls & cooling fins
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(cx - cylW / 2, topY - 8, wall, cylH * 0.68);
+        ctx.strokeRect(cx - cylW / 2, topY - 8, wall, cylH * 0.68);
+        ctx.fillRect(cx + boreW / 2, topY - 8, wall, cylH * 0.68);
+        ctx.strokeRect(cx + boreW / 2, topY - 8, wall, cylH * 0.68);
+
+        // Cylinder Head
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(cx - cylW / 2 - 4, topY - 22, cylW + 8, 22);
+        ctx.strokeRect(cx - cylW / 2 - 4, topY - 22, cylW + 8, 22);
+
+        // Intake Valve (left) & Exhaust Valve (right)
+        const inLift = st.idx === 0 ? Math.sin(st.phase * Math.PI) * 11 : 0;
+        const exLift = st.idx === 3 ? Math.sin(st.phase * Math.PI) * 11 : 0;
+        const drawValve = (vx, lift, col) => {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(vx, topY - 26 + lift);
+          ctx.lineTo(vx, topY + 2 + lift);
+          ctx.stroke();
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.moveTo(vx - 8, topY + 2 + lift);
+          ctx.lineTo(vx + 8, topY + 2 + lift);
+          ctx.lineTo(vx + 4, topY - 2 + lift);
+          ctx.lineTo(vx - 4, topY - 2 + lift);
+          ctx.closePath();
+          ctx.fill();
+        };
+        drawValve(cx - boreW * 0.27, inLift, '#38bdf8');
+        drawValve(cx + boreW * 0.27, exLift, '#f87171');
+
+        // Spark Plug in center
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(cx - 3.5, topY - 34, 7, 34);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(cx - 5, topY - 30, 10, 6);
+        if (d >= 354 && d <= 372) {
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, topY + 1);
+          ctx.lineTo(cx - 4, topY + 6);
+          ctx.lineTo(cx + 3, topY + 10);
+          ctx.stroke();
+        }
+
+        // Connecting Rod
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = Math.max(4.5, cylW * 0.08);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx, wristY);
+        ctx.lineTo(pinX, pinY);
+        ctx.stroke();
+
+        // Piston + Rings
+        const pg = ctx.createLinearGradient(cx - boreW / 2 + 2, pistY, cx + boreW / 2 - 2, pistY);
+        pg.addColorStop(0, '#475569');
+        pg.addColorStop(0.5, '#cbd5e1');
+        pg.addColorStop(1, '#475569');
+        ctx.fillStyle = pg;
+        ctx.fillRect(cx - boreW / 2 + 2, pistY, boreW - 4, pistH);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.4;
+        for (let rIdx = 1; rIdx <= 2; rIdx++) {
+          const ry = pistY + rIdx * 5;
+          ctx.beginPath();
+          ctx.moveTo(cx - boreW / 2 + 2, ry);
+          ctx.lineTo(cx + boreW / 2 - 2, ry);
+          ctx.stroke();
+        }
+        // Wrist pin
+        ctx.beginPath();
+        ctx.arc(cx, wristY, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+
+        // Crankshaft circle & counterweight
+        ctx.beginPath();
+        ctx.arc(crankCx, crankCy, crankR + 8, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(crankCx, crankCy);
+        ctx.lineTo(pinX, pinY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(crankCx, crankCy, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(pinX, pinY, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+
+        // Stroke badge below cylinder
+        ctx.fillStyle = st.color;
+        ctx.font = '700 10.5px "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(st.name.toUpperCase(), cx, topY + cylH + 14);
+        if (label) {
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '600 11px "IBM Plex Mono", monospace';
+          ctx.fillText(label, cx, topY - 40);
+        }
+
+        if (showLabels) {
+          ctx.textAlign = 'left';
+          ctx.font = '500 10px "Inter", sans-serif';
+          ctx.fillStyle = '#7dd3fc';
+          ctx.fillText('Intake Valve', cx - cylW / 2 - 68, topY - 8);
+          ctx.fillStyle = '#fca5a5';
+          ctx.fillText('Exhaust Valve', cx + cylW / 2 + 8, topY - 8);
+          ctx.fillStyle = '#fde047';
+          ctx.fillText('Spark Plug', cx + 14, topY - 28);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillText('Piston', cx + cylW / 2 + 8, pistY + 12);
+          ctx.fillText('Crankshaft', cx + crankR + 14, crankCy + 4);
+        }
+      },
+
+      renderExplodedView(w, h) {
+        const narrow = w < 640;
+        const ex = this.explode; // 0..1
+        this._partBoxes = [];
+
+        // Isometric projection helper (cx, cy center)
+        const baseCx = narrow ? w * 0.5 : w * 0.42;
+        const baseCy = h * 0.52;
+        const scale = Math.min(w / (narrow ? 420 : 720), h / 500);
+
+        const drawIsoBox = (cx, cy, bw, bd, bh, topCol, leftCol, rightCol, strokeCol) => {
+          const dx = bw * 0.5;
+          const dy = bd * 0.25;
+          // Top face
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - dy);
+          ctx.lineTo(cx + dx, cy);
+          ctx.lineTo(cx, cy + dy);
+          ctx.lineTo(cx - dx, cy);
+          ctx.closePath();
+          ctx.fillStyle = topCol; ctx.fill();
+          ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.2; ctx.stroke();
+          // Left face
+          ctx.beginPath();
+          ctx.moveTo(cx - dx, cy);
+          ctx.lineTo(cx, cy + dy);
+          ctx.lineTo(cx, cy + dy + bh);
+          ctx.lineTo(cx - dx, cy + bh);
+          ctx.closePath();
+          ctx.fillStyle = leftCol; ctx.fill(); ctx.stroke();
+          // Right face
+          ctx.beginPath();
+          ctx.moveTo(cx + dx, cy);
+          ctx.lineTo(cx, cy + dy);
+          ctx.lineTo(cx, cy + dy + bh);
+          ctx.lineTo(cx + dx, cy + bh);
+          ctx.closePath();
+          ctx.fillStyle = rightCol; ctx.fill(); ctx.stroke();
+        };
+
+        // Central vertical explosion alignment guides
+        ctx.save();
+        ctx.setLineDash([4, 5]);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.lineWidth = 1.2;
+        for (let i = -1.5; i <= 1.5; i += 1) {
+          const gx = baseCx + i * 36 * scale;
+          ctx.beginPath();
+          ctx.moveTo(gx, baseCy - 185 * scale);
+          ctx.lineTo(gx, baseCy + 175 * scale);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Layer offsets along vertical axis scaled by explode factor
+        const layers = [
+          { id: 'flywheel', off: 138, h: 24 },
+          { id: 'crank', off: 96, h: 22 },
+          { id: 'conrod', off: 54, h: 26 },
+          { id: 'piston', off: 12, h: 26 },
+          { id: 'block', off: -32, h: 52 },
+          { id: 'head', off: -86, h: 24 },
+          { id: 'cam', off: -124, h: 16 },
+          { id: 'spark', off: -158, h: 16 }
+        ];
+
+        for (const lyr of layers) {
+          const y = baseCy + lyr.off * ex * scale;
+          const isSel = this.selectedPart === lyr.id;
+          const stroke = isSel ? '#22d3ee' : 'rgba(148, 163, 184, 0.55)';
+          const boxW = 190 * scale;
+          const boxD = 78 * scale;
+
+          if (lyr.id === 'flywheel') {
+            // Flywheel disc + Oil Pan
+            drawIsoBox(baseCx, y + 6 * scale, boxW, boxD, 16 * scale, '#1e293b', '#0f172a', '#334155', stroke);
+            ctx.beginPath();
+            ctx.ellipse(baseCx - boxW * 0.56, y, 22 * scale, 34 * scale, 0, 0, Math.PI * 2);
+            ctx.fillStyle = isSel ? '#0891b2' : '#475569';
+            ctx.fill();
+            ctx.strokeStyle = stroke; ctx.lineWidth = 1.8; ctx.stroke();
+          } else if (lyr.id === 'crank') {
+            // 4-throw crankshaft
+            ctx.strokeStyle = isSel ? '#22d3ee' : '#cbd5e1';
+            ctx.lineWidth = 7 * scale;
+            ctx.beginPath();
+            ctx.moveTo(baseCx - 85 * scale, y);
+            ctx.lineTo(baseCx - 55 * scale, y - 10 * scale);
+            ctx.lineTo(baseCx - 20 * scale, y + 10 * scale);
+            ctx.lineTo(baseCx + 20 * scale, y + 10 * scale);
+            ctx.lineTo(baseCx + 55 * scale, y - 10 * scale);
+            ctx.lineTo(baseCx + 85 * scale, y);
+            ctx.stroke();
+          } else if (lyr.id === 'conrod') {
+            for (let c = -1.5; c <= 1.5; c += 1) {
+              const px = baseCx + c * 40 * scale;
+              ctx.strokeStyle = isSel ? '#38bdf8' : '#94a3b8';
+              ctx.lineWidth = 5 * scale;
+              ctx.beginPath(); ctx.moveTo(px, y - 14 * scale); ctx.lineTo(px, y + 14 * scale); ctx.stroke();
+              ctx.beginPath(); ctx.arc(px, y + 14 * scale, 5 * scale, 0, Math.PI * 2); ctx.fillStyle = '#fbbf24'; ctx.fill();
+            }
+          } else if (lyr.id === 'piston') {
+            for (let c = -1.5; c <= 1.5; c += 1) {
+              const px = baseCx + c * 40 * scale;
+              drawIsoBox(px, y - 10 * scale, 28 * scale, 28 * scale, 22 * scale, '#e2e8f0', '#94a3b8', '#cbd5e1', stroke);
+            }
+          } else if (lyr.id === 'block') {
+            drawIsoBox(baseCx, y - 22 * scale, boxW, boxD, 50 * scale, '#334155', '#1e293b', '#475569', stroke);
+            // 4 cylinder bores on top face
+            for (let c = -1.5; c <= 1.5; c += 1) {
+              const px = baseCx + c * 36 * scale;
+              ctx.beginPath();
+              ctx.ellipse(px, y - 22 * scale, 13 * scale, 6.5 * scale, 0, 0, Math.PI * 2);
+              ctx.fillStyle = '#050a14'; ctx.fill();
+              ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1; ctx.stroke();
+            }
+          } else if (lyr.id === 'head') {
+            drawIsoBox(baseCx, y - 10 * scale, boxW, boxD, 22 * scale, '#475569', '#334155', '#64748b', stroke);
+          } else if (lyr.id === 'cam') {
+            // Dual camshafts + timing gear
+            ctx.strokeStyle = isSel ? '#22d3ee' : '#fbbf24';
+            ctx.lineWidth = 5 * scale;
+            ctx.beginPath();
+            ctx.moveTo(baseCx - 85 * scale, y - 4 * scale); ctx.lineTo(baseCx + 85 * scale, y - 4 * scale);
+            ctx.moveTo(baseCx - 85 * scale, y + 6 * scale); ctx.lineTo(baseCx + 85 * scale, y + 6 * scale);
+            ctx.stroke();
+            ctx.beginPath(); ctx.arc(baseCx - 88 * scale, y + 1 * scale, 12 * scale, 0, Math.PI * 2);
+            ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 1.6; ctx.stroke();
+          } else if (lyr.id === 'spark') {
+            for (let c = -1.5; c <= 1.5; c += 1) {
+              const px = baseCx + c * 36 * scale;
+              ctx.fillStyle = isSel ? '#22d3ee' : '#f8fafc';
+              ctx.fillRect(px - 3 * scale, y - 12 * scale, 6 * scale, 18 * scale);
+              ctx.fillStyle = '#ef4444';
+              ctx.fillRect(px - 5 * scale, y - 16 * scale, 10 * scale, 5 * scale);
+            }
+          }
+
+          this._partBoxes.push({ id: lyr.id, x0: baseCx - boxW * 0.65, x1: baseCx + boxW * 0.65, y0: y - 22 * scale, y1: y + 26 * scale });
+        }
+
+        // Part Inspector Callout Card (right side on desktop, bottom on narrow)
+        const part = this.PARTS.find(p => p.id === this.selectedPart) || this.PARTS[4];
+        const cardW = narrow ? w - 24 : Math.min(280, w * 0.34);
+        const cardH = narrow ? 102 : 165;
+        const cardX = narrow ? 12 : w - cardW - 18;
+        const cardY = narrow ? h - cardH - 12 : 52;
+
+        ctx.fillStyle = 'rgba(10, 19, 36, 0.92)';
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(cardX, cardY, cardW, cardH, 12);
+        ctx.fill(); ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#22d3ee';
+        ctx.font = '700 10px "IBM Plex Mono", monospace';
+        ctx.fillText('SELECTED COMPONENT (CLICK TO INSPECT)', cardX + 14, cardY + 20);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 13.5px "Inter", sans-serif';
+        ctx.fillText(part.name, cardX + 14, cardY + 40);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '500 10.5px "IBM Plex Mono", monospace';
+        ctx.fillText(`Material: ${part.mat}`, cardX + 14, cardY + 58);
+
+        // Word-wrap role text
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '400 11px "Inter", sans-serif';
+        const words = part.role.split(' ');
+        let line = '', ly = cardY + 78;
+        for (const wd of words) {
+          const test = line ? line + ' ' + wd : wd;
+          if (ctx.measureText(test).width > cardW - 28) {
+            ctx.fillText(line, cardX + 14, ly);
+            line = wd;
+            ly += 15;
+          } else {
+            line = test;
+          }
+        }
+        if (line) ctx.fillText(line, cardX + 14, ly);
+      },
+
+      renderPVDiagram(x0, y0, pw, ph) {
+        ctx.fillStyle = 'rgba(10, 19, 36, 0.88)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(x0, y0, pw, ph, 12);
+        ctx.fill(); ctx.stroke();
+
+        const padL = 42, padR = 16, padT = 30, padB = 34;
+        const gx = x0 + padL, gy = y0 + padT;
+        const gw = Math.max(40, pw - padL - padR);
+        const gh = Math.max(40, ph - padT - padB);
+
+        const r = this.compRatio;
+        const g = this.gamma;
+        const pPeak = Math.pow(r, g) * 2.6;
+        const toX = (V) => gx + ((V - 1) / Math.max(0.1, r - 1)) * gw;
+        const toY = (P) => gy + gh - (Math.min(pPeak, P) / pPeak) * gh;
+
+        // Axes
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh);
+        ctx.stroke();
+
+        // Otto cycle closed loop (1->2->3->4->1)
+        ctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const V = r - (r - 1) * (i / 40);
+          const P = Math.pow(r / V, g);
+          if (i === 0) ctx.moveTo(toX(V), toY(P));
+          else ctx.lineTo(toX(V), toY(P));
+        }
+        ctx.lineTo(toX(1), toY(pPeak));
+        for (let i = 0; i <= 40; i++) {
+          const V = 1 + (r - 1) * (i / 40);
+          const P = pPeak * Math.pow(1 / V, g);
+          ctx.lineTo(toX(V), toY(P));
+        }
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.16)';
+        ctx.fill();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Live Operating Point
+        const cur = this.pvAt(this.thetaDeg);
+        const curX = toX(cur.V), curY = toY(cur.P);
+        ctx.beginPath();
+        ctx.arc(curX, curY, 6, 0, Math.PI * 2);
+        ctx.fillStyle = this.strokeInfo(this.thetaDeg).color;
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '700 11px "Inter", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('Otto Cycle P–V Diagram (W = ∮ P dV)', x0 + 14, y0 + 18);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 10px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Volume V (TDC → BDC)', gx + gw / 2, y0 + ph - 10);
+        ctx.textAlign = 'left';
+        ctx.fillText('P', x0 + 14, gy + 10);
+      },
+
+      render(wArg, hArg) {
+        const w = wArg || (canvas.width / dpr) || 960;
+        const h = hArg || (canvas.height / dpr) || 540;
+        ctx.clearRect(0, 0, w, h);
+        const bg = ctx.createRadialGradient(w * 0.5, h * 0.35, 30, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+        bg.addColorStop(0, '#0f172a');
+        bg.addColorStop(1, '#050a14');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 11px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(
+          this.mode === 'exploded'
+            ? `3D EXPLODED ASSEMBLY (${Math.round(this.explode * 100)}%) — CLICK ANY PART TO INSPECT`
+            : `4-STROKE IC ENGINE — ${this.cylView === 'inline4' ? '4-CYLINDER INLINE (1-3-4-2 FIRING ORDER)' : 'SINGLE CYLINDER + OTTO P-V DIAGRAM'}`,
+          16, 22
+        );
+
+        if (this.mode === 'exploded') {
+          this.renderExplodedView(w, h);
+          return;
+        }
+
+        if (this.cylView === 'inline4') {
+          const offsets = [0, 540, 180, 360]; // Firing order 1-3-4-2
+          const cylW = Math.min(92, (w - 90) / 4.4);
+          const cylH = Math.min(250, h * 0.52);
+          const topY = Math.max(76, h * 0.22);
+          const span = Math.min(w - 90, cylW * 4.5);
+          const startX = (w - span) / 2 + cylW * 0.55;
+          const stepX = span / 4;
+
+          // Shared Crankshaft & Flywheel axis
+          const crankCy = topY + cylH * 0.86;
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(startX - 38, crankCy);
+          ctx.lineTo(startX + stepX * 3 + 32, crankCy);
+          ctx.stroke();
+
+          // Rotating Flywheel on left
+          const fwX = startX - 44;
+          const fwR = Math.min(34, cylH * 0.16);
+          ctx.beginPath();
+          ctx.ellipse(fwX, crankCy, 9, fwR, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#334155'; ctx.fill();
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.8; ctx.stroke();
+
+          for (let i = 0; i < 4; i++) {
+            this.drawCylinderCutaway(startX + i * stepX, topY, cylW, cylH, this.thetaDeg + offsets[i], `CYL ${i + 1}`, false);
+          }
+        } else {
+          const narrow = w < 640;
+          const cylW = narrow ? 88 : Math.min(126, w * 0.2);
+          const cylH = narrow ? h * 0.38 : Math.min(275, h * 0.56);
+          const cx = narrow ? w * 0.42 : w * 0.28;
+          const topY = narrow ? 72 : Math.max(82, h * 0.2);
+          this.drawCylinderCutaway(cx, topY, cylW, cylH, this.thetaDeg, 'CYLINDER 1', !narrow);
+
+          if (narrow) {
+            this.renderPVDiagram(14, h * 0.62, w - 28, h * 0.34);
+          } else {
+            this.renderPVDiagram(w * 0.52, 54, w * 0.44, h - 84);
+          }
+        }
+      },
+
+      onMouseDown(x, y) {
+        if (this.mode !== 'exploded') return;
+        for (let i = this._partBoxes.length - 1; i >= 0; i--) {
+          const b = this._partBoxes[i];
+          if (x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1) {
+            this.selectedPart = b.id;
+            return;
+          }
+        }
+      },
+
+      getMetrics() {
+        const st = this.strokeInfo(this.thetaDeg);
+        const pv = this.pvAt(this.thetaDeg);
+        const eta = this.ottoEfficiency() * 100;
+        return [
+          { label: "Current Stroke", val: st.name, color: "text-cyan-400" },
+          { label: "Crank Angle θ", val: `${Math.round(this.thetaDeg)}° / 720°`, color: "text-amber-300" },
+          { label: "Otto Efficiency η", val: `${eta.toFixed(1)}%`, color: "text-emerald-400" },
+          { label: "Cylinder P / V", val: `${pv.P.toFixed(1)} bar · ${pv.V.toFixed(1)}×`, color: "text-indigo-300" }
+        ];
+      },
+
+      buildControls() {
+        return `
+          <div class="space-y-4">
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="btnEngWorking" class="py-1.5 px-2 rounded-lg text-xs font-semibold ${this.mode === 'working' ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-700'}">Working Cycle</button>
+              <button type="button" id="btnEngExploded" class="py-1.5 px-2 rounded-lg text-xs font-semibold ${this.mode === 'exploded' ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-700'}">Exploded View</button>
+            </div>
+            ${this.mode === 'working' ? `
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" id="btnEngInline4" class="py-1.5 px-2 rounded-lg text-xs font-medium ${this.cylView === 'inline4' ? 'bg-indigo-500/25 text-indigo-300 border border-indigo-400/50' : 'bg-slate-800 text-slate-400 border border-slate-700'}">4-Cyl (1-3-4-2)</button>
+                <button type="button" id="btnEngSingle" class="py-1.5 px-2 rounded-lg text-xs font-medium ${this.cylView === 'single' ? 'bg-indigo-500/25 text-indigo-300 border border-indigo-400/50' : 'bg-slate-800 text-slate-400 border border-slate-700'}">Single + P-V</button>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Engine Speed</span><span class="font-mono text-cyan-400" id="valEngRpm">${this.rpm} RPM</span></div>
+                <input type="range" id="ctrlEngRpm" min="150" max="3000" step="50" value="${this.rpm}" class="w-full">
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Compression Ratio (r)</span><span class="font-mono text-emerald-400" id="valEngComp">${this.compRatio.toFixed(1)} : 1</span></div>
+                <input type="range" id="ctrlEngComp" min="6.0" max="14.0" step="0.5" value="${this.compRatio}" class="w-full">
+              </div>
+              <button type="button" id="btnEngStep" class="w-full py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/40 hover:bg-amber-500/30 transition">Step Next Stroke (+180°)</button>
+            ` : `
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Explode Separation</span><span class="font-mono text-cyan-400" id="valEngExp">${Math.round(this.explode * 100)}%</span></div>
+                <input type="range" id="ctrlEngExp" min="0" max="1" step="0.01" value="${this.explode}" class="w-full">
+              </div>
+              <button type="button" id="btnEngAutoExp" class="w-full py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 hover:bg-cyan-500/30 transition">${this.explode > 0.5 ? 'Animate Assemble' : 'Animate Explode'}</button>
+            `}
+          </div>`;
+      },
+
+      bindControls() {
+        document.getElementById('btnEngWorking')?.addEventListener('click', () => {
+          this.mode = 'working';
+          controlsPanel.innerHTML = this.buildControls();
+          this.bindControls();
+        });
+        document.getElementById('btnEngExploded')?.addEventListener('click', () => {
+          this.mode = 'exploded';
+          controlsPanel.innerHTML = this.buildControls();
+          this.bindControls();
+        });
+        document.getElementById('btnEngInline4')?.addEventListener('click', () => {
+          this.cylView = 'inline4';
+          controlsPanel.innerHTML = this.buildControls();
+          this.bindControls();
+        });
+        document.getElementById('btnEngSingle')?.addEventListener('click', () => {
+          this.cylView = 'single';
+          controlsPanel.innerHTML = this.buildControls();
+          this.bindControls();
+        });
+        document.getElementById('ctrlEngRpm')?.addEventListener('input', (e) => {
+          this.rpm = parseFloat(e.target.value);
+          const lbl = document.getElementById('valEngRpm');
+          if (lbl) lbl.textContent = `${this.rpm} RPM`;
+        });
+        document.getElementById('ctrlEngComp')?.addEventListener('input', (e) => {
+          this.compRatio = parseFloat(e.target.value);
+          const lbl = document.getElementById('valEngComp');
+          if (lbl) lbl.textContent = `${this.compRatio.toFixed(1)} : 1`;
+        });
+        document.getElementById('btnEngStep')?.addEventListener('click', () => {
+          this.thetaDeg = (Math.floor(this.thetaDeg / 180) * 180 + 180) % 720;
+          if (state.isRunning && typeof playPauseBtn !== 'undefined' && playPauseBtn) playPauseBtn.click();
+        });
+        document.getElementById('ctrlEngExp')?.addEventListener('input', (e) => {
+          this.explode = parseFloat(e.target.value);
+          this.autoExplodeDir = 0;
+          const lbl = document.getElementById('valEngExp');
+          if (lbl) lbl.textContent = `${Math.round(this.explode * 100)}%`;
+        });
+        document.getElementById('btnEngAutoExp')?.addEventListener('click', () => {
+          this.autoExplodeDir = this.explode > 0.5 ? -1 : 1;
+        });
+      }
+    };
+
     // Registry of simulations
     const simulations = {
       projectile: projectileSim,
@@ -15909,7 +16626,8 @@ const rutherfordSim = {
       pnformation: pnformationSim,
       diode: diodeSim,
       microscope: microscopeSim,
-      nuclei: nucleiSim
+      nuclei: nucleiSim,
+      engine: engineSim
     };
 
     // Derive & broadcast authoritative simulation count across this page and storage
@@ -16019,6 +16737,8 @@ const rutherfordSim = {
         hudHintText.textContent = "CBSE XII Optical Instruments: Switch Compound Microscope vs Astronomical Telescope, toggle Distinct Vision (D=25cm) vs Infinity (∞), or drag object AB!";
       } else if (simKey === 'nuclei') {
         hudHintText.textContent = "CBSE XII Nuclei: Explore Mass Defect & BE/A curve (Fe-56 peak), Nuclear Force V(r), α/β⁻/β⁺/γ decays, and Fission/Fusion!";
+      } else if (simKey === 'engine') {
+        hudHintText.textContent = "4-Stroke IC Engine: Switch Working Cycle (4-Cylinder 1-3-4-2 or Single Cutaway + Otto P–V Diagram) vs 3D Exploded Assembly (click any part)!";
       } else {
         hudHintText.textContent = "Use real-time sliders below to explore parameters and observe physical behavior.";
       }
@@ -16089,7 +16809,7 @@ const rutherfordSim = {
       if (simulations[e.target.value]) switchSimulation(e.target.value);
     });
     const SIM_CATEGORIES = {
-      projectile: 'mech', pendulum: 'mech', shm: 'mech', fric: 'mech', col: 'mech', wave: 'mech', circular: 'mech',
+      projectile: 'mech', pendulum: 'mech', shm: 'mech', fric: 'mech', col: 'mech', wave: 'mech', circular: 'mech', engine: 'mech',
       magforce: 'em', electro: 'em', circuit: 'em', magnet: 'em', emi: 'em', ohms: 'em', galv: 'em', acgen: 'em', lcr: 'em',
       optics: 'optics', lens: 'optics', ydse: 'optics', huygens: 'optics', microscope: 'optics',
       photo: 'modern', rutherford: 'modern', pnformation: 'modern', diode: 'modern', nuclei: 'modern'

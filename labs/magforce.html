@@ -33,10 +33,13 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
   <style>
-    body { background: #05070d; color: #f1f5f9; font-family: Inter, system-ui, sans-serif; }
-    .glass-card { background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.16); backdrop-filter: blur(10px); }
+    body { background: #f6f8fb; color: #0f172a; font-family: Inter, system-ui, sans-serif; }
+    .glass-card { background: #ffffff; border: 1px solid #e2e8f0; }
     .katex-display { margin: 0.4rem 0 !important; overflow-x: auto; overflow-y: hidden; }
   </style>
+  <link rel="stylesheet" href="/assets/arch-light.css">
+<script>try{var _t=localStorage.getItem('prasanth-theme')||'dark';document.documentElement.classList.add(_t==='light'?'arch-light':'cosmic-dark');}catch(e){}</script>
+  <script defer src="/assets/sim-count.js"></script>
   <!-- Vercel Web Analytics & Speed Insights -->
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -44,29 +47,33 @@
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
   <script defer src="/_vercel/speed-insights/script.js"></script>
-  <link rel="stylesheet" href="/assets/arch-light.css">
-<script>try{var _t=localStorage.getItem('prasanth-theme')||'dark';document.documentElement.classList.add(_t==='light'?'arch-light':'cosmic-dark');}catch(e){}</script>
-  <script defer src="/assets/sim-count.js"></script>
 </head>
 <body class="cosmic-dark min-h-screen flex flex-col">
-<header class="sticky top-0 z-40 border-b border-slate-800/90 bg-[#090d16]/95 backdrop-blur-md px-4 py-2.5">
-  <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-    <a href="/" class="flex items-center gap-3 group">
-      <div class="w-10 h-10 rounded-xl bg-white p-0.5 flex items-center justify-center overflow-hidden shadow-md border border-cyan-500/40">
-        <img src="/assets/prasanth-physics-logo.webp" alt="Prasanth Physics Logo" class="w-full h-full object-contain group-hover:scale-105 transition-transform" />
+<header class="sticky top-0 z-40 border-b border-slate-800/90 bg-[#070b14]/95 backdrop-blur-md px-4 md:px-6 py-2.5">
+  <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+    <a href="/" class="flex items-center gap-2.5 group text-left shrink-0" title="Prasanth Physics - Return to Home">
+      <div class="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-400/35 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+        <svg viewBox="0 0 40 40" class="w-7 h-7 text-cyan-400" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <ellipse cx="20" cy="20" rx="16" ry="6.2" transform="rotate(30 20 20)"/>
+          <ellipse cx="20" cy="20" rx="16" ry="6.2" transform="rotate(-30 20 20)"/>
+          <ellipse cx="20" cy="20" rx="16" ry="6.2" transform="rotate(90 20 20)"/>
+          <circle cx="20" cy="20" r="3.1" fill="currentColor" stroke="none"/>
+        </svg>
       </div>
-      <div>
-        <div class="font-extrabold text-sm md:text-base tracking-tight text-white group-hover:text-cyan-300 transition-colors">PRASANTH PHYSICS</div>
-        <div class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Mastery In Physics &bull; Classes XI &amp; XII</div>
+      <div class="leading-tight">
+        <div class="font-extrabold text-sm md:text-base tracking-wide text-white group-hover:text-cyan-300 transition-colors">PRASANTH <span class="text-cyan-400">PHYSICS</span></div>
+        <div class="text-[9.5px] font-mono text-slate-400 uppercase tracking-wider hidden sm:block">Interactive Lab &bull; XI &amp; XII</div>
       </div>
     </a>
-    <nav class="flex flex-wrap items-center gap-2">
-      <a href="/" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition"><span class="sim-count-number">26</span> Simulations</a>
-      <a href="/labs" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white">Lab Guides</a>
-      <a href="/formulas" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition">Formulas &amp; Derivations</a>
-      <a href="/presentations" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition">332 Presentations</a>
-          <a href="/class10-science.html" class="px-3 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition" title="Free NCERT Class 10 Science revision sheets">Class 10</a>
-      <a href="/explore" class="px-3 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition" title="Full site map and learning paths">Explore</a>
+    <nav id="mainTopNav" aria-label="Main navigation" class="flex flex-wrap items-center gap-4 md:gap-5 lg:gap-6">
+      <a href="/" class="ph-nav-link">Home</a>
+      <a href="/?sim=circular" class="ph-nav-link">Simulations (<span class="sim-count-number">27</span>)</a>
+      <a href="/labs" class="ph-nav-link ph-nav-active">Lab Guides</a>
+      <a href="/formulas" class="ph-nav-link">Formulas</a>
+      <a href="/blog" class="ph-nav-link">Blog</a>
+      <a href="/presentations" class="ph-nav-link">Presentations</a>
+      <a href="/class10-science.html" class="ph-nav-link">Class 10</a>
+      <a href="/explore" class="ph-nav-link">Explore</a>
     </nav>
   </div>
 </header>
@@ -157,7 +164,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <a href="/labs/magnet" class="glass-card p-4 rounded-xl hover:border-cyan-500/50 transition block">
       <div class="text-[11px] font-mono text-cyan-400">Class XII Physics</div>
-      <div class="font-bold text-sm text-white mt-0.5">Magnetic Lorentz Force</div>
+      <div class="font-bold text-sm text-white mt-0.5">Magnetic Lorentz Force 3D</div>
       <div class="text-xs text-slate-400 mt-1 line-clamp-2">Moving Charges and Magnetism</div>
     </a>
 <a href="/labs/galv" class="glass-card p-4 rounded-xl hover:border-cyan-500/50 transition block">
@@ -184,7 +191,7 @@
     </div>
     <div class="flex flex-wrap items-center gap-4">
       <a href="/" class="hover:text-cyan-300">Simulations Lab</a>
-      <a href="/labs" class="hover:text-cyan-300"><span class="sim-count-number">26</span> Lab Guides</a>
+      <a href="/labs" class="hover:text-cyan-300"><span class="sim-count-number">27</span> Lab Guides</a>
       <a href="/formulas" class="hover:text-emerald-300">Formulas &amp; Derivations</a>
       <a href="/presentations" class="hover:text-indigo-300">Presentations</a>
       <a href="https://whatsapp.com/channel/0029Vb81ejl35fM0U1ujrP2y" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 font-medium">WhatsApp Channel</a>

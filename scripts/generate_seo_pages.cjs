@@ -560,6 +560,26 @@ const SIMS = [
       ['Why do both heavy-nucleus fission and light-nucleus fusion release energy?', 'Products in both reactions have higher BE/A than reactants, reducing total mass and releasing Δm·c².']
     ],
     related: ['rutherford', 'photo', 'diode']
+  },
+  {
+    id: 'engine',
+    title: '4-Stroke IC Engine: Working Cycle, Otto P–V Diagram & 3D Exploded View',
+    shortName: '4-Stroke Engine & Exploded View',
+    level: 'Class XI Physics',
+    chapter: 'Thermodynamics & Heat Engines',
+    chapterRef: '11-12',
+    summary: 'Explore a 4-cylinder inline petrol engine (1-3-4-2 firing order) with live Intake, Compression, Power & Exhaust strokes, synchronized Otto Cycle P–V indicator diagram, and an interactive 3D-isometric Exploded Assembly view.',
+    formulas: [
+      '\\eta_{\\text{Otto}} = 1 - \\frac{1}{r^{\\gamma - 1}},\\quad r = \\frac{V_{\\max}}{V_{\\min}}',
+      'W_{\\text{net}} = \\oint P\\,dV = Q_{\\text{in}} - Q_{\\text{out}},\\quad P V^\\gamma = \\text{constant (Adiabatic)}'
+    ],
+    variables: ['Mode (Working vs 3D Exploded)', 'View (4-Cyl 1-3-4-2 vs Single + P-V)', 'Engine Speed (RPM)', 'Compression Ratio r', 'Explode Separation (%)'],
+    examFocus: 'Core NCERT Class 11 Thermodynamics: relate P–V loop area to net mechanical work per cycle, explain adiabatic compression/expansion vs isochoric heat addition, and compute efficiency from compression ratio r.',
+    faqs: [
+      ['Why does a 4-stroke engine need a flywheel?', 'Only 1 of the 4 strokes (Power) produces positive work; the flywheel stores rotational kinetic energy to carry the piston through Exhaust, Intake, and Compression.'],
+      ['Why does camshaft rotate at half the crankshaft speed?', 'One complete 4-stroke cycle takes two full crankshaft revolutions (720°), while each valve opens once per cycle (360° of cam rotation).']
+    ],
+    related: ['circular', 'shm', 'projectile']
   }
 ];
 
@@ -1116,8 +1136,11 @@ fs.writeFileSync(path.join(ROOT, 'formulas.html'), formulasPageHtml, 'utf8');
 // 4. Build sitemap.xml covering ALL routes
 const urls = [
   { loc: `${DOMAIN}/`, priority: '1.0', freq: 'weekly' },
+  { loc: `${DOMAIN}/blog`, priority: '0.90', freq: 'weekly' },
+  { loc: `${DOMAIN}/explore`, priority: '0.95', freq: 'weekly' },
   { loc: `${DOMAIN}/presentations`, priority: '0.95', freq: 'weekly' },
   { loc: `${DOMAIN}/formulas`, priority: '0.95', freq: 'weekly' },
+  { loc: `${DOMAIN}/class10-science.html`, priority: '0.90', freq: 'weekly' },
   { loc: `${DOMAIN}/labs`, priority: '0.90', freq: 'weekly' },
   { loc: `${DOMAIN}/standalone`, priority: '0.75', freq: 'monthly' },
   { loc: `${DOMAIN}/hydraulics/`, priority: '0.75', freq: 'monthly' },
