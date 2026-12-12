@@ -422,6 +422,7 @@
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
   <script defer src="/_vercel/speed-insights/script.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 </head>
 <body class="cosmic-dark bg-[#050a14] text-slate-100 h-screen flex flex-col font-sans overflow-hidden selection:bg-sky-200 selection:text-slate-900">
   <a href="#stageSection" class="skip-link">Skip to simulation</a>
@@ -1032,6 +1033,7 @@
 
       <div class="arch-dark-viewport relative flex-1 min-h-0 bg-space-950 flex items-center justify-center overflow-hidden" id="canvasContainer">
         <canvas id="simCanvas" class="w-full h-full cursor-crosshair" role="img" aria-label="Interactive physics simulation canvas" tabindex="0">Your browser does not support canvas. All simulations remain listed in the Simulations panel.</canvas>
+        <div id="engine3dOverlay" class="hidden absolute inset-0 z-20 bg-[#050a14] flex flex-col"></div>
 
         <!-- Hidden legacy HUD container for backward compatibility -->
         <div id="hudBox" class="hidden">
@@ -15904,6 +15906,24 @@ const rutherfordSim = {
       explode: 0.72,            // 0..1 exploded factor
       autoExplodeDir: 0,
       selectedPart: 'piston',
+      camYaw: -0.62,
+      camPitch: 0.36,
+      camZoom: 1.05,
+      panX: 0,
+      panY: 0,
+      panZ: 0,
+      _tYaw: -0.62,
+      _tPitch: 0.36,
+      _tZoom: 1.05,
+      _tPanX: 0,
+      _tPanY: 0,
+      _tPanZ: 0,
+      _3d: null,                // WebGL Three.js scene state
+      _dragging3d: false,
+      _panning3d: false,
+      _dragMoved: false,
+      _lastDragX: 0,
+      _lastDragY: 0,
       _partBoxes: [],
       _particles: [],
 
@@ -15921,8 +15941,338 @@ const rutherfordSim = {
       presets: {
         "4-Cylinder Working (1-3-4-2)": { mode: 'working', cylView: 'inline4', rpm: 900, compRatio: 10.0 },
         "Single Cutaway + P-V Diagram": { mode: 'working', cylView: 'single', rpm: 700, compRatio: 10.5 },
-        "Exploded 3D Assembly (75%)": { mode: 'exploded', explode: 0.75, selectedPart: 'piston' },
+        "3D Exploded Engine (Interactive)": { mode: 'exploded', explode: 0.75, camYaw: -0.62, camPitch: 0.36, camZoom: 1.05, panX: 0, panY: 0, panZ: 0, _tYaw: -0.62, _tPitch: 0.36, _tZoom: 1.05, _tPanX: 0, _tPanY: 0, _tPanZ: 0, selectedPart: 'piston' },
         "High Compression Sport (r=13)": { mode: 'working', cylView: 'single', rpm: 1800, compRatio: 13.0 }
+      },
+
+      init3D(ov) {
+        if (typeof THREE === 'undefined' || this._3d) return;
+        ov.innerHTML = `<div id="engine3dCanvasHost" class="relative w-full h-full flex-1 cursor-grab active:cursor-grabbing select-none"></div>
+          <div id="engine3dCard" class="hidden sm:block absolute top-3 right-3 w-64 rounded-xl bg-[#0a1324]/90 backdrop-blur-md border border-cyan-500/35 p-3.5 shadow-2xl pointer-events-none"></div>
+          <div class="px-3 py-1.5 bg-[#070b14] border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+            <span><strong>3D Controls:</strong> Drag to rotate 360° &bull; Scroll / Pinch to zoom &bull; Right-drag to pan &bull; Click any part</span>
+            <span id="engine3dActiveBadge" class="font-mono text-cyan-300 font-semibold">Selected: Pistons</span>
+          </div>`;
+
+        const host = document.getElementById('engine3dCanvasHost');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x050a14);
+
+        const camera = new THREE.PerspectiveCamera(40, Math.max(1, host.clientWidth) / Math.max(1, host.clientHeight), 0.1, 100);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(Math.max(100, host.clientWidth), Math.max(100, host.clientHeight));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
+        host.appendChild(renderer.domElement);
+
+        // Studio 3-point + hemisphere metallic lighting
+        scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.85));
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+        keyLight.position.set(7, 10, 8);
+        scene.add(keyLight);
+        const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
+        rimLight.position.set(-8, 4, -7);
+        scene.add(rimLight);
+        const warmFill = new THREE.DirectionalLight(0xfbbf24, 0.45);
+        warmFill.position.set(4, -7, 5);
+        scene.add(warmFill);
+
+        // Subtle studio floor grid
+        const grid = new THREE.GridHelper(16, 24, 0x1e3a5f, 0x0f172a);
+        grid.position.y = -5.4;
+        scene.add(grid);
+
+        const makeMat = (hex, metal, rough) => new THREE.MeshStandardMaterial({ color: hex, metalness: metal, roughness: rough });
+        const matAlum = makeMat(0xcbd5e1, 0.85, 0.28);
+        const matBlock = makeMat(0x475569, 0.78, 0.42);
+        const matHead = makeMat(0x64748b, 0.8, 0.36);
+        const matSteel = makeMat(0x94a3b8, 0.92, 0.22);
+        const matDarkSteel = makeMat(0x1e293b, 0.82, 0.45);
+        const matCeramic = makeMat(0xf8fafc, 0.1, 0.25);
+        const matRed = makeMat(0xef4444, 0.35, 0.4);
+        const matCopper = makeMat(0xd97706, 0.88, 0.28);
+        const matBlue = makeMat(0x0284c7, 0.65, 0.32);
+
+        const groups = {};
+        const addGroup = (id, yBase, yExplode) => {
+          const g = new THREE.Group();
+          g.userData = { partId: id, yBase, yExplode };
+          scene.add(g);
+          groups[id] = g;
+          return g;
+        };
+
+        const xs = [-1.95, -0.65, 0.65, 1.95];
+
+        // 1. Spark Plugs & Ignition Coils
+        const gSpark = addGroup('spark', 2.9, 5.2);
+        xs.forEach(x => {
+          const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.42, 16), matRed.clone());
+          boot.position.set(x, 0.45, 0);
+          const cer = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.45, 16), matCeramic.clone());
+          cer.position.set(x, 0.05, 0);
+          const hex = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.16, 6), matSteel.clone());
+          hex.position.set(x, -0.22, 0);
+          const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.24, 12), matDarkSteel.clone());
+          tip.position.set(x, -0.4, 0);
+          gSpark.add(boot, cer, hex, tip);
+        });
+
+        // 2. Dual Overhead Camshafts + 16 Cam Lobes + Timing Sprockets
+        const gCam = addGroup('cam', 2.15, 3.8);
+        [-0.48, 0.48].forEach(z => {
+          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 5.3, 18), matSteel.clone());
+          shaft.rotation.z = Math.PI / 2;
+          shaft.position.set(0, 0, z);
+          gCam.add(shaft);
+          // Timing sprocket at front (-x)
+          const gear = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.16, 24), matCopper.clone());
+          gear.rotation.z = Math.PI / 2;
+          gear.position.set(-2.75, 0, z);
+          gCam.add(gear);
+          xs.forEach((x, idx) => {
+            [-0.22, 0.22].forEach(dx => {
+              const lobe = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.12, 16), matAlum.clone());
+              lobe.rotation.z = Math.PI / 2;
+              lobe.scale.set(1.35, 1, 0.9);
+              lobe.rotation.x = idx * 1.1;
+              lobe.position.set(x + dx, 0, z);
+              gCam.add(lobe);
+            });
+          });
+        });
+
+        // 3. Cylinder Head + 8 Poppet Valves + Springs
+        const gHead = addGroup('head', 1.4, 2.35);
+        const headBody = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.72, 1.85), matHead.clone());
+        gHead.add(headBody);
+        xs.forEach(x => {
+          [-0.45, 0.45].forEach((z, vi) => {
+            const vMat = (vi === 0 ? matBlue : matRed).clone();
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.75, 10), matSteel.clone());
+            stem.position.set(x, -0.05, z);
+            const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.08, 16), vMat);
+            disc.position.set(x, -0.42, z);
+            gHead.add(stem, disc);
+            for (let si = 0; si < 4; si++) {
+              const coil = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.02, 8, 16), matCopper.clone());
+              coil.rotation.x = Math.PI / 2;
+              coil.position.set(x, 0.16 + si * 0.09, z);
+              gHead.add(coil);
+            }
+          });
+        });
+
+        // 4. 4-Cylinder Engine Block + Honed Liners + Cooling Fins
+        const gBlock = addGroup('block', 0.2, 0.55);
+        const blockCore = new THREE.Mesh(new THREE.BoxGeometry(5.25, 1.65, 1.9), matBlock.clone());
+        gBlock.add(blockCore);
+        for (let fi = -2; fi <= 2; fi++) {
+          const fin = new THREE.Mesh(new THREE.BoxGeometry(5.36, 0.08, 2.08), matDarkSteel.clone());
+          fin.position.y = fi * 0.28;
+          gBlock.add(fin);
+        }
+        xs.forEach(x => {
+          const bore = new THREE.Mesh(new THREE.CylinderGeometry(0.51, 0.51, 1.72, 24), matDarkSteel.clone());
+          bore.position.set(x, 0, 0);
+          gBlock.add(bore);
+        });
+
+        // 5. Pistons + 3 Compression Rings + Wrist Pins
+        const gPiston = addGroup('piston', 0.15, -1.15);
+        xs.forEach((x, idx) => {
+          const py = (idx === 0 || idx === 3) ? 0.25 : -0.25;
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.68, 24), matAlum.clone());
+          body.position.set(x, py, 0);
+          gPiston.add(body);
+          for (let r = 0; r < 3; r++) {
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.022, 8, 28), matDarkSteel.clone());
+            ring.rotation.x = Math.PI / 2;
+            ring.position.set(x, py + 0.22 - r * 0.11, 0);
+            gPiston.add(ring);
+          }
+          const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.82, 14), matSteel.clone());
+          pin.rotation.x = Math.PI / 2;
+          pin.position.set(x, py - 0.08, 0);
+          gPiston.add(pin);
+        });
+
+        // 6. Forged Connecting Rods + Big-End Bearing Caps
+        const gConrod = addGroup('conrod', -0.9, -2.45);
+        xs.forEach((x, idx) => {
+          const py = (idx === 0 || idx === 3) ? 0.22 : -0.22;
+          const beam = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.25, 0.12), matSteel.clone());
+          beam.position.set(x, py, 0);
+          const bigEnd = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.24, 18), matCopper.clone());
+          bigEnd.rotation.z = Math.PI / 2;
+          bigEnd.position.set(x, py - 0.62, 0);
+          const smallEnd = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.22, 16), matAlum.clone());
+          smallEnd.rotation.z = Math.PI / 2;
+          smallEnd.position.set(x, py + 0.62, 0);
+          gConrod.add(beam, bigEnd, smallEnd);
+        });
+
+        // 7. 4-Throw Counterweighted Crankshaft + Front Timing Sprocket
+        const gCrank = addGroup('crank', -1.8, -3.75);
+        const mainAxis = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 5.9, 18), matSteel.clone());
+        mainAxis.rotation.z = Math.PI / 2;
+        gCrank.add(mainAxis);
+        const crankGear = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.16, 20), matCopper.clone());
+        crankGear.rotation.z = Math.PI / 2;
+        crankGear.position.set(-2.95, 0, 0);
+        gCrank.add(crankGear);
+        xs.forEach((x, idx) => {
+          const throwDir = (idx === 0 || idx === 3) ? 1 : -1;
+          const crankPin = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.42, 16), matCopper.clone());
+          crankPin.rotation.z = Math.PI / 2;
+          crankPin.position.set(x, throwDir * 0.36, 0);
+          gCrank.add(crankPin);
+          [-0.26, 0.26].forEach(dx => {
+            const web = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.85, 0.44), matDarkSteel.clone());
+            web.position.set(x + dx, throwDir * 0.1, 0);
+            gCrank.add(web);
+          });
+        });
+
+        // 8. Toothed Flywheel (coaxial rear +X) & Oil Sump Pan (-Y)
+        const gFly = addGroup('flywheel', -2.65, -5.15);
+        const sump = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.55, 1.85), matDarkSteel.clone());
+        sump.position.y = -0.25;
+        gFly.add(sump);
+        const fwGroup = new THREE.Group();
+        const fwDisc = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.18, 0.22, 36), matHead.clone());
+        fwDisc.rotation.z = Math.PI / 2;
+        const fwRing = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.08, 10, 36), matCopper.clone());
+        fwRing.rotation.y = Math.PI / 2;
+        fwGroup.add(fwDisc, fwRing);
+        fwGroup.userData = { partId: 'flywheel' };
+        scene.add(fwGroup);
+        groups._fwAxial = fwGroup;
+
+        // Dashed 3D Cylinder Axis Alignment Guides
+        const guideMat = new THREE.LineDashedMaterial({ color: 0x38bdf8, dashSize: 0.22, gapSize: 0.18, transparent: true, opacity: 0.35 });
+        xs.forEach(x => {
+          const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, -4.2, 0), new THREE.Vector3(x, 5.5, 0)]);
+          const line = new THREE.Line(geo, guideMat);
+          line.computeLineDistances();
+          scene.add(line);
+        });
+
+        // Pointer + Wheel + Raycaster directly on WebGL canvas
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        const dom = renderer.domElement;
+
+        const pickPart = (clientX, clientY) => {
+          const rect = dom.getBoundingClientRect();
+          pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(Object.values(groups), true);
+          if (hits.length) {
+            let obj = hits[0].object;
+            while (obj && !obj.userData?.partId) obj = obj.parent;
+            if (obj?.userData?.partId) {
+              this.selectedPart = obj.userData.partId;
+              this.update3DCard();
+            }
+          }
+        };
+
+        dom.style.touchAction = 'none';
+        dom.style.userSelect = 'none';
+        dom.addEventListener('contextmenu', (e) => e.preventDefault());
+        dom.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          try { dom.setPointerCapture(e.pointerId); } catch (_) {}
+          this._dragging3d = true;
+          this._panning3d = (e.button === 2 || e.shiftKey);
+          this._dragMoved = false;
+          this._lastDragX = e.clientX;
+          this._lastDragY = e.clientY;
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!this._dragging3d || this.mode !== 'exploded' || (typeof state !== 'undefined' && state.activeSim !== 'engine')) return;
+          const dx = Math.max(-40, Math.min(40, e.clientX - this._lastDragX));
+          const dy = Math.max(-40, Math.min(40, e.clientY - this._lastDragY));
+          if (Math.abs(dx) + Math.abs(dy) > 3) this._dragMoved = true;
+          if (this._panning3d) {
+            const k = 0.004 / Math.max(0.45, this._tZoom);
+            const cy = Math.cos(this._tYaw), sy = Math.sin(this._tYaw);
+            const cp = Math.cos(this._tPitch), sp = Math.sin(this._tPitch);
+            this._tPanX += (-dx * cy + dy * (-sp * sy)) * k;
+            this._tPanY += (dy * cp) * k;
+            this._tPanZ += (dx * sy + dy * (-sp * cy)) * k;
+          } else {
+            this._tYaw -= dx * 0.0025;
+            this._tPitch = Math.max(-1.2, Math.min(1.2, this._tPitch + dy * 0.0025));
+          }
+          this._lastDragX = e.clientX;
+          this._lastDragY = e.clientY;
+        });
+        window.addEventListener('pointerup', (e) => {
+          if (!this._dragging3d) return;
+          try { dom.releasePointerCapture(e.pointerId); } catch (_) {}
+          const moved = this._dragMoved;
+          this._dragging3d = false;
+          if (!moved && this.mode === 'exploded') pickPart(e.clientX, e.clientY);
+        });
+        dom.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const rect = dom.getBoundingClientRect();
+          const ndcX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+          const ndcY = -((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
+          const oldZoom = this._tZoom;
+          const dyClamped = Math.max(-180, Math.min(180, e.deltaY));
+          const newZoom = Math.max(0.45, Math.min(2.8, oldZoom * Math.exp(-dyClamped * 0.00085)));
+          const distOld = 12.5 / oldZoom;
+          const distNew = 12.5 / newZoom;
+          const deltaDist = distOld - distNew;
+          const tanHalfFov = Math.tan((40 * Math.PI) / 360);
+          const aspect = Math.max(1, rect.width) / Math.max(1, rect.height);
+          const sr = ndcX * tanHalfFov * aspect * deltaDist;
+          const su = ndcY * tanHalfFov * deltaDist;
+          const cy = Math.cos(this._tYaw), sy = Math.sin(this._tYaw);
+          const cp = Math.cos(this._tPitch), sp = Math.sin(this._tPitch);
+          // Shift target along camera right & up vectors so cursor point stays fixed
+          this._tPanX += sr * cy + su * (-sp * sy);
+          this._tPanY += su * cp;
+          this._tPanZ += sr * (-sy) + su * (-sp * cy);
+          this._tZoom = newZoom;
+          const lbl = document.getElementById('valEngZoom');
+          if (lbl) lbl.textContent = `${this._tZoom.toFixed(2)}×`;
+          const rng = document.getElementById('ctrlEngZoom');
+          if (rng) rng.value = String(this._tZoom);
+        }, { passive: false });
+
+        this._3d = { scene, camera, renderer, host, groups };
+        this.update3DCard();
+      },
+
+      update3DCard() {
+        const part = this.PARTS.find(p => p.id === this.selectedPart) || this.PARTS[4];
+        const card = document.getElementById('engine3dCard');
+        const badge = document.getElementById('engine3dActiveBadge');
+        if (badge) badge.textContent = `Selected: ${part.name.split('&')[0].trim()}`;
+        if (card) {
+          card.innerHTML = `<div class="text-[10px] font-mono text-cyan-400 uppercase tracking-wider">Selected Component</div>
+            <div class="text-sm font-bold text-white mt-0.5">${part.name}</div>
+            <div class="text-[10.5px] font-mono text-amber-300 mt-1">${part.mat}</div>
+            <p class="text-[11px] text-slate-300 leading-relaxed mt-2">${part.role}</p>`;
+        }
+      },
+
+      syncOverlay() {
+        const ov = document.getElementById('engine3dOverlay');
+        if (!ov) return;
+        const use3d = (typeof THREE !== 'undefined' && typeof state !== 'undefined' && state.activeSim === 'engine' && this.mode === 'exploded');
+        if (use3d) {
+          ov.classList.remove('hidden');
+          this.init3D(ov);
+        } else {
+          ov.classList.add('hidden');
+        }
       },
 
       init() {
@@ -15932,6 +16282,7 @@ const rutherfordSim = {
         for (let i = 0; i < 24; i++) {
           this._particles.push({ x: Math.random(), y: Math.random(), vx: (Math.random() - 0.5) * 0.4, vy: Math.random() * 0.5 + 0.2, life: Math.random() });
         }
+        this.syncOverlay();
       },
 
       reset() {
@@ -16175,164 +16526,241 @@ const rutherfordSim = {
       },
 
       renderExplodedView(w, h) {
+        this.syncOverlay();
+        if (typeof THREE !== 'undefined' && this._3d) {
+          const { scene, camera, renderer, host, groups } = this._3d;
+          const hw = Math.max(100, host.clientWidth || w);
+          const hh = Math.max(100, host.clientHeight || h);
+          if (Math.abs(renderer.domElement.width - hw * Math.min(window.devicePixelRatio || 1, 2)) > 4 ||
+              Math.abs(renderer.domElement.height - hh * Math.min(window.devicePixelRatio || 1, 2)) > 4) {
+            camera.aspect = hw / hh;
+            camera.updateProjectionMatrix();
+            renderer.setSize(hw, hh);
+          }
+          const ex = this.explode;
+          for (const id of Object.keys(groups)) {
+            const g = groups[id];
+            if (id === '_fwAxial') {
+              const crankG = groups.crank;
+              g.position.set(3.05 + 1.45 * ex, crankG ? crankG.position.y : -1.8, 0);
+            } else {
+              g.position.y = g.userData.yBase + (g.userData.yExplode - g.userData.yBase) * ex;
+            }
+            const partKey = id === '_fwAxial' ? 'flywheel' : id;
+            const isSel = this.selectedPart === partKey;
+            g.traverse((child) => {
+              if (child.isMesh && child.material && child.material.emissive) {
+                child.material.emissive.setHex(isSel ? 0x0ea5e9 : 0x000000);
+                child.material.emissiveIntensity = isSel ? 0.42 : 0;
+              }
+            });
+          }
+          // Smooth exponential camera damping (SolidWorks / Fusion360 feel)
+          const damp = 0.16;
+          this.camYaw += (this._tYaw - this.camYaw) * damp;
+          this.camPitch += (this._tPitch - this.camPitch) * damp;
+          this.camZoom += (this._tZoom - this.camZoom) * damp;
+          this.panX += (this._tPanX - this.panX) * damp;
+          this.panY += (this._tPanY - this.panY) * damp;
+          this.panZ += (this._tPanZ - this.panZ) * damp;
+          const dist = 12.5 / Math.max(0.45, this.camZoom);
+          const cp = Math.cos(this.camPitch), sp = Math.sin(this.camPitch);
+          const cy = Math.cos(this.camYaw), sy = Math.sin(this.camYaw);
+          camera.position.set(
+            this.panX + dist * cp * sy,
+            this.panY + dist * sp,
+            this.panZ + dist * cp * cy
+          );
+          camera.lookAt(this.panX, this.panY, this.panZ);
+          renderer.render(scene, camera);
+          return;
+        }
         const narrow = w < 640;
         const ex = this.explode; // 0..1
         this._partBoxes = [];
 
-        // Isometric projection helper (cx, cy center)
-        const baseCx = narrow ? w * 0.5 : w * 0.42;
+        const baseCx = narrow ? w * 0.5 : w * 0.39;
         const baseCy = h * 0.52;
-        const scale = Math.min(w / (narrow ? 420 : 720), h / 500);
+        const scale = Math.min(w / (narrow ? 400 : 680), h / 460) * this.camZoom;
+        const cy = Math.cos(this.camYaw), sy = Math.sin(this.camYaw);
+        const cp = Math.cos(this.camPitch), sp = Math.sin(this.camPitch);
+        const fov = 560;
 
-        const drawIsoBox = (cx, cy, bw, bd, bh, topCol, leftCol, rightCol, strokeCol) => {
-          const dx = bw * 0.5;
-          const dy = bd * 0.25;
-          // Top face
-          ctx.beginPath();
-          ctx.moveTo(cx, cy - dy);
-          ctx.lineTo(cx + dx, cy);
-          ctx.lineTo(cx, cy + dy);
-          ctx.lineTo(cx - dx, cy);
-          ctx.closePath();
-          ctx.fillStyle = topCol; ctx.fill();
-          ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.2; ctx.stroke();
-          // Left face
-          ctx.beginPath();
-          ctx.moveTo(cx - dx, cy);
-          ctx.lineTo(cx, cy + dy);
-          ctx.lineTo(cx, cy + dy + bh);
-          ctx.lineTo(cx - dx, cy + bh);
-          ctx.closePath();
-          ctx.fillStyle = leftCol; ctx.fill(); ctx.stroke();
-          // Right face
-          ctx.beginPath();
-          ctx.moveTo(cx + dx, cy);
-          ctx.lineTo(cx, cy + dy);
-          ctx.lineTo(cx, cy + dy + bh);
-          ctx.lineTo(cx + dx, cy + bh);
-          ctx.closePath();
-          ctx.fillStyle = rightCol; ctx.fill(); ctx.stroke();
+        // True 3D rotation (Yaw around Y, Pitch around X) + perspective projection
+        const proj = (x, y, z) => {
+          const x1 = x * cy - z * sy;
+          const z1 = x * sy + z * cy;
+          const y2 = y * cp - z1 * sp;
+          const z2 = y * sp + z1 * cp;
+          const persp = fov / Math.max(180, fov + z2 * scale);
+          return { x: baseCx + x1 * scale * persp, y: baseCy + y2 * scale * persp, z: z2, s: scale * persp };
         };
 
-        // Central vertical explosion alignment guides
+        const drawQuad3D = (pts, col, strokeCol) => {
+          const p = pts.map(v => proj(v[0], v[1], v[2]));
+          ctx.beginPath();
+          ctx.moveTo(p[0].x, p[0].y);
+          for (let i = 1; i < p.length; i++) ctx.lineTo(p[i].x, p[i].y);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.1; ctx.stroke(); }
+        };
+
+        const drawBox3D = (cx, cy0, cz, bw, bh, bd, cols, strokeCol) => {
+          const hx = bw / 2, hy = bh / 2, hz = bd / 2;
+          const v = [
+            [cx - hx, cy0 - hy, cz - hz], [cx + hx, cy0 - hy, cz - hz],
+            [cx + hx, cy0 + hy, cz - hz], [cx - hx, cy0 + hy, cz - hz],
+            [cx - hx, cy0 - hy, cz + hz], [cx + hx, cy0 - hy, cz + hz],
+            [cx + hx, cy0 + hy, cz + hz], [cx - hx, cy0 + hy, cz + hz]
+          ];
+          const faces = [
+            { idx: [0, 1, 2, 3], c: cols[0] }, // front
+            { idx: [4, 5, 6, 7], c: cols[1] }, // back
+            { idx: [0, 1, 5, 4], c: cols[2] }, // top
+            { idx: [3, 2, 6, 7], c: cols[3] }, // bottom
+            { idx: [0, 3, 7, 4], c: cols[4] }, // left
+            { idx: [1, 2, 6, 5], c: cols[5] }  // right
+          ];
+          faces.sort((a, b) => {
+            const za = a.idx.reduce((s, i) => s + proj(...v[i]).z, 0) / 4;
+            const zb = b.idx.reduce((s, i) => s + proj(...v[i]).z, 0) / 4;
+            return zb - za;
+          });
+          for (const f of faces) drawQuad3D(f.idx.map(i => v[i]), f.c, strokeCol);
+        };
+
+        const drawCyl3D = (cx, cy0, cz, r, hh, colBody, colCap, strokeCol) => {
+          const pTop = proj(cx, cy0 - hh / 2, cz);
+          const pBot = proj(cx, cy0 + hh / 2, cz);
+          const rx = Math.max(2, r * pTop.s);
+          const ry = Math.max(1.5, rx * Math.max(0.25, Math.abs(Math.sin(this.camPitch)) * 0.85));
+          const g = ctx.createLinearGradient(pTop.x - rx, pTop.y, pTop.x + rx, pTop.y);
+          g.addColorStop(0, '#334155');
+          g.addColorStop(0.35, colBody);
+          g.addColorStop(0.7, '#94a3b8');
+          g.addColorStop(1, '#1e293b');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(pTop.x - rx, pTop.y);
+          ctx.lineTo(pBot.x - rx, pBot.y);
+          ctx.ellipse(pBot.x, pBot.y, rx, ry, 0, Math.PI, 0, true);
+          ctx.lineTo(pTop.x + rx, pTop.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.1; ctx.stroke();
+          ctx.beginPath();
+          ctx.ellipse(pTop.x, pTop.y, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fillStyle = colCap; ctx.fill(); ctx.stroke();
+        };
+
+        // 3D Axis Alignment Guides
         ctx.save();
         ctx.setLineDash([4, 5]);
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-        ctx.lineWidth = 1.2;
-        for (let i = -1.5; i <= 1.5; i += 1) {
-          const gx = baseCx + i * 36 * scale;
-          ctx.beginPath();
-          ctx.moveTo(gx, baseCy - 185 * scale);
-          ctx.lineTo(gx, baseCy + 175 * scale);
-          ctx.stroke();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+        ctx.lineWidth = 1.1;
+        for (let c = -1.5; c <= 1.5; c += 1) {
+          const a = proj(c * 44, -185, 0), b = proj(c * 44, 175, 0);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
         }
         ctx.restore();
 
-        // Layer offsets along vertical axis scaled by explode factor
         const layers = [
-          { id: 'flywheel', off: 138, h: 24 },
-          { id: 'crank', off: 96, h: 22 },
-          { id: 'conrod', off: 54, h: 26 },
-          { id: 'piston', off: 12, h: 26 },
-          { id: 'block', off: -32, h: 52 },
-          { id: 'head', off: -86, h: 24 },
-          { id: 'cam', off: -124, h: 16 },
-          { id: 'spark', off: -158, h: 16 }
+          { id: 'flywheel', y: 140 },
+          { id: 'crank', y: 98 },
+          { id: 'conrod', y: 56 },
+          { id: 'piston', y: 12 },
+          { id: 'block', y: -34 },
+          { id: 'head', y: -88 },
+          { id: 'cam', y: -126 },
+          { id: 'spark', y: -160 }
         ];
+        // Depth-sort layers by projected center Z
+        const sortedLayers = layers
+          .map(l => ({ ...l, py: l.y * ex, pz: proj(0, l.y * ex, 0).z }))
+          .sort((a, b) => b.pz - a.pz);
 
-        for (const lyr of layers) {
-          const y = baseCy + lyr.off * ex * scale;
+        for (const lyr of sortedLayers) {
+          const y = lyr.py;
           const isSel = this.selectedPart === lyr.id;
-          const stroke = isSel ? '#22d3ee' : 'rgba(148, 163, 184, 0.55)';
-          const boxW = 190 * scale;
-          const boxD = 78 * scale;
+          const stroke = isSel ? '#22d3ee' : 'rgba(148, 163, 184, 0.5)';
 
           if (lyr.id === 'flywheel') {
-            // Flywheel disc + Oil Pan
-            drawIsoBox(baseCx, y + 6 * scale, boxW, boxD, 16 * scale, '#1e293b', '#0f172a', '#334155', stroke);
+            drawBox3D(0, y + 10, 0, 195, 20, 74, ['#1e293b', '#0f172a', '#334155', '#020617', '#1e293b', '#0f172a'], stroke);
+            const fw = proj(-116, y, 0);
             ctx.beginPath();
-            ctx.ellipse(baseCx - boxW * 0.56, y, 22 * scale, 34 * scale, 0, 0, Math.PI * 2);
-            ctx.fillStyle = isSel ? '#0891b2' : '#475569';
-            ctx.fill();
-            ctx.strokeStyle = stroke; ctx.lineWidth = 1.8; ctx.stroke();
+            ctx.ellipse(fw.x, fw.y, Math.max(8, 16 * fw.s), Math.max(14, 34 * fw.s), 0, 0, Math.PI * 2);
+            ctx.fillStyle = isSel ? '#0891b2' : '#475569'; ctx.fill();
+            ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke();
           } else if (lyr.id === 'crank') {
-            // 4-throw crankshaft
+            const pts = [[-105, y, 0], [-66, y - 14, 0], [-22, y + 14, 0], [22, y + 14, 0], [66, y - 14, 0], [105, y, 0]].map(v => proj(...v));
             ctx.strokeStyle = isSel ? '#22d3ee' : '#cbd5e1';
-            ctx.lineWidth = 7 * scale;
+            ctx.lineWidth = Math.max(4, 7 * pts[0].s);
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
             ctx.beginPath();
-            ctx.moveTo(baseCx - 85 * scale, y);
-            ctx.lineTo(baseCx - 55 * scale, y - 10 * scale);
-            ctx.lineTo(baseCx - 20 * scale, y + 10 * scale);
-            ctx.lineTo(baseCx + 20 * scale, y + 10 * scale);
-            ctx.lineTo(baseCx + 55 * scale, y - 10 * scale);
-            ctx.lineTo(baseCx + 85 * scale, y);
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
             ctx.stroke();
           } else if (lyr.id === 'conrod') {
             for (let c = -1.5; c <= 1.5; c += 1) {
-              const px = baseCx + c * 40 * scale;
+              const p1 = proj(c * 44, y - 16, 0), p2 = proj(c * 44, y + 16, 0);
               ctx.strokeStyle = isSel ? '#38bdf8' : '#94a3b8';
-              ctx.lineWidth = 5 * scale;
-              ctx.beginPath(); ctx.moveTo(px, y - 14 * scale); ctx.lineTo(px, y + 14 * scale); ctx.stroke();
-              ctx.beginPath(); ctx.arc(px, y + 14 * scale, 5 * scale, 0, Math.PI * 2); ctx.fillStyle = '#fbbf24'; ctx.fill();
+              ctx.lineWidth = Math.max(3, 5 * p1.s);
+              ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+              ctx.beginPath(); ctx.arc(p2.x, p2.y, Math.max(3, 6 * p2.s), 0, Math.PI * 2);
+              ctx.fillStyle = '#fbbf24'; ctx.fill();
             }
           } else if (lyr.id === 'piston') {
             for (let c = -1.5; c <= 1.5; c += 1) {
-              const px = baseCx + c * 40 * scale;
-              drawIsoBox(px, y - 10 * scale, 28 * scale, 28 * scale, 22 * scale, '#e2e8f0', '#94a3b8', '#cbd5e1', stroke);
+              drawCyl3D(c * 44, y, 0, 15, 28, '#cbd5e1', '#e2e8f0', stroke);
             }
           } else if (lyr.id === 'block') {
-            drawIsoBox(baseCx, y - 22 * scale, boxW, boxD, 50 * scale, '#334155', '#1e293b', '#475569', stroke);
-            // 4 cylinder bores on top face
+            drawBox3D(0, y, 0, 196, 54, 76, ['#334155', '#1e293b', '#475569', '#0f172a', '#1e293b', '#334155'], stroke);
             for (let c = -1.5; c <= 1.5; c += 1) {
-              const px = baseCx + c * 36 * scale;
-              ctx.beginPath();
-              ctx.ellipse(px, y - 22 * scale, 13 * scale, 6.5 * scale, 0, 0, Math.PI * 2);
-              ctx.fillStyle = '#050a14'; ctx.fill();
-              ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1; ctx.stroke();
+              const bore = proj(c * 44, y - 27, 0);
+              const rx = Math.max(4, 15 * bore.s), ry = Math.max(2, rx * Math.max(0.25, Math.abs(Math.sin(this.camPitch)) * 0.85));
+              ctx.beginPath(); ctx.ellipse(bore.x, bore.y, rx, ry, 0, 0, Math.PI * 2);
+              ctx.fillStyle = '#050a14'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1; ctx.stroke();
             }
           } else if (lyr.id === 'head') {
-            drawIsoBox(baseCx, y - 10 * scale, boxW, boxD, 22 * scale, '#475569', '#334155', '#64748b', stroke);
+            drawBox3D(0, y, 0, 196, 24, 76, ['#475569', '#334155', '#64748b', '#1e293b', '#334155', '#475569'], stroke);
           } else if (lyr.id === 'cam') {
-            // Dual camshafts + timing gear
-            ctx.strokeStyle = isSel ? '#22d3ee' : '#fbbf24';
-            ctx.lineWidth = 5 * scale;
-            ctx.beginPath();
-            ctx.moveTo(baseCx - 85 * scale, y - 4 * scale); ctx.lineTo(baseCx + 85 * scale, y - 4 * scale);
-            ctx.moveTo(baseCx - 85 * scale, y + 6 * scale); ctx.lineTo(baseCx + 85 * scale, y + 6 * scale);
-            ctx.stroke();
-            ctx.beginPath(); ctx.arc(baseCx - 88 * scale, y + 1 * scale, 12 * scale, 0, Math.PI * 2);
-            ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 1.6; ctx.stroke();
+            for (const zOff of [-15, 15]) {
+              const a = proj(-96, y, zOff), b = proj(96, y, zOff);
+              ctx.strokeStyle = isSel ? '#22d3ee' : '#fbbf24';
+              ctx.lineWidth = Math.max(3, 5 * a.s);
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+              const gPos = proj(-100, y, zOff);
+              ctx.beginPath(); ctx.arc(gPos.x, gPos.y, Math.max(5, 11 * gPos.s), 0, Math.PI * 2);
+              ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke();
+            }
           } else if (lyr.id === 'spark') {
             for (let c = -1.5; c <= 1.5; c += 1) {
-              const px = baseCx + c * 36 * scale;
-              ctx.fillStyle = isSel ? '#22d3ee' : '#f8fafc';
-              ctx.fillRect(px - 3 * scale, y - 12 * scale, 6 * scale, 18 * scale);
-              ctx.fillStyle = '#ef4444';
-              ctx.fillRect(px - 5 * scale, y - 16 * scale, 10 * scale, 5 * scale);
+              drawCyl3D(c * 44, y, 0, 4.5, 22, '#f8fafc', '#ef4444', stroke);
             }
           }
 
-          this._partBoxes.push({ id: lyr.id, x0: baseCx - boxW * 0.65, x1: baseCx + boxW * 0.65, y0: y - 22 * scale, y1: y + 26 * scale });
+          const pc = proj(0, y, 0);
+          this._partBoxes.push({ id: lyr.id, x0: pc.x - 115 * pc.s, x1: pc.x + 115 * pc.s, y0: pc.y - 24 * pc.s, y1: pc.y + 24 * pc.s });
         }
 
-        // Part Inspector Callout Card (right side on desktop, bottom on narrow)
+        // Part Inspector Callout Card
         const part = this.PARTS.find(p => p.id === this.selectedPart) || this.PARTS[4];
-        const cardW = narrow ? w - 24 : Math.min(280, w * 0.34);
-        const cardH = narrow ? 102 : 165;
+        const cardW = narrow ? w - 24 : Math.min(276, w * 0.34);
+        const cardH = narrow ? 104 : 168;
         const cardX = narrow ? 12 : w - cardW - 18;
-        const cardY = narrow ? h - cardH - 12 : 52;
+        const cardY = narrow ? h - cardH - 12 : 48;
 
         ctx.fillStyle = 'rgba(10, 19, 36, 0.92)';
         ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
         ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(cardX, cardY, cardW, cardH, 12);
-        ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(cardX, cardY, cardW, cardH, 12); ctx.fill(); ctx.stroke();
 
         ctx.textAlign = 'left';
         ctx.fillStyle = '#22d3ee';
         ctx.font = '700 10px "IBM Plex Mono", monospace';
-        ctx.fillText('SELECTED COMPONENT (CLICK TO INSPECT)', cardX + 14, cardY + 20);
+        ctx.fillText('DRAG TO ORBIT · SCROLL TO ZOOM', cardX + 14, cardY + 20);
         ctx.fillStyle = '#f8fafc';
         ctx.font = '700 13.5px "Inter", sans-serif';
         ctx.fillText(part.name, cardX + 14, cardY + 40);
@@ -16340,7 +16768,6 @@ const rutherfordSim = {
         ctx.font = '500 10.5px "IBM Plex Mono", monospace';
         ctx.fillText(`Material: ${part.mat}`, cardX + 14, cardY + 58);
 
-        // Word-wrap role text
         ctx.fillStyle = '#cbd5e1';
         ctx.font = '400 11px "Inter", sans-serif';
         const words = part.role.split(' ');
@@ -16500,13 +16927,46 @@ const rutherfordSim = {
 
       onMouseDown(x, y) {
         if (this.mode !== 'exploded') return;
-        for (let i = this._partBoxes.length - 1; i >= 0; i--) {
-          const b = this._partBoxes[i];
-          if (x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1) {
-            this.selectedPart = b.id;
-            return;
+        this._dragging3d = true;
+        this._dragMoved = false;
+        this._lastDragX = x;
+        this._lastDragY = y;
+      },
+
+      onMouseMove(x, y) {
+        if (!this._dragging3d || this.mode !== 'exploded') return;
+        const dx = x - this._lastDragX;
+        const dy = y - this._lastDragY;
+        if (Math.abs(dx) + Math.abs(dy) > 2) this._dragMoved = true;
+        this.camYaw += dx * 0.01;
+        this.camPitch = Math.max(-1.15, Math.min(1.15, this.camPitch + dy * 0.01));
+        this._lastDragX = x;
+        this._lastDragY = y;
+      },
+
+      onMouseUp(x, y) {
+        if (!this._dragging3d) return;
+        const moved = this._dragMoved;
+        this._dragging3d = false;
+        if (!moved && this.mode === 'exploded') {
+          for (let i = this._partBoxes.length - 1; i >= 0; i--) {
+            const b = this._partBoxes[i];
+            if (x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1) {
+              this.selectedPart = b.id;
+              return;
+            }
           }
         }
+      },
+
+      onWheel(deltaY) {
+        if (this.mode !== 'exploded') return false;
+        this.camZoom = Math.max(0.45, Math.min(2.8, this.camZoom * (deltaY > 0 ? 0.92 : 1.08)));
+        const lbl = document.getElementById('valEngZoom');
+        if (lbl) lbl.textContent = `${this.camZoom.toFixed(2)}×`;
+        const rng = document.getElementById('ctrlEngZoom');
+        if (rng) rng.value = String(this.camZoom);
+        return true;
       },
 
       getMetrics() {
@@ -16547,19 +17007,29 @@ const rutherfordSim = {
                 <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Explode Separation</span><span class="font-mono text-cyan-400" id="valEngExp">${Math.round(this.explode * 100)}%</span></div>
                 <input type="range" id="ctrlEngExp" min="0" max="1" step="0.01" value="${this.explode}" class="w-full">
               </div>
-              <button type="button" id="btnEngAutoExp" class="w-full py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 hover:bg-cyan-500/30 transition">${this.explode > 0.5 ? 'Animate Assemble' : 'Animate Explode'}</button>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-slate-300">Manual 3D Zoom</span><span class="font-mono text-emerald-400" id="valEngZoom">${this.camZoom.toFixed(2)}×</span></div>
+                <input type="range" id="ctrlEngZoom" min="0.45" max="2.8" step="0.05" value="${this.camZoom}" class="w-full">
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" id="btnEngAutoExp" class="py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 hover:bg-cyan-500/30 transition">${this.explode > 0.5 ? 'Assemble' : 'Explode'}</button>
+                <button type="button" id="btnEngReset3d" class="py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:text-white transition">Reset 3D View</button>
+              </div>
             `}
           </div>`;
       },
 
       bindControls() {
+        this.syncOverlay();
         document.getElementById('btnEngWorking')?.addEventListener('click', () => {
           this.mode = 'working';
+          this.syncOverlay();
           controlsPanel.innerHTML = this.buildControls();
           this.bindControls();
         });
         document.getElementById('btnEngExploded')?.addEventListener('click', () => {
           this.mode = 'exploded';
+          this.syncOverlay();
           controlsPanel.innerHTML = this.buildControls();
           this.bindControls();
         });
@@ -16593,8 +17063,24 @@ const rutherfordSim = {
           const lbl = document.getElementById('valEngExp');
           if (lbl) lbl.textContent = `${Math.round(this.explode * 100)}%`;
         });
+        document.getElementById('ctrlEngZoom')?.addEventListener('input', (e) => {
+          this._tZoom = parseFloat(e.target.value);
+          this.camZoom = this._tZoom;
+          const lbl = document.getElementById('valEngZoom');
+          if (lbl) lbl.textContent = `${this._tZoom.toFixed(2)}×`;
+        });
         document.getElementById('btnEngAutoExp')?.addEventListener('click', () => {
           this.autoExplodeDir = this.explode > 0.5 ? -1 : 1;
+        });
+        document.getElementById('btnEngReset3d')?.addEventListener('click', () => {
+          this._tYaw = this.camYaw = -0.62;
+          this._tPitch = this.camPitch = 0.36;
+          this._tZoom = this.camZoom = 1.05;
+          this._tPanX = this.panX = 0;
+          this._tPanY = this.panY = 0;
+          this._tPanZ = this.panZ = 0;
+          controlsPanel.innerHTML = this.buildControls();
+          this.bindControls();
         });
       }
     };
@@ -16646,6 +17132,7 @@ const rutherfordSim = {
        ========================================================== */
     function switchSimulation(simKey, opts) {
       if (!simulations[simKey]) return;
+      if (simKey !== 'engine') document.getElementById('engine3dOverlay')?.classList.add('hidden');
       if (simulations[state.activeSim]?.stopAudio) {
         simulations[state.activeSim].stopAudio();
       }
@@ -17123,6 +17610,11 @@ const rutherfordSim = {
         simulations[state.activeSim].onMouseDown(x, y);
       }
     });
+    canvas.addEventListener('wheel', (e) => {
+      if (simulations[state.activeSim]?.onWheel && simulations[state.activeSim].onWheel(e.deltaY)) {
+        e.preventDefault();
+      }
+    }, { passive: false });
     window.addEventListener('mousemove', (e) => {
       const rect = canvas.getBoundingClientRect();
       const x = (e.clientX - rect.left);
